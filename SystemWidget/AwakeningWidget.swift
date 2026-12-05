@@ -1,0 +1,125 @@
+import SwiftUI
+import WidgetKit
+
+/// Ready-to-attach WidgetKit Extension (Lock Screen + Medium Home Screen).
+/// To enable in Xcode: File -> New -> Target -> Widget Extension, enable App Group `group.com.zpbjust.system`, and point to this file.
+struct AwakeningWidgetSnapshot: Codable {
+    var codename: String
+    var level: Int
+    var rankTitle: String
+    var streakDays: Int
+    var doneCount: Int
+    var totalCount: Int
+    var pendingTitles: [String]
+    var updatedAt: Date
+}
+
+struct AwakeningEntry: TimelineEntry {
+    let date: Date
+    let snapshot: AwakeningWidgetSnapshot
+}
+
+struct AwakeningProvider: TimelineProvider {
+    private let groupID = "group.com.zpbjust.system"
+    private let key = "awakening.widget.snapshot"
+
+    func placeholder(in context: Context) -> AwakeningEntry {
+        AwakeningEntry(date: Date(), snapshot: sample)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (AwakeningEntry) -> Void) {
+        completion(AwakeningEntry(date: Date(), snapshot: load() ?? sample))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<AwakeningEntry>) -> Void) {
+        let entry = AwakeningEntry(date: Date(), snapshot: load() ?? sample)
+        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        completion(Timeline(entries: [entry], policy: .after(next)))
+    }
+
+    private func load() -> AwakeningWidgetSnapshot? {
+        guard let defaults = UserDefaults(suiteName: groupID),
+              let data = defaults.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(AwakeningWidgetSnapshot.self, from: data)
+    }
+
+    private var sample: AwakeningWidgetSnapshot {
+        AwakeningWidgetSnapshot(
+            codename: "宿主 0001",
+            level: 2,
+            rankTitle: "行动者",
+            streakDays: 7,
+            doneCount: 1,
+            totalCount: 3,
+            pendingTitles: ["阅读 20 分钟", "运动 30 分钟"],
+            updatedAt: Date()
+        )
+    }
+}
+
+struct AwakeningWidgetView: View {
+    @Environment(\.widgetFamily) var family
+    let entry: AwakeningEntry
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 2) {
+                Text("觉醒 · Lv.\(String(format: "%02d", entry.snapshot.level))")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                Text("今日协议 \(entry.snapshot.doneCount)/\(entry.snapshot.totalCount) · 连胜 \(entry.snapshot.streakDays)天")
+                    .font(.system(size: 10))
+            }
+        default:
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("AWAKENING")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundColor(Color(red: 0.31, green: 0.92, blue: 1.0))
+                    Text("Lv.\(String(format: "%02d", entry.snapshot.level))")
+                        .font(.system(size: 28, weight: .light, design: .monospaced))
+                        .foregroundColor(.white)
+                    Text("\(entry.snapshot.rankTitle) · \(entry.snapshot.streakDays)天")
+                        .font(.system(size: 10))
+                        .foregroundColor(.white.opacity(0.7))
+                }
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("今日协议 \(entry.snapshot.doneCount) / \(entry.snapshot.totalCount)")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(Color(red: 0.31, green: 0.92, blue: 1.0))
+                    if entry.snapshot.pendingTitles.isEmpty {
+                        Text("全部协议已达成")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(.white)
+                    } else {
+                        ForEach(entry.snapshot.pendingTitles.prefix(3), id: \.self) { t in
+                            Text("◇ \(t)")
+                                .font(.system(size: 11))
+                                .foregroundColor(.white.opacity(0.9))
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(red: 0.02, green: 0.04, blue: 0.08))
+        }
+    }
+}
+
+@main
+struct AwakeningWidget: Widget {
+    let kind = "AwakeningWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: AwakeningProvider()) { entry in
+            AwakeningWidgetView(entry: entry)
+        }
+        .configurationDisplayName("觉醒终端")
+        .description("实时查看宿主等级、连胜与今日待执行协议。")
+        .supportedFamilies([.systemMedium, .accessoryRectangular])
+    }
+}

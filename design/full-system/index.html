@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>觉醒系统 AWAKENING — V1.0 完整交互原型</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","SF Pro Display",sans-serif;background:var(--background,#02070d);color:var(--foreground,#e4faff);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 20px 28px;gap:14px}
+
+/* Top Prototype Bar */
+.proto-bar{width:100%;max-width:960px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border:1px solid rgba(80,234,255,.18);background:rgba(4,12,22,.85);border-radius:6px;font-size:12px;color:#8eaebd}
+.proto-bar-left{display:flex;align-items:center;gap:10px}
+.proto-badge{font:600 10px/1 ui-monospace,monospace;letter-spacing:1.5px;color:#03151c;background:#50eaff;padding:4px 7px;border-radius:2px}
+.proto-actions{display:flex;flex-wrap:wrap;gap:6px}
+.proto-btn{border:1px solid rgba(80,234,255,.28);background:rgba(80,234,255,.06);color:#bdefff;font:11px/1 -apple-system,sans-serif;padding:6px 10px;border-radius:3px;cursor:pointer;transition:all .15s}
+.proto-btn:hover{background:rgba(80,234,255,.16);border-color:#50eaff}
+.proto-btn.active{background:#50eaff;color:#03151c;font-weight:600;border-color:#50eaff}
+
+/* Device Stage (iPhone Landscape 844x430 proportion, fluid up to 960x490) */
+.stage-wrap{width:100%;max-width:960px}
+#awakening{
+  --void:#040a14;
+  --panel:#071523;
+  --text:#e4faff;
+  --quiet:#8eaebd;
+  --aura:#50eaff;
+  --wire:#234657;
+  --pulse:#e284ff;
+  --ok:#5ff5c8;
+  --warn:#ffd166;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:844 / 440;
+  min-height:440px;
+  color:var(--text);
+  font-size:13px;
+  line-height:1.5;
+  padding:20px 30px 14px;
+  border-radius:6px;
+  background:radial-gradient(ellipse at 62% 38%,#0b2e43 0,transparent 57%),#040a14;
+  box-shadow:inset 0 0 0 1px #50eaff35,inset 0 0 65px #06314940,0 24px 60px rgba(0,0,0,.55);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+#awakening:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 3px,#68d7ff05 3px 4px),
+    radial-gradient(circle at 20% 30%,#50eaff55 0 1px,transparent 1.5px),
+    linear-gradient(90deg,transparent 49.9%,#50eaff0b 50%,transparent 50.1%);
+  background-size:auto,137px 113px,100% 100%;
+}
+#awakening:after{
+  content:"";position:absolute;pointer-events:none;left:0;right:0;height:220px;bottom:-163px;
+  transform:perspective(180px) rotateX(52deg);transform-origin:top;
+  background-image:linear-gradient(#50eaff30 1px,transparent 1px),linear-gradient(90deg,#50eaff30 1px,transparent 1px);
+  background-size:43px 43px;z-index:-1;mask-image:linear-gradient(#000,transparent);opacity:.7;
+}
+:where(#awakening button){font:inherit;touch-action:manipulation;color:inherit;cursor:pointer}
+:where(#awakening button:active){transform:translateY(1px)}
+#awakening button:focus-visible,#awakening input:focus-visible{outline:1px solid var(--aura);outline-offset:2px}
+#awakening.reduced-motion *{animation:none!important;transition:none!important}
+#awakening.reduced-motion .reward-packet{display:none}
+
+/* Scanline & Signal Rail */
+.boot-line{position:absolute;top:0;left:0;width:100%;height:1px;background:var(--aura);box-shadow:0 0 25px 3px #50eaff44;opacity:0;pointer-events:none;z-index:30}
+#awakening.boot .boot-line{animation:system-scan 1.1s cubic-bezier(.2,.7,.3,1)}
+#awakening.boot .sys-header{animation:system-link .55s ease-out}
+#awakening.boot .workspace>aside:first-child{animation:sequence-link .75s ease-out}
+#awakening.boot .mission{animation:projection-open .9s cubic-bezier(.16,1,.3,1)}
+#awakening.boot .host{animation:host-link 1s ease-out}
+#awakening.boot .sys-footer{animation:system-link 1.15s ease-out}
+
+.signal-rail{position:absolute;right:6px;top:76px;bottom:60px;width:2px;background:repeating-linear-gradient(0deg,#50eaff55 0 2px,transparent 2px 8px);pointer-events:none;opacity:.6}
+.signal-rail:after{content:"";position:absolute;width:5px;height:32px;right:-1px;top:15%;background:#e284ffbb;box-shadow:0 0 10px #e284ff88;animation:rail-glide 5.5s ease-in-out infinite}
+
+/* Header */
+.sys-header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #50eaff30;padding-bottom:10px;position:relative;flex-shrink:0}
+.sys-header:after{content:"";position:absolute;left:0;bottom:-1px;width:98px;height:2px;background:var(--aura);box-shadow:0 0 12px #50eaff90}
+.identity{font-size:12px;font-weight:600;color:#bdf8ff;letter-spacing:4px;display:flex;gap:11px;align-items:center}
+.sigil{width:17px;height:20px;border:2px solid var(--aura);box-shadow:0 0 14px #50eaff30;transform:skewY(-25deg);display:inline-block;position:relative}
+.sigil:after{content:"";position:absolute;inset:3px;border-top:1px solid var(--aura);border-bottom:1px solid var(--aura)}
+.mono{font-family:ui-monospace,SFMono-Regular,monospace;letter-spacing:2px;font-size:10px;color:#76b3c9;font-weight:400}
+.connection-btn{display:flex;gap:9px;align-items:center;border:1px solid transparent;background:none;padding:4px 8px;border-radius:3px;font-family:ui-monospace,"PingFang SC",monospace;font-size:10px;letter-spacing:1px;color:#a7cad8;transition:all .15s}
+.connection-btn:before{content:"";width:5px;height:5px;background:var(--aura);box-shadow:0 0 9px var(--aura);animation:dot-pulse 2.4s ease-in-out infinite}
+.connection-btn:hover{border-color:#50eaff44;background:#50eaff12;color:#e4faff}
+
+/* Main Workspace */
+.workspace{display:grid;grid-template-columns:168px minmax(0,1fr) 124px;gap:26px;align-items:center;flex:1;min-height:0;padding:12px 0}
+
+/* Left Queue */
+.queue-col{display:flex;flex-direction:column;height:100%;justify-content:center;min-height:0}
+.queue-title{color:#a2c9da;font-size:11px;letter-spacing:3px;margin-bottom:10px}
+.queue-title:after{content:"MISSION SEQUENCE";display:block;font:8px/1.7 ui-monospace,monospace;letter-spacing:2px;color:#648b9d;margin-top:2px}
+.queue{position:relative;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding-right:4px}
+.queue::-webkit-scrollbar{width:2px}
+.queue::-webkit-scrollbar-thumb{background:#50eaff44}
+.queue:before{content:"";position:absolute;left:6px;top:16px;bottom:16px;width:1px;background:linear-gradient(var(--aura),#234657)}
+.node{position:relative;display:grid;grid-template-columns:15px 1fr;gap:12px;align-items:center;width:100%;min-height:48px;text-align:left;border:0;background:none;padding:5px 6px 5px 0;color:var(--quiet);transition:background .18s}
+.node-dot{width:7px;height:7px;border:1px solid var(--quiet);background:var(--void);transform:rotate(45deg);margin-left:3px;position:relative;z-index:1}
+.node[aria-pressed="true"]{background:linear-gradient(90deg,#50eaff1a,transparent);color:#e8fbff}
+.node[aria-pressed="true"]:after{content:"";width:3px;height:20px;background:var(--aura);position:absolute;right:0;box-shadow:0 0 10px #50eaff80}
+.node[aria-pressed="true"] .node-dot{background:var(--aura);border-color:var(--aura);box-shadow:0 0 12px #50eaffb0}
+.node.random .node-dot{border-color:var(--pulse)}
+.node.random[aria-pressed="true"] .node-dot{background:var(--pulse);box-shadow:0 0 12px #e284ffb0}
+.node.random[aria-pressed="true"]:after{background:var(--pulse);box-shadow:0 0 10px #e284ff80}
+.node.complete .node-dot{border-color:#76909f;background:#18323c}
+.node.complete b{color:#7da0b0}
+.node small{display:block;font-size:9px;color:#81adbf;letter-spacing:1.2px;margin-bottom:2px}
+.node.random small{color:#e284ff}
+.node b{font-size:12px;font-weight:450;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.queue-manage{margin-top:8px;align-self:flex-start;border:1px dashed #50eaff38;background:#50eaff08;color:#93d7e6;font-size:10px;letter-spacing:1.5px;padding:5px 10px;transition:all .15s}
+.queue-manage:hover{border-color:var(--aura);background:#50eaff1a;color:#e4faff}
+
+/* Center Mission Projection */
+.mission{min-width:0;position:relative;padding:20px 24px;min-height:256px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(115deg,#0b2638e0,#071523bd);box-shadow:inset 0 0 35px #0e74971a;isolation:isolate}
+.mission:before{content:"";position:absolute;inset:0;border:1px solid #50eaff37;pointer-events:none;clip-path:polygon(0 0,75% 0,75% 2px,100% 2px,100% 100%,0 100%);z-index:-1}
+.mission:after{content:"";pointer-events:none;position:absolute;inset:8px;border-top:1px solid #50eaff0c;border-bottom:1px solid #50eaff0c;z-index:-1}
+.corner{position:absolute;width:12px;height:12px;border-color:var(--aura);border-style:solid;pointer-events:none;filter:drop-shadow(0 0 3px #50eaff88)}
+.tl{left:0;top:0;border-width:1px 0 0 1px}
+.tr{right:0;top:0;border-width:1px 1px 0 0;border-color:var(--pulse)}
+.bl{left:0;bottom:0;border-width:0 0 1px 1px}
+.br{right:0;bottom:0;border-width:0 1px 1px 0}
+.mission-content{position:relative}
+.mission-code{display:flex;justify-content:space-between;gap:8px;color:var(--aura);font:10px ui-monospace,monospace;letter-spacing:1.5px}
+.mission-code span:first-child:before{content:"";display:inline-block;width:4px;height:8px;background:var(--pulse);margin-right:8px;box-shadow:0 0 8px #e284ff55}
+.mission h2{font-size:28px;font-weight:550;letter-spacing:2.5px;line-height:1.25;margin:11px 0 8px;text-shadow:0 0 20px #50eaff25}
+.description{color:#a2bfcd;font-size:12px;line-height:1.8;margin:0;max-width:410px}
+.note-input{margin-top:12px;width:100%;max-width:390px;background:#04111c;border:1px solid #50eaff44;color:#e4faff;padding:7px 10px;font-size:12px;border-radius:2px}
+.note-input::placeholder{color:#5e8394}
+.note-display{margin-top:10px;padding:6px 10px;border-left:2px solid var(--aura);background:#50eaff0d;font-size:11px;color:#bdeeff;max-width:390px}
+.rewards{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline;margin-top:13px;padding-top:11px;border-top:1px solid #50eaff1a;font-family:ui-monospace,"PingFang SC",monospace;color:#9af1ff;font-size:12px}
+.rewards small{font-size:10px;color:#8daebe;margin-right:5px}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.execute{position:relative;overflow:hidden;min-height:40px;color:#021118;background:linear-gradient(135deg,#66f2ff,#39d8f5);font-weight:700;letter-spacing:1.8px;border:0;padding:0 22px;font-size:12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));box-shadow:0 0 18px #50eaff38;transition:filter .15s,transform .15s}
+.execute:before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-24deg);transition:left .45s ease}
+.execute:hover{filter:brightness(1.08)}
+.execute:hover:before{left:130%}
+.execute span{margin-left:10px;color:#021118}
+.execute.pulse-btn{background:linear-gradient(135deg,#ec9dff,#c964ff);color:#14031c;box-shadow:0 0 18px #e284ff44}
+.execute.pulse-btn span{color:#14031c}
+.secondary{border:1px solid #50eaff2c;background:#50eaff08;color:#a7d3e3;font-size:11px;padding:8px 13px;min-height:38px;transition:all .15s}
+.secondary:hover{border-color:#50eaff66;background:#50eaff16;color:#e8fbff}
+.mission.accepted-pulse{animation:accept-pulse .8s ease-out}
+#awakening.settlement .mission{background:radial-gradient(ellipse at 10% 50%,#103b50,#071523);box-shadow:inset 0 0 45px #50eaff14}
+#awakening.settlement .mission h2{color:#b7f7ff;text-shadow:0 0 17px #50eaff55}
+.event-in{animation:hologram-in .45s ease-out}
+.event-in:after{content:"";position:absolute;left:-8px;right:-8px;top:0;height:1px;background:var(--aura);box-shadow:0 0 14px #50eaff99;opacity:0;pointer-events:none;animation:signal-read .5s ease-out}
+
+/* Right Host Panel */
+.host{align-self:center;padding:8px 4px 8px 10px;position:relative;text-align:left;border:1px solid transparent;background:none;width:100%;transition:all .18s;border-radius:4px}
+.host:hover{border-color:#50eaff33;background:#50eaff0a}
+.host:before{content:"";position:absolute;width:102px;height:102px;left:1px;top:8px;border:1px dashed #50eaff33;border-radius:50%;pointer-events:none;z-index:-1;animation:spin-slow 26s linear infinite}
+.host:after{content:"";position:absolute;width:88px;height:88px;left:8px;top:15px;border:2px solid transparent;border-top-color:#50eaff70;border-bottom-color:#50eaff40;border-radius:50%;pointer-events:none;z-index:-1;animation:spin-rev 18s linear infinite}
+.host.host-transfer:after{animation:host-orbit 1.05s cubic-bezier(.2,.7,.3,1)}
+.host.host-transfer .host-level{animation:level-lock 1.1s ease-out}
+.host-label{font-size:9px;letter-spacing:2px;color:#a4cadb;display:flex;justify-content:space-between;align-items:center}
+.host-label i{font-style:normal;color:var(--aura);font-size:9px}
+.host-level{font-family:ui-monospace,SFMono-Regular,monospace;font-size:44px;line-height:1.05;font-weight:200;letter-spacing:-3px;margin:6px 0 3px;color:#dbfaff;text-shadow:2px 0 #50eaff40,-2px 0 #e284ff35}
+.rank{color:#8decff;font-size:10px;letter-spacing:3px}
+.exp-track{height:3px;background:#1c3444;margin-top:16px;overflow:hidden}
+.exp-fill{height:100%;background:var(--aura);box-shadow:0 0 8px #50eaff77;transition:width .4s}
+.exp-value{font:9px ui-monospace,monospace;color:#91adbd;margin-top:5px}
+.host-bottom{border-top:1px solid #50eaff20;padding-top:9px;margin-top:14px;color:#8daebe;font-size:10px;line-height:2}
+.host-bottom strong{font-family:ui-monospace,monospace;color:#e4faff;font-weight:500}
+.host-hint{margin-top:6px;font-size:9px;color:#50eaffaa;letter-spacing:1px}
+
+/* Footer */
+.sys-footer{border-top:1px solid #50eaff35;position:relative;padding-top:9px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-shrink:0}
+.sys-footer:before{content:"";position:absolute;width:38px;height:2px;top:-2px;left:0;background:var(--aura);box-shadow:0 0 9px #50eaff80}
+.transmission{color:#a4bfcb;font-family:ui-monospace,"PingFang SC",monospace;font-size:10px;margin:0;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.transmission span{color:var(--aura);margin-right:8px;letter-spacing:2px}
+.message.signal-received{display:inline-block;animation:message-in .4s ease-out}
+.day-btn{border:1px solid #50eaff28;background:#50eaff0a;color:#9ed4e8;font:10px ui-monospace,monospace;letter-spacing:1px;padding:4px 9px;white-space:nowrap;transition:all .15s}
+.day-btn:hover{border-color:var(--aura);background:#50eaff1c;color:#fff}
+
+/* Reward Particle */
+.reward-packet{position:absolute;left:0;top:0;pointer-events:none;z-index:25;width:4px;height:4px;background:var(--aura);box-shadow:0 0 9px 2px #50eaff77;border-radius:1px;will-change:transform,opacity}
+.reward-packet.reward-token{width:auto;height:auto;font:11px/1.5 ui-monospace,monospace;color:#d8fbff;background:#092d3be8;padding:3px 8px;border:1px solid #50eaff88;box-shadow:0 0 15px #50eaff22;white-space:nowrap}
+
+/* Full Holographic Overlay System */
+.overlay{position:absolute;inset:0;z-index:20;background:rgba(3,9,18,.95);backdrop-filter:blur(10px);display:none;flex-direction:column;padding:18px 26px 16px;overflow:hidden}
+.overlay.open{display:flex;animation:overlay-holo-in .32s cubic-bezier(.16,1,.3,1)}
+.overlay.open:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--aura),var(--pulse),transparent);box-shadow:0 0 18px #50eaff99;pointer-events:none;animation:overlay-scan .65s ease-out forwards}
+.ov-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #50eaff33;padding-bottom:10px;margin-bottom:12px;flex-shrink:0}
+.ov-title{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:3px;color:#d7fbff;font-weight:600}
+.ov-title span{font:9px ui-monospace,monospace;color:#74a8bc;letter-spacing:2px}
+.ov-tabs{display:flex;gap:8px}
+.ov-tab{border:1px solid #50eaff38;background:#50eaff0a;color:#bdeeff;font-size:11px;letter-spacing:1.5px;padding:5px 13px;transition:all .15s}
+.ov-tab:hover{border-color:var(--aura);background:#50eaff1c}
+.ov-tab.active{background:var(--aura);color:#021118;font-weight:700;border-color:var(--aura)}
+.ov-close{border:1px solid #50eaff48;background:#50eaff12;color:#d2f9ff;font:11px ui-monospace,"PingFang SC",monospace;padding:5px 12px;letter-spacing:1px;transition:all .15s}
+.ov-close:hover{background:#50eaff2a;color:#fff}
+.ov-body{flex:1;min-height:0;overflow:hidden;display:grid;gap:18px}
+
+/* Onboarding Overlay */
+.ob-grid{grid-template-columns:230px minmax(0,1fr);align-items:stretch}
+.ob-left{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #50eaff22;padding-right:18px}
+.ob-kicker{font:10px ui-monospace,monospace;letter-spacing:2px;color:var(--aura)}
+.ob-left h1{font-size:24px;font-weight:500;letter-spacing:3px;margin:8px 0 8px;line-height:1.3}
+.ob-left p{font-size:11px;color:#93b7c6;line-height:1.7;margin:0}
+.ob-input-group{margin-top:14px}
+.ob-input-group label{display:block;font-size:10px;letter-spacing:1.5px;color:#7cb0c4;margin-bottom:5px}
+.ob-input{width:100%;background:#061522;border:1px solid #50eaff44;color:#e4faff;padding:7px 10px;font-size:12px}
+.pack-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center}
+.pack-card{text-align:left;border:1px solid #50eaff28;background:linear-gradient(145deg,#081d2c,#05101b);padding:13px 12px;display:flex;flex-direction:column;gap:7px;transition:all .16s;position:relative}
+.pack-card:hover{border-color:#50eaff77}
+.pack-card.selected{border-color:var(--aura);background:linear-gradient(145deg,#0c2f44,#071826);box-shadow:inset 0 0 24px #50eaff1c}
+.pack-card.selected:before{content:"已选定";position:absolute;top:8px;right:8px;font:9px ui-monospace,monospace;color:#03151c;background:var(--aura);padding:2px 5px}
+.pack-tag{font:9px ui-monospace,monospace;color:var(--pulse);letter-spacing:1.5px}
+.pack-card h3{margin:0;font-size:14px;letter-spacing:2px;color:#e8fbff}
+.pack-card p{margin:0;font-size:10px;color:#8cb0bf;line-height:1.5}
+.pack-items{list-style:none;padding:6px 0 0;margin:4px 0 0;border-top:1px solid #50eaff1c;font-size:10px;color:#bce8f5;display:flex;flex-direction:column;gap:4px}
+
+/* Protocol Manager */
+.pm-grid{grid-template-columns:260px minmax(0,1fr)}
+.pm-list{overflow-y:auto;padding-right:6px;display:flex;flex-direction:column;gap:7px}
+.pm-item{border:1px solid #50eaff24;background:#071826;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;transition:all .15s}
+.pm-item.active{border-color:var(--aura);background:#0b283b}
+.pm-item.paused{opacity:.5}
+.pm-item-title{font-size:12px;color:#e4faff;font-weight:500}
+.pm-item-meta{font:9px ui-monospace,"PingFang SC",monospace;color:#7ea8ba;margin-top:3px}
+.pm-form{border:1px solid #50eaff24;background:#061420;padding:13px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-size:10px;color:#82acc0;letter-spacing:1px;margin-bottom:4px}
+.field input,.field select{width:100%;background:#040e18;border:1px solid #50eaff33;color:#e4faff;padding:6px 9px;font-size:12px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #50eaff30;background:#040f1a;color:#8eb4c5;font-size:10px;padding:4px 9px}
+.chip.on{border-color:var(--aura);background:#50eaff22;color:#e8fbff}
+.rule-preview{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid #50eaff26;background:#50eaff0b;font:11px ui-monospace,"PingFang SC",monospace;color:#9cf2ff}
+
+/* Host Archive & Store */
+.hs-grid{grid-template-columns:265px minmax(0,1fr);align-items:center}
+.radar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #50eaff24;background:#061420;padding:12px;height:100%}
+.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat-card{border:1px solid #50eaff24;background:#071826;padding:9px 10px}
+.stat-card small{display:block;font-size:9px;color:#7ca4b5;letter-spacing:1px}
+.stat-card strong{display:block;font:20px/1.3 ui-monospace,monospace;color:#e4faff;margin-top:2px}
+.attr-bars{display:flex;flex-direction:column;gap:8px}
+.attr-row{display:grid;grid-template-columns:52px 1fr 34px;align-items:center;gap:10px;font-size:11px}
+.attr-bar{height:5px;background:#132a38;overflow:hidden}
+.attr-bar i{display:block;height:100%;background:linear-gradient(90deg,#50eaff,#e284ff)}
+
+.store-grid{grid-template-columns:minmax(0,1fr) 235px}
+.store-list{overflow-y:auto;padding-right:6px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px;align-content:start}
+.reward-card{border:1px solid #50eaff28;background:#071826;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.reward-card.sys-item{border-color:#e284ff55;background:linear-gradient(135deg,#180e29,#071624)}
+.reward-card h4{margin:0;font-size:12px;color:#e8fbff;font-weight:500}
+.reward-card p{margin:3px 0 0;font-size:10px;color:#82a8b8}
+.reward-foot{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.price{font:600 12px ui-monospace,monospace;color:var(--aura)}
+.sys-item .price{color:var(--pulse)}
+.buy-btn{border:1px solid #50eaff55;background:#50eaff18;color:#d6fbff;font-size:10px;padding:4px 10px;letter-spacing:1px}
+.buy-btn:hover:not(:disabled){background:#50eaff;color:#03151c;font-weight:600}
+.buy-btn:disabled{opacity:.35;cursor:not-allowed}
+.store-side{border-left:1px solid #50eaff22;padding-left:14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.log-list{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#8eb2c2}
+.log-row{padding:5px 7px;background:#061420;border-left:2px solid #50eaff66}
+
+/* History Matrix */
+.hx-grid{grid-template-columns:minmax(0,1fr) 250px}
+.matrix-wrap{border:1px solid #50eaff24;background:#061420;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.matrix-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:10px 0}
+.cell{aspect-ratio:1;border:1px solid #50eaff18;background:#0a1c29;cursor:pointer;transition:transform .12s,border-color .12s;padding:0}
+.cell:hover{transform:scale(1.15);border-color:#fff}
+.cell.lv1{background:#154c61;border-color:#50eaff44}
+.cell.lv2{background:#50eaff;border-color:#b5f7ff;box-shadow:0 0 8px #50eaff66}
+.cell.shield{background:#2d1946;border-color:#e284ff}
+.cell.selected{outline:2px solid #fff;outline-offset:1px}
+.legend{display:flex;gap:14px;font-size:10px;color:#86acbd;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;vertical-align:middle;margin-right:4px}
+.day-detail{border:1px solid #50eaff24;background:#061420;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.day-detail h4{margin:0;font:12px ui-monospace,"PingFang SC",monospace;color:var(--aura)}
+.day-task-item{padding:7px 9px;background:#081c2b;border-left:2px solid var(--aura);font-size:11px}
+.day-task-item small{display:block;color:#7ea4b5;font-size:10px;margin-top:2px}
+
+/* Settings */
+.set-grid{grid-template-columns:1fr 1fr;align-content:start}
+.set-card{border:1px solid #50eaff24;background:#061420;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.set-row small{display:block;font-size:10px;color:#7ca2b3}
+.toggle{width:38px;height:20px;border:1px solid #50eaff55;background:#04111c;position:relative;padding:0;flex-shrink:0}
+.toggle:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;background:#5e8899;transition:all .15s}
+.toggle.on{background:#50eaff28;border-color:var(--aura)}
+.toggle.on:after{left:20px;background:var(--aura);box-shadow:0 0 8px var(--aura)}
+
+/* Animations */
+@keyframes system-scan{0%{top:0;opacity:0}12%{opacity:.75}85%{opacity:.35}100%{top:100%;opacity:0}}
+@keyframes system-link{0%{opacity:.15;filter:blur(1px)}100%{opacity:1;filter:blur(0)}}
+@keyframes sequence-link{0%{opacity:0;transform:translateX(-12px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes projection-open{0%{opacity:.1;transform:perspective(650px) rotateY(-6deg) scaleX(.95);filter:blur(2px)}60%{opacity:1;filter:blur(0)}100%{transform:perspective(650px) rotateY(0) scaleX(1)}}
+@keyframes host-link{0%,25%{opacity:.15;transform:translateX(9px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes accept-pulse{0%{box-shadow:inset 0 0 35px #50eaff04}35%{box-shadow:inset 0 0 45px #50eaff28,0 0 14px #50eaff24}100%{box-shadow:inset 0 0 35px #50eaff04}}
+@keyframes host-orbit{0%{transform:rotate(35deg)}70%{filter:drop-shadow(0 0 6px #50eaffaa)}100%{transform:rotate(395deg)}}
+@keyframes level-lock{0%,30%{text-shadow:0 0 10px #50eaff22}65%{text-shadow:0 0 22px #50eaffbb;color:#fff}100%{text-shadow:2px 0 #50eaff40,-2px 0 #e284ff35}}
+@keyframes message-in{0%{opacity:.3;transform:translateX(5px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes hologram-in{0%{opacity:.25;transform:translateX(-6px);filter:blur(2px)}100%{opacity:1;transform:translateX(0);filter:blur(0)}}
+@keyframes signal-read{0%{opacity:0;top:0}20%{opacity:.65}100%{opacity:0;top:100%}}
+@keyframes overlay-holo-in{0%{opacity:0;transform:perspective(800px) scale(.975) translateY(6px);filter:blur(2px)}100%{opacity:1;transform:perspective(800px) scale(1) translateY(0);filter:blur(0)}}
+@keyframes overlay-scan{0%{top:0;opacity:0}18%{opacity:.95}100%{top:100%;opacity:0}}
+@keyframes wave-bar{0%,100%{transform:scaleY(.22);opacity:.45}50%{transform:scaleY(1);opacity:1}}
+@keyframes line-rise{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spin-rev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes rail-glide{0%,100%{top:12%;opacity:.55}50%{top:72%;opacity:1}}
+@keyframes dot-pulse{0%,100%{opacity:.55;box-shadow:0 0 6px var(--aura)}50%{opacity:1;box-shadow:0 0 14px var(--aura)}}
+@keyframes core-breathe{0%,100%{transform:scale(.92);box-shadow:0 0 14px #50eaff55}50%{transform:scale(1.1);box-shadow:0 0 28px #50eaffaa,0 0 42px #e284ff44}}
+@keyframes shockwave-burst{0%{transform:scale(.3);opacity:.95;border-width:3px}100%{transform:scale(3.4);opacity:0;border-width:1px}}
+@keyframes card-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bar-charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes radar-grow{from{transform:scale(.15);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cell-pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+
+/* Per-page Motion Choreography */
+.pack-card,.pm-item,.stat-card,.reward-card,.vip-perk,.plan-btn,.set-card{animation:card-rise .42s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+.pm-form{animation:hologram-in .35s ease-out}
+.attr-bar i{transform-origin:left center;animation:bar-charge .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.radar-poly{transform-origin:100px 96px;animation:radar-grow .72s cubic-bezier(.16,1,.3,1) both}
+.cell{animation:cell-pop .32s ease-out both;animation-delay:calc(var(--d,0) * 12ms)}
+.day-detail{animation:hologram-in .32s ease-out}
+
+/* Story Prologue Stage */
+.story-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:4px 24px 8px;gap:10px;overflow:hidden}
+.story-stage:before{content:"";position:absolute;inset:6px 28px;border:1px solid #50eaff1c;background:radial-gradient(ellipse at center,#0c2f4455,transparent 72%);pointer-events:none}
+.core-orb{position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.core-orb .ring-out{position:absolute;inset:0;border:1px dashed #50eaff66;border-radius:50%;animation:spin-slow 12s linear infinite}
+.core-orb .ring-mid{position:absolute;inset:8px;border:2px solid transparent;border-top-color:var(--aura);border-bottom-color:var(--pulse);border-radius:50%;animation:spin-rev 6s linear infinite}
+.core-orb .core-dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0%,var(--aura) 55%,transparent 100%);animation:core-breathe 2.2s ease-in-out infinite}
+.core-orb.awakened .ring-mid{animation-duration:1.8s;filter:drop-shadow(0 0 8px var(--aura))}
+.core-orb .shockwave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--aura);opacity:0;pointer-events:none}
+.core-orb.burst .shockwave{animation:shockwave-burst .95s cubic-bezier(.1,.7,.2,1) forwards}
+.voice-wave{display:flex;align-items:center;justify-content:center;gap:4px;height:20px}
+.voice-wave i{display:block;width:3px;height:18px;background:var(--aura);border-radius:1px;transform:scaleY(.22);opacity:.35;box-shadow:0 0 8px #50eaff66}
+.voice-wave.speaking i{animation:wave-bar .82s ease-in-out infinite}
+.voice-wave.speaking i:nth-child(2n){animation-delay:.14s;background:var(--pulse)}
+.voice-wave.speaking i:nth-child(3n){animation-delay:.28s}
+.voice-wave.speaking i:nth-child(5n){animation-delay:.42s}
+.story-lines{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:6px;max-width:600px;position:relative;z-index:1}
+.story-line{font-size:13px;letter-spacing:2px;color:#93bfd1;line-height:1.6;animation:line-rise .55s ease-out both}
+.story-line.ding{font:700 17px/1.35 ui-monospace,"PingFang SC",monospace;color:var(--aura);letter-spacing:4px;text-shadow:0 0 18px #50eaff99}
+.story-line.strong{font-size:16px;font-weight:600;color:#effdff;letter-spacing:2.2px}
+.story-actions{display:flex;align-items:center;gap:14px;min-height:40px;position:relative;z-index:1}
+.story-controls{display:flex;align-items:center;gap:8px}
+
+/* VIP Overlay */
+.vip-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:stretch}
+.vip-perks{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}
+.vip-perk{border:1px solid #50eaff28;background:#071826;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.vip-perk.highlight{border-color:#e284ff55;background:linear-gradient(135deg,#180e29,#071624)}
+.vip-perk h4{margin:0;font-size:12px;color:#e8fbff;letter-spacing:1px}
+.vip-perk p{margin:0;font-size:10px;color:#89b0c0;line-height:1.55}
+.vip-plans{border-left:1px solid #50eaff22;padding-left:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.plan-btn{text-align:left;border:1px solid #50eaff2c;background:#061420;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.plan-btn:hover{border-color:#50eaff77}
+.plan-btn.selected{border-color:var(--pulse);background:linear-gradient(90deg,#e284ff1e,#071826);box-shadow:inset 0 0 20px #e284ff14}
+.plan-price{font:600 17px ui-monospace,monospace;color:#e4faff}
+.plan-tag{font:9px ui-monospace,monospace;color:#03151c;background:var(--pulse);padding:2px 6px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="proto-bar-left">
+    <span class="proto-badge">AWAKENING V1.0</span>
+    <span>横屏全息交互原型 · 可直接点击主终端各区域或用右侧快捷入口体验全流程</span>
+  </div>
+  <div class="proto-actions">
+    <button class="proto-btn" data-jump="main">主终端</button>
+    <button class="proto-btn" data-jump="onboarding">觉醒序幕</button>
+    <button class="proto-btn" data-jump="protocols">协议管理</button>
+    <button class="proto-btn" data-jump="host">宿主档案</button>
+    <button class="proto-btn" data-jump="store">系统商城</button>
+    <button class="proto-btn" data-jump="history">连接矩阵</button>
+    <button class="proto-btn" data-jump="vip" style="border-color:#e284ff66;color:#f0c2ff">PRO 会员</button>
+    <button class="proto-btn" data-jump="settings">系统设置</button>
+  </div>
+</div>
+
+<div class="stage-wrap">
+  <div id="awakening" class="boot" aria-label="觉醒系统横屏任务空间">
+    <div class="boot-line" aria-hidden="true"></div>
+    <div class="signal-rail" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="sys-header">
+      <div class="identity"><i class="sigil" aria-hidden="true"></i>觉 醒<span class="mono">/ AWAKENING</span></div>
+      <button class="connection-btn" id="openSettingsBtn" title="打开系统设置">
+        <span id="headerStatus">意识连接稳定 · 宿主 0001</span>
+      </button>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <aside class="queue-col" aria-label="任务序列">
+        <div class="queue-title">今日任务序列</div>
+        <div class="queue" id="queueList"></div>
+        <button class="queue-manage" id="openProtocolsBtn">+ 协议管理</button>
+      </aside>
+
+      <main class="mission" id="missionPane" aria-label="当前任务">
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+        <div class="mission-content" id="missionContent" aria-live="polite"></div>
+      </main>
+
+      <button class="host" id="openHostBtn" aria-label="打开宿主档案与商城" title="点击查看宿主档案与系统商城">
+        <div class="host-label"><span>宿主等级</span><i>档案 ↗</i></div>
+        <div class="host-level" id="hostLevel">01</div>
+        <div class="rank" id="hostRank">初醒者</div>
+        <div class="exp-track"><div class="exp-fill" id="expFill"></div></div>
+        <div class="exp-value" id="expValue">70 / 100 EXP</div>
+        <div class="host-bottom">
+          系统积分 <strong id="hostCoins">120</strong><br>
+          连续连接 <strong id="hostStreak">07</strong> 天
+        </div>
+        <div class="host-hint">点击展开属性 / 商城</div>
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="sys-footer">
+      <p class="transmission" aria-live="polite"><span>系统 /</span><b class="message" id="sysMessage" style="font-weight:400">叮——新任务已下达。等待宿主接取。</b></p>
+      <button class="day-btn" id="openHistoryBtn" title="打开历史连接矩阵">DAY <span id="dayCount">008</span> · <span id="doneCount">1 / 3</span> ↗</button>
+    </footer>
+
+    <!-- OVERLAY: Onboarding (Story Prologue + Binding) -->
+    <section class="overlay" id="ov-onboarding" aria-label="首次觉醒引导">
+      <div class="ov-head">
+        <div class="ov-title" id="obHeadTitle">信号侦测中 <span>AWAKENING PROLOGUE</span></div>
+        <div class="story-controls">
+          <button class="proto-btn" id="obVoiceToggleBtn">🔊 语音：开</button>
+          <button class="proto-btn" id="obReplayStoryBtn">重播序幕</button>
+          <button class="ov-close" data-close>跳过进入主终端</button>
+        </div>
+      </div>
+
+      <!-- Stage 1: Story Prologue -->
+      <div class="story-stage" id="obStoryStage">
+        <div class="core-orb" id="storyCore" aria-hidden="true">
+          <span class="ring-out"></span>
+          <span class="ring-mid"></span>
+          <span class="core-dot"></span>
+          <span class="shockwave"></span>
+        </div>
+        <div class="voice-wave" id="storyWave" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="story-lines" id="storyLines" aria-live="polite"></div>
+        <div class="story-actions" id="storyActions">
+          <button class="execute" id="startStoryBtn">点击唤醒信号（开启文字 + 系统语音） <span>↗</span></button>
+          <button class="secondary" id="skipToBindBtn">跳过序幕，直接绑定 →</button>
+        </div>
+      </div>
+
+      <!-- Stage 2: Codename & Pack Binding -->
+      <div class="ov-body ob-grid" id="obBindStage" style="display:none">
+        <div class="ob-left">
+          <div>
+            <div class="ob-kicker">ADAPTABILITY 99.8% // 宿主锁定</div>
+            <h1>建立你的<br>觉醒协议</h1>
+            <p>确认宿主代号，并选择一套初始觉醒协议包。系统将立刻下发首批每日协议，后续你随时可以自由微调。</p>
+            <div class="ob-input-group">
+              <label for="obCodename">宿主代号</label>
+              <input class="ob-input" id="obCodename" maxlength="12" value="宿主 0001">
+            </div>
+          </div>
+          <button class="execute" id="confirmBindBtn" style="width:100%">建立连接，接入系统 <span>↗</span></button>
+        </div>
+        <div class="pack-list" id="packList"></div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Protocol Manager -->
+    <section class="overlay" id="ov-protocols" aria-label="协议管理">
+      <div class="ov-head">
+        <div class="ov-title">每日协议管理 <span>PROTOCOL MANAGER</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="ov-tab" id="newMissionBtn">+ 新建协议</button>
+          <button class="ov-close" data-close>返回终端 ✕</button>
+        </div>
+      </div>
+      <div class="ov-body pm-grid">
+        <div class="pm-list" id="pmList"></div>
+        <div class="pm-form" id="pmForm"></div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: Host Archive & Store -->
+    <section class="overlay" id="ov-host" aria-label="宿主档案与系统商城">
+      <div class="ov-head">
+        <div class="ov-title">宿主空间 <span>HOST ARCHIVE & STORE</span></div>
+        <div class="ov-tabs">
+          <button class="ov-tab active" data-hst="archive">宿主档案</button>
+          <button class="ov-tab" data-hst="store">系统商城</button>
+        </div>
+        <button class="ov-close" data-close>返回终端 ✕</button>
+      </div>
+      <div class="ov-body hs-grid" id="hsArchiveBody"></div>
+      <div class="ov-body store-grid" id="hsStoreBody" style="display:none"></div>
+    </section>
+
+    <!-- OVERLAY: History Matrix -->
+    <section class="overlay" id="ov-history" aria-label="历史连接矩阵">
+      <div class="ov-head">
+        <div class="ov-title">历史连接矩阵 <span>CONNECTION MATRIX · 近 60 天</span></div>
+        <button class="ov-close" data-close>返回终端 ✕</button>
+      </div>
+      <div class="ov-body hx-grid">
+        <div class="matrix-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;color:#a2cadb;letter-spacing:1.5px">每日协议信号记录（点击任意方格回看档案）</span>
+            <span class="mono" id="matrixSummary">全协议达成 18 天</span>
+          </div>
+          <div class="matrix-grid" id="matrixGrid"></div>
+          <div class="legend">
+            <span><i style="background:#0a1c29;border:1px solid #50eaff33"></i>未连接</span>
+            <span><i style="background:#154c61"></i>维持连接</span>
+            <span><i style="background:#50eaff"></i>全协议达成</span>
+            <span><i style="background:#2d1946;border:1px solid #e284ff"></i>保护卡生效</span>
+          </div>
+        </div>
+        <div class="day-detail" id="dayDetail"></div>
+      </div>
+    </section>
+
+    <!-- OVERLAY: VIP / AWAKENING PRO -->
+    <section class="overlay" id="ov-vip" aria-label="AWAKENING PRO 会员">
+      <div class="ov-head">
+        <div class="ov-title" style="color:#f0c2ff">高阶觉醒 <span>AWAKENING PRO</span></div>
+        <button class="ov-close" data-close>返回终端 ✕</button>
+      </div>
+      <div class="ov-body vip-grid" id="vipBody"></div>
+    </section>
+
+    <!-- OVERLAY: Settings -->
+    <section class="overlay" id="ov-settings" aria-label="系统设置">
+      <div class="ov-head">
+        <div class="ov-title">系统设置 <span>TERMINAL PREFERENCES</span></div>
+        <button class="ov-close" data-close>返回终端 ✕</button>
+      </div>
+      <div class="ov-body set-grid" id="settingsBody"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DIFF_RULES = {
+    light: { label: '轻度', exp: 10, coins: 5, attr: 1 },
+    standard: { label: '标准', exp: 30, coins: 10, attr: 2 },
+    challenge: { label: '挑战', exp: 50, coins: 20, attr: 3 }
+  };
+  const ATTRS = ['知识', '体能', '活力', '专注', '秩序'];
+  const PACKS = [
+    {
+      id: 'energy', tag: 'PACK // 01', name: '精力唤醒', desc: '恢复身体状态与日常节律，从轻负担动作重启掌控感。',
+      missions: [
+        { title: '阅读 20 分钟', shortCode: '知识拓展', attr: '知识', diff: 'standard', desc: '暂时离开信息流。翻开一本书，为自己留出二十分钟。', hint: '阅读累计达到 20 分钟后，返回系统提交任务。' },
+        { title: '运动 30 分钟', shortCode: '体能唤醒', attr: '体能', diff: 'standard', desc: '让身体重新启动。散步、跑步，或完成一次你喜欢的训练。', hint: '运动累计达到 30 分钟后，返回系统提交任务。' },
+        { title: '喝完第一杯水', shortCode: '能量补给', attr: '活力', diff: 'light', desc: '从一杯水开始，唤醒新的一天。', hint: '喝完第一杯水后，即可提交完成。' }
+      ]
+    },
+    {
+      id: 'cognition', tag: 'PACK // 02', name: '认知拓展', desc: '适合阅读、输入与深度思考，降低碎片信息干扰。',
+      missions: [
+        { title: '深度阅读 20 分钟', shortCode: '知识拓展', attr: '知识', diff: 'standard', desc: '纸质书、电子书或深度长文均可，专注完成一次高质量输入。', hint: '完成 20 分钟无打断阅读后提交。' },
+        { title: '远离短视频 1 小时', shortCode: '信息降噪', attr: '专注', diff: 'standard', desc: '夺回注意力主权，让大脑从算法推荐中短暂抽离。', hint: '确认完成 1 小时信息降噪后提交。' },
+        { title: '记录一条今日思考', shortCode: '思维归档', attr: '知识', diff: 'light', desc: '把脑中闪过的灵感或复盘写下来，形成可沉淀的认知资产。', hint: '写下至少一句话思考后提交。' }
+      ]
+    },
+    {
+      id: 'focus', tag: 'PACK // 03', name: '专注突破', desc: '面向学习备考与项目攻坚，每天拿下最关键的一步。',
+      missions: [
+        { title: '深度专注 25 分钟', shortCode: '深度聚焦', attr: '专注', diff: 'standard', desc: '选定一件核心任务，放下手机专注推进一个番茄钟。', hint: '完成 25 分钟深度专注后返回核验。' },
+        { title: '推进今日最难的事', shortCode: '攻坚时刻', attr: '秩序', diff: 'challenge', desc: '先啃最硬的骨头，只要迈出实质性一步即算突破。', hint: '推进今日核心难题后提交确认。' },
+        { title: '整理桌面 5 分钟', shortCode: '环境校准', attr: '秩序', diff: 'light', desc: '清理物理空间的杂乱，让工作台回归高秩序状态。', hint: '桌面回归整洁后即可提交。' }
+      ]
+    }
+  ];
+
+  const RANDOM_POOL = [
+    { title: '起身拉伸肩颈与背部 2 分钟', shortCode: '突发支线', attr: '体能', desc: '系统检测到久坐信号。立刻起身活动肩颈与脊椎。', hint: '完成 2 分钟拉伸后即可领取额外奖励。' },
+    { title: '清理桌面 3 件杂物', shortCode: '突发支线', attr: '秩序', desc: '顺手把眼前的 3 件杂物放回原位，瞬间提升秩序感。', hint: '归位 3 件物品后返回核验。' },
+    { title: '放下手机，望向窗外 1 分钟', shortCode: '突发支线', attr: '活力', desc: '让双眼与神经从近距离屏幕中短暂脱离。', hint: '远眺满 1 分钟后即可提交。' }
+  ];
+
+  // Initial State
+  const state = {
+    codename: '宿主 0001',
+    level: 1,
+    currentExp: 70,
+    coins: 120,
+    streak: 7,
+    maxStreak: 12,
+    dayNumber: 8,
+    shields: 1,
+    allClearClaimed: false,
+    attributes: { 知识: 12, 体能: 10, 活力: 14, 专注: 8, 秩序: 9 },
+    settings: { resetHour: 4, enableRandom: true, autoShield: true, haptics: true, sfx: true, voice: true, reducedMotion: false },
+    vipPlan: 'yearly',
+    selectedPack: 'energy',
+    selectedIdx: 0,
+    phase: 'brief', // brief | confirm | reward | all
+    editingMissionId: null,
+    missions: [
+      { id: 'm1', title: '阅读 20 分钟', shortCode: '知识拓展', category: 'daily', attr: '知识', diff: 'standard', desc: '暂时离开信息流。翻开一本书，为自己留出二十分钟。', hint: '阅读累计达到 20 分钟后，返回系统提交任务。', active: true, accepted: false, done: false, note: '' },
+      { id: 'm2', title: '运动 30 分钟', shortCode: '体能唤醒', category: 'daily', attr: '体能', diff: 'standard', desc: '让身体重新启动。散步、跑步，或完成一次你喜欢的训练。', hint: '运动累计达到 30 分钟后，返回系统提交任务。', active: true, accepted: false, done: false, note: '' },
+      { id: 'm3', title: '喝完第一杯水', shortCode: '能量补给', category: 'daily', attr: '活力', diff: 'light', desc: '从一杯水开始，唤醒新的一天。', hint: '今日补水任务已完成。', active: true, accepted: true, done: true, note: '早起温水一杯，状态不错。' },
+      { id: 'r1', title: RANDOM_POOL[0].title, shortCode: '突发支线', category: 'random', attr: RANDOM_POOL[0].attr, diff: 'random', desc: RANDOM_POOL[0].desc, hint: RANDOM_POOL[0].hint, active: true, accepted: false, done: false, note: '' }
+    ],
+    rewards: [
+      { id: 'rw1', title: '放心刷剧 / 游戏 1 小时', cost: 50, note: '合法娱乐时间，零负罪感', sys: false },
+      { id: 'rw2', title: '奖励一杯奶茶或精品咖啡', cost: 80, note: '用今天的自律换一杯快乐水', sys: false },
+      { id: 'rw3', title: '买一本心仪已久的书', cost: 250, note: '长期自我投资奖励', sys: false },
+      { id: 'rw4', title: '周末彻底放空半天', cost: 500, note: '高级犒劳，彻底充电', sys: false }
+    ],
+    redemptions: [
+      { title: '放心刷剧 / 游戏 1 小时', cost: 50, time: '昨日 21:30' }
+    ],
+    history: []
+  };
+
+  // Generate 60 days mock history
+  const today = new Date();
+  for (let i = 59; i >= 1; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = `${d.getMonth() + 1}月${d.getDate()}日`;
+    const r = Math.sin(i * 1.9 + 3);
+    const status = i === 12 ? 'shield' : r > 0.25 ? 'lv2' : r > -0.35 ? 'lv1' : 'lv0';
+    state.history.push({
+      key,
+      status,
+      tasks: status === 'lv2'
+        ? [{ title: '阅读 20 分钟', note: '读完了两章' }, { title: '运动 30 分钟', note: '夜跑 4 公里' }, { title: '喝完第一杯水', note: '' }]
+        : status === 'lv1'
+        ? [{ title: '喝完第一杯水', note: '' }, { title: '阅读 20 分钟', note: '通勤路上读的' }]
+        : status === 'shield'
+        ? [{ title: '连接稳定器已生效', note: '当日外出，系统自动维持连续连接' }]
+        : []
+    });
+  }
+  state.selectedHistoryIdx = 59; // today
+
+  const root = document.getElementById('awakening');
+  const effects = new Set();
+
+  function expNeeded(lvl) { return 100 + (lvl - 1) * 25; }
+  function rankFor(lvl) {
+    if (lvl <= 1) return '初醒者';
+    if (lvl <= 4) return '行动者';
+    if (lvl <= 9) return '执序者';
+    if (lvl <= 19) return '掌控者';
+    if (lvl <= 34) return '破界者';
+    return '觉醒者';
+  }
+  function rewardFor(m) {
+    if (m.category === 'random') return { exp: 15, coins: 10, attrVal: 1 };
+    const r = DIFF_RULES[m.diff] || DIFF_RULES.standard;
+    return { exp: r.exp, coins: r.coins, attrVal: r.attr };
+  }
+  function visibleMissions() {
+    return state.missions.filter(m => m.active && (m.category !== 'random' || state.settings.enableRandom));
+  }
+  function dailyMissions() {
+    return state.missions.filter(m => m.active && m.category === 'daily');
+  }
+
+  function restart(el, cls) {
+    if (state.settings.reducedMotion) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+  function message(text) {
+    const el = document.getElementById('sysMessage');
+    el.textContent = text;
+    restart(el, 'signal-received');
+  }
+  function transferReward(expGain) {
+    if (state.settings.reducedMotion) return;
+    const bounds = root.getBoundingClientRect();
+    const srcEl = root.querySelector('.rewards') || root.querySelector('.mission');
+    const dstEl = document.getElementById('hostLevel');
+    if (!srcEl || !dstEl) return;
+    const src = srcEl.getBoundingClientRect();
+    const dst = dstEl.getBoundingClientRect();
+    const startX = src.left + src.width * 0.5 - bounds.left;
+    const startY = src.top + src.height / 2 - bounds.top;
+    const endX = dst.left + dst.width / 2 - bounds.left;
+    const endY = dst.top + dst.height / 2 - bounds.top;
+    restart(document.getElementById('openHostBtn'), 'host-transfer');
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('span');
+      p.className = 'reward-packet' + (i === 7 ? ' reward-token' : '');
+      if (i === 7) p.textContent = `+${expGain} EXP`;
+      root.appendChild(p);
+      const off = (i - 3) * 4;
+      const anim = p.animate([
+        { transform: `translate(${startX}px,${startY + off}px) scale(.4)`, opacity: 0, offset: 0 },
+        { transform: `translate(${startX + 14}px,${startY + off - 12}px) scale(1)`, opacity: 1, offset: .16 },
+        { transform: `translate(${startX + (endX - startX) * .5}px,${Math.min(startY, endY) - 34 + off}px) scale(1)`, opacity: .88, offset: .6 },
+        { transform: `translate(${endX}px,${endY}px) scale(.3)`, opacity: 0, offset: 1 }
+      ], { duration: i === 7 ? 1000 : 820, delay: i * 42, easing: 'cubic-bezier(.22,.6,.3,1)', fill: 'both' });
+      effects.add(anim);
+      anim.finished.catch(() => {}).finally(() => { effects.delete(anim); p.remove(); });
+    }
+  }
+
+  function addExpAndCoins(exp, coins, attr, attrVal) {
+    let leveledUp = false;
+    state.currentExp += exp;
+    state.coins += coins;
+    if (attr && attrVal) state.attributes[attr] = (state.attributes[attr] || 0) + attrVal;
+    while (state.currentExp >= expNeeded(state.level)) {
+      state.currentExp -= expNeeded(state.level);
+      state.level += 1;
+      leveledUp = true;
+    }
+    return leveledUp;
+  }
+
+  function renderMain(animate = false) {
+    root.classList.toggle('reduced-motion', state.settings.reducedMotion);
+    root.classList.toggle('settlement', state.phase === 'reward' || state.phase === 'all');
+    document.getElementById('headerStatus').textContent = `意识连接稳定 · ${state.codename}`;
+
+    const list = visibleMissions();
+    if (state.selectedIdx >= list.length) state.selectedIdx = 0;
+    const dailies = dailyMissions();
+    const doneDaily = dailies.filter(m => m.done).length;
+
+    // Host
+    const need = expNeeded(state.level);
+    document.getElementById('hostLevel').textContent = String(state.level).padStart(2, '0');
+    document.getElementById('hostRank').textContent = rankFor(state.level);
+    document.getElementById('expValue').textContent = `${state.currentExp} / ${need} EXP`;
+    document.getElementById('expFill').style.width = `${Math.min(100, Math.round(state.currentExp / need * 100))}%`;
+    document.getElementById('hostCoins').textContent = state.coins;
+    document.getElementById('hostStreak').textContent = String(state.streak).padStart(2, '0');
+    document.getElementById('dayCount').textContent = String(state.dayNumber).padStart(3, '0');
+    document.getElementById('doneCount').textContent = `${doneDaily} / ${dailies.length}`;
+
+    // Queue
+    const qEl = document.getElementById('queueList');
+    qEl.innerHTML = list.map((m, i) => `
+      <button class="node ${m.done ? 'complete' : ''} ${m.category === 'random' ? 'random' : ''}" data-sel="${i}" aria-pressed="${i === state.selectedIdx}">
+        <span class="node-dot"></span>
+        <span>
+          <small>${m.category === 'random' ? '突发支线' : (m.done ? '已结算' : m.accepted ? '执行中' : '待接取')} / ${String(i + 1).padStart(2, '0')}</small>
+          <b>${m.shortCode}</b>
+        </span>
+      </button>
+    `).join('');
+    qEl.querySelectorAll('[data-sel]').forEach(btn => btn.addEventListener('click', () => {
+      state.selectedIdx = Number(btn.dataset.sel);
+      state.phase = 'brief';
+      renderMain(true);
+      const cur = visibleMissions()[state.selectedIdx];
+      message(cur.done ? '任务已归档。奖励与记录已计入宿主档案。' : cur.accepted ? '任务正在执行中。完成现实目标后，回来提交核验。' : '叮——任务投影已展开，等待宿主接取。');
+    }));
+
+    // Mission Center
+    const pane = document.getElementById('missionContent');
+    if (!list.length) {
+      pane.innerHTML = `<div class="mission-code"><span>协议空置</span><span>00 / 00</span></div><h2>尚未配置每日协议</h2><p class="description">点击左侧「+ 协议管理」新建你的第一条每日协议，或从预设协议包导入。</p>`;
+      return;
+    }
+    const m = list[state.selectedIdx];
+    const rw = rewardFor(m);
+    let label = m.category === 'random' ? '突发支线 / 随机指令' : `每日协议 / ${DIFF_RULES[m.diff]?.label || '标准'}`;
+    let title = m.title;
+    let desc = m.accepted ? m.hint : m.desc;
+    let extraHtml = '';
+    let btnText = m.done ? '查看下一项任务' : m.accepted ? '目标已完成，提交' : '接取任务';
+    let action = m.done ? 'next' : m.accepted ? 'confirm' : 'accept';
+    let secondary = '';
+
+    if (m.done) {
+      label = '任务档案 / 已结算';
+      desc = '本次协议已完成，经验、积分与属性成长均已到账。';
+      if (m.note) extraHtml = `<div class="note-display">宿主记录：${m.note}</div>`;
+    }
+    if (state.phase === 'confirm') {
+      label = '任务核验 / 宿主确认';
+      title = '确认目标已完成？';
+      desc = `${m.title}。系统将记录你的自主确认，并即时结算本次奖励。`;
+      extraHtml = `<input class="note-input" id="confirmNoteInput" maxlength="60" placeholder="留下一句完成记录（选填，例如：今天读完了一章）" value="${m.note || ''}">`;
+      btnText = '确认完成，领取奖励';
+      action = 'complete';
+      secondary = `<button class="secondary" data-act="back">继续执行</button>`;
+    }
+    if (state.phase === 'reward') {
+      label = state.lastLeveledUp ? '系统结算 / 等级突破' : '系统结算 / 奖励已到账';
+      title = state.lastLeveledUp ? `恭喜宿主，晋升 Lv.${String(state.level).padStart(2, '0')}` : '任务完成，奖励已到账';
+      desc = `${m.title}已归档。${state.lastLeveledUp ? `身份更新：${rankFor(state.level)}。` : '每一次现实行动，都在强化你的系统档案。'}`;
+      btnText = dailies.every(x => x.done) ? '查看今日结算' : '展开下一项任务';
+      action = 'next';
+    }
+    if (state.phase === 'all') {
+      label = '每日协议 / 全部达成';
+      title = '今日协议，全部达成。';
+      desc = `全部 ${dailies.length} 项每日协议已归档，全勤额外加成（+20 EXP / +10 积分）已发放。明日 0${state.settings.resetHour}:00 刷新。`;
+      btnText = '回看任务档案';
+      action = 'archive';
+    }
+
+    const rewardHtml = state.phase === 'all'
+      ? `<span><small>全勤加成</small>+20 EXP</span><span><small>额外积分</small>+10</span><span>连胜 ${state.streak} 天</span>`
+      : `<span><small>经验</small>+${rw.exp} EXP</span><span><small>积分</small>+${rw.coins}</span><span>${m.attr} +${rw.attrVal}</span>`;
+
+    pane.innerHTML = `
+      <div class="mission-code"><span>${label}</span><span>${state.phase === 'all' ? `${dailies.length} / ${dailies.length}` : `NO.${String(state.selectedIdx + 1).padStart(2, '0')}`}</span></div>
+      <h2>${title}</h2>
+      <p class="description">${desc}</p>
+      ${extraHtml}
+      <div class="rewards">${rewardHtml}</div>
+      <div class="actions">
+        <button class="execute ${m.category === 'random' && !m.done ? 'pulse-btn' : ''}" data-act="${action}">${btnText} <span>↗</span></button>
+        ${secondary}
+      </div>
+    `;
+    pane.classList.remove('event-in');
+    if (animate) { void pane.offsetWidth; pane.classList.add('event-in'); }
+
+    pane.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => handleAction(b.dataset.act)));
+  }
+
+  function handleAction(act) {
+    const list = visibleMissions();
+    const m = list[state.selectedIdx];
+    if (!m) return;
+    if (act === 'accept') {
+      m.accepted = true;
+      restart(document.getElementById('missionPane'), 'accepted-pulse');
+      message('任务已接取。去现实世界完成目标，系统等待你的归来。');
+    } else if (act === 'confirm') {
+      state.phase = 'confirm';
+    } else if (act === 'back') {
+      state.phase = 'brief';
+    } else if (act === 'complete') {
+      if (m.done) return;
+      const noteEl = document.getElementById('confirmNoteInput');
+      if (noteEl) m.note = noteEl.value.trim();
+      m.done = true;
+      const rw = rewardFor(m);
+      let totalExp = rw.exp, totalCoins = rw.coins;
+      const dailies = dailyMissions();
+      let allJustCleared = false;
+      if (dailies.length > 0 && dailies.every(x => x.done) && !state.allClearClaimed) {
+        state.allClearClaimed = true;
+        totalExp += 20;
+        totalCoins += 10;
+        allJustCleared = true;
+      }
+      state.lastLeveledUp = addExpAndCoins(totalExp, totalCoins, m.attr, rw.attrVal);
+      state.phase = 'reward';
+      transferReward(totalExp);
+      playSciFiDing(state.lastLeveledUp ? 1046 : 880);
+      const doneMsg = state.lastLeveledUp
+        ? `叮——等级突破！晋升 Lv.${String(state.level).padStart(2, '0')}（${rankFor(state.level)}）。`
+        : allJustCleared
+        ? '叮——今日每日协议全部达成！全勤额外奖励已汇入宿主档案。'
+        : `叮——任务完成。${m.attr} +${rw.attrVal}，奖励已到账。`;
+      message(doneMsg);
+      speakSystem(state.lastLeveledUp ? `恭喜宿主，晋升为${rankFor(state.level)}` : allJustCleared ? '今日协议全部达成，全勤奖励已发放' : '任务完成，奖励已到账');
+    } else if (act === 'next') {
+      const nextIdx = list.findIndex(x => !x.done);
+      if (nextIdx < 0) {
+        state.phase = 'all';
+        message('今日协议全部达成。宿主，明日继续。');
+      } else {
+        state.selectedIdx = nextIdx;
+        state.phase = 'brief';
+        message('下一项任务已展开，等待宿主指令。');
+      }
+    } else if (act === 'archive') {
+      state.selectedIdx = 0;
+      state.phase = 'brief';
+    }
+    renderMain(true);
+  }
+
+  // Voice & Sci-Fi Audio Engine
+  let audioCtx = null;
+  let storyTimers = [];
+  function stopAudioAndStory() {
+    storyTimers.forEach(t => clearTimeout(t));
+    storyTimers = [];
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    document.getElementById('storyWave')?.classList.remove('speaking');
+  }
+  function playSciFiDing(freq = 880) {
+    if (!state.settings.sfx) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.48, now + 0.14);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      osc.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc2.start(now);
+      osc.stop(now + 0.56); osc2.stop(now + 0.56);
+    } catch (_) {}
+  }
+  function speakSystem(text, rate = 1.02, pitch = 0.95) {
+    if (!state.settings.voice || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = rate;
+      u.pitch = pitch;
+      const voices = window.speechSynthesis.getVoices();
+      const zh = voices.find(v => /zh/i.test(v.lang) && /Tingting|Meijia|Sinji|Xiaoxiao|Google/i.test(v.name)) || voices.find(v => /zh/i.test(v.lang));
+      if (zh) u.voice = zh;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  // Overlays Controller
+  function openOverlay(name) {
+    stopAudioAndStory();
+    document.querySelectorAll('.overlay').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('.proto-btn').forEach(b => b.classList.toggle('active', b.dataset.jump === name));
+    if (name === 'main') return;
+    if (name === 'store') {
+      document.getElementById('ov-host').classList.add('open');
+      switchHostTab('store');
+      return;
+    }
+    const target = document.getElementById('ov-' + name);
+    if (!target) return;
+    target.classList.add('open');
+    if (name === 'onboarding') openStoryPrologue();
+    if (name === 'protocols') renderProtocols();
+    if (name === 'host') switchHostTab('archive');
+    if (name === 'history') renderHistory();
+    if (name === 'vip') renderVip();
+    if (name === 'settings') renderSettings();
+  }
+
+  // 1. Onboarding (Stage 1: Story Prologue -> Stage 2: Binding)
+  const STORY_SCRIPT = [
+    { text: '……正在检索现实频段。', speak: '正在检索现实频段。', cls: '', delay: 200 },
+    { text: '在日复一日的惯性里，检测到一道尚未熄灭的微弱意志。', speak: '在日复一日的惯性里，检测到一道尚未熄灭的微弱意志。', cls: '', delay: 2400 },
+    { text: '叮——', speak: '', cls: 'ding', ding: true, delay: 5600 },
+    { text: '适配度 99.8%。【觉醒系统】已锁定唯一宿主。', speak: '适配度百分之九十九点八。觉醒系统已锁定唯一宿主。', cls: 'strong', delay: 6250 },
+    { text: '从此刻起，你在现实世界迈出的每一步，都将化作可量化的成长。', speak: '从此刻起，你在现实世界迈出的每一步，都将化作可量化的成长。', cls: '', delay: 9800 }
+  ];
+
+  function syncObVoiceBtn() {
+    const btn = document.getElementById('obVoiceToggleBtn');
+    if (btn) btn.textContent = state.settings.voice ? '🔊 语音：开' : '🔇 语音：关';
+  }
+
+  function openStoryPrologue() {
+    syncObVoiceBtn();
+    document.getElementById('obHeadTitle').innerHTML = '信号侦测中 <span>AWAKENING PROLOGUE</span>';
+    document.getElementById('obStoryStage').style.display = 'flex';
+    document.getElementById('obBindStage').style.display = 'none';
+    document.getElementById('storyLines').innerHTML = `
+      <div class="story-line" style="color:#6d97a8;font:11px ui-monospace,monospace;letter-spacing:2.5px">SIGNAL STANDBY // 等待神经唤醒</div>
+      <div class="story-line strong">检测到适配意识体，是否启动【觉醒系统】有声序幕？</div>
+    `;
+    document.getElementById('storyActions').innerHTML = `
+      <button class="execute" id="startStoryBtn">启动觉醒序幕（文字 + 语音） <span>↗</span></button>
+      <button class="secondary" id="skipToBindBtn">跳过序幕，直接绑定 →</button>
+    `;
+    document.getElementById('startStoryBtn').addEventListener('click', playStoryPrologue);
+    document.getElementById('skipToBindBtn').addEventListener('click', showBindStage);
+  }
+
+  function playStoryPrologue() {
+    stopAudioAndStory();
+    const linesEl = document.getElementById('storyLines');
+    const actEl = document.getElementById('storyActions');
+    const waveEl = document.getElementById('storyWave');
+    const coreEl = document.getElementById('storyCore');
+    coreEl?.classList.remove('awakened', 'burst');
+    linesEl.innerHTML = '';
+    actEl.innerHTML = `<span class="mono" style="color:#77adc2">正在同步系统神经信号…</span><button class="secondary" id="skipToBindBtn">跳过 →</button>`;
+    document.getElementById('skipToBindBtn').addEventListener('click', showBindStage);
+    waveEl.classList.add('speaking');
+
+    STORY_SCRIPT.forEach(item => {
+      const t = setTimeout(() => {
+        const div = document.createElement('div');
+        div.className = 'story-line ' + item.cls;
+        div.textContent = item.text;
+        linesEl.appendChild(div);
+        if (item.ding) {
+          playSciFiDing(940);
+          restart(root, 'boot');
+          if (coreEl) {
+            coreEl.classList.add('awakened');
+            restart(coreEl, 'burst');
+          }
+        }
+        if (item.speak) speakSystem(item.speak, 0.98, 0.92);
+      }, item.delay);
+      storyTimers.push(t);
+    });
+
+    const endT = setTimeout(() => {
+      waveEl.classList.remove('speaking');
+      actEl.innerHTML = `<button class="execute" id="enterBindBtn">确认接入 · 唤醒系统 <span>↗</span></button>`;
+      document.getElementById('enterBindBtn').addEventListener('click', () => {
+        playSciFiDing(1046);
+        showBindStage();
+      });
+    }, 13000);
+    storyTimers.push(endT);
+  }
+
+  function showBindStage() {
+    stopAudioAndStory();
+    document.getElementById('obHeadTitle').innerHTML = '神经连接初始化 <span>SYSTEM BINDING</span>';
+    document.getElementById('obStoryStage').style.display = 'none';
+    document.getElementById('obBindStage').style.display = 'grid';
+    renderOnboarding();
+  }
+
+  document.getElementById('obVoiceToggleBtn').addEventListener('click', () => {
+    state.settings.voice = !state.settings.voice;
+    if (!state.settings.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    syncObVoiceBtn();
+  });
+  document.getElementById('obReplayStoryBtn').addEventListener('click', () => {
+    openStoryPrologue();
+    playStoryPrologue();
+  });
+
+  function renderOnboarding() {
+    document.getElementById('obCodename').value = state.codename;
+    const list = document.getElementById('packList');
+    list.innerHTML = PACKS.map((p, idx) => `
+      <button class="pack-card ${state.selectedPack === p.id ? 'selected' : ''}" style="--i:${idx}" data-pack="${p.id}">
+        <span class="pack-tag">${p.tag}</span>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <ul class="pack-items">
+          ${p.missions.map(m => `<li>· ${m.title}（${m.attr}）</li>`).join('')}
+        </ul>
+      </button>
+    `).join('');
+    list.querySelectorAll('[data-pack]').forEach(b => b.addEventListener('click', () => {
+      state.selectedPack = b.dataset.pack;
+      renderOnboarding();
+    }));
+  }
+  document.getElementById('confirmBindBtn').addEventListener('click', () => {
+    const val = document.getElementById('obCodename').value.trim();
+    if (val) state.codename = val;
+    const pack = PACKS.find(p => p.id === state.selectedPack) || PACKS[0];
+    const randomM = state.missions.find(m => m.category === 'random');
+    state.missions = pack.missions.map((m, idx) => ({
+      id: 'm_' + Date.now() + '_' + idx, title: m.title, shortCode: m.shortCode, category: 'daily',
+      attr: m.attr, diff: m.diff, desc: m.desc, hint: m.hint, active: true, accepted: false, done: false, note: ''
+    }));
+    if (randomM) state.missions.push(randomM);
+    state.selectedIdx = 0;
+    state.phase = 'brief';
+    state.allClearClaimed = false;
+    openOverlay('main');
+    restart(root, 'boot');
+    playSciFiDing(988);
+    renderMain(true);
+    message(`叮——系统绑定完成，已载入「${pack.name}」协议包。等待宿主接取。`);
+    speakSystem('神经连接稳定。首批每日协议已下达，等待宿主接取。');
+  });
+
+  // VIP Overlay
+  function renderVip() {
+    const plans = [
+      { id: 'monthly', name: '连续包月', price: '¥12', sub: '随时可取消' },
+      { id: 'yearly', name: '年度觉醒', tag: '最受欢迎', price: '¥68', sub: '折合 ¥5.6 / 月' },
+      { id: 'lifetime', name: '终身买断', tag: '永久解锁', price: '¥148', sub: '一次解锁全版本 PRO 权益' }
+    ];
+    document.getElementById('vipBody').innerHTML = `
+      <div class="vip-perks">
+        <div class="vip-perk highlight">
+          <h4>🎙️ 精品系统声线与人格包</h4>
+          <p>解锁冷艳 AI、沉稳管家、热血伙伴、毒舌督促等多套预制精品语音，全流程实时播报。</p>
+          <button class="proto-btn" id="vipVoiceDemo" style="align-self:flex-start;margin-top:4px;border-color:#e284ff66;color:#f0c2ff">▶ 试听系统语音</button>
+        </div>
+        <div class="vip-perk">
+          <h4>♾️ 无限协议与主线战役</h4>
+          <p>解除每日 4 条协议与 4 条现实奖励上限，解锁阶段主线目标与进阶协议包。</p>
+        </div>
+        <div class="vip-perk">
+          <h4>🎨 全息主题与高阶组件</h4>
+          <p>解锁暗紫脉冲、琥珀金、翡翠矩阵等全息配色、升级专属特效与全套锁屏小组件。</p>
+        </div>
+        <div class="vip-perk">
+          <h4>☁️ 全年矩阵与 iCloud 护航</h4>
+          <p>无限期历史热力图、周/月度战报评估、多端同步，每月赠送 1 张「连接稳定器」。</p>
+        </div>
+      </div>
+      <div class="vip-plans">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="mono" style="color:#e284ff">SELECT PLAN // 选择高阶觉醒方案</div>
+          ${plans.map(p => `
+            <button class="plan-btn ${state.vipPlan === p.id ? 'selected' : ''}" data-plan="${p.id}">
+              <div>
+                <div style="font-size:12px;color:#e8fbff;font-weight:500">${p.name}${p.tag ? `<span class="plan-tag">${p.tag}</span>` : ''}</div>
+                <div style="font-size:10px;color:#7ea4b5;margin-top:2px">${p.sub}</div>
+              </div>
+              <span class="plan-price">${p.price}</span>
+            </button>
+          `).join('')}
+        </div>
+        <button class="execute pulse-btn" id="vipSubBtn" style="width:100%">解锁 AWAKENING PRO（原型预览） <span>↗</span></button>
+      </div>
+    `;
+    document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => {
+      state.vipPlan = b.dataset.plan;
+      renderVip();
+    }));
+    document.getElementById('vipVoiceDemo').addEventListener('click', () => {
+      playSciFiDing(988);
+      speakSystem('叮——检测到高阶权限信号。欢迎接入觉醒系统专业版，宿主。', 0.98, 0.92);
+    });
+    document.getElementById('vipSubBtn').addEventListener('click', () => {
+      playSciFiDing(1046);
+      openOverlay('main');
+      message('原型预览：高阶觉醒（AWAKENING PRO）权限已模拟激活。');
+    });
+  }
+
+  // 2. Protocol Manager
+  function renderProtocols() {
+    const dailies = state.missions.filter(m => m.category === 'daily');
+    if (!state.editingMissionId && dailies.length) state.editingMissionId = dailies[0].id;
+    const listEl = document.getElementById('pmList');
+    listEl.innerHTML = dailies.map(m => {
+      const r = DIFF_RULES[m.diff];
+      return `
+        <div class="pm-item ${m.id === state.editingMissionId ? 'active' : ''} ${!m.active ? 'paused' : ''}" data-edit="${m.id}">
+          <div>
+            <div class="pm-item-title">${m.title}</div>
+            <div class="pm-item-meta">${m.shortCode} · ${m.attr} · ${r.label} (+${r.exp} EXP)</div>
+          </div>
+          <span style="font-size:10px;color:${m.active ? '#50eaff' : '#6c8a99'}">${m.active ? '启用' : '暂停'}</span>
+        </div>
+      `;
+    }).join('');
+    listEl.querySelectorAll('[data-edit]').forEach(el => el.addEventListener('click', () => {
+      state.editingMissionId = el.dataset.edit;
+      renderProtocols();
+    }));
+
+    const cur = state.missions.find(m => m.id === state.editingMissionId) || { id: 'new', title: '', shortCode: '', desc: '', attr: '知识', diff: 'standard', active: true };
+    const r = DIFF_RULES[cur.diff] || DIFF_RULES.standard;
+    const formEl = document.getElementById('pmForm');
+    formEl.innerHTML = `
+      <div class="form-row">
+        <div class="field"><label>任务名称（定量门槛）</label><input id="fTitle" maxlength="20" value="${cur.title}" placeholder="如：背诵 30 个单词"></div>
+        <div class="field"><label>左侧序列代号（限 4 字）</label><input id="fShort" maxlength="4" value="${cur.shortCode}" placeholder="如：词汇积累"></div>
+      </div>
+      <div class="field"><label>执行描述 / 引导文案</label><input id="fDesc" maxlength="60" value="${cur.desc}" placeholder="描述为什么做或允许的执行方式"></div>
+      <div class="form-row">
+        <div class="field">
+          <label>归属属性维度</label>
+          <div class="chip-row" id="fAttrRow">${ATTRS.map(a => `<button type="button" class="chip ${cur.attr === a ? 'on' : ''}" data-attr="${a}">${a}</button>`).join('')}</div>
+        </div>
+        <div class="field">
+          <label>难度档位（系统自动裁定数值）</label>
+          <div class="chip-row" id="fDiffRow">${Object.entries(DIFF_RULES).map(([k, v]) => `<button type="button" class="chip ${cur.diff === k ? 'on' : ''}" data-diff="${k}">${v.label}</button>`).join('')}</div>
+        </div>
+      </div>
+      <div class="rule-preview" id="fRulePreview">
+        <span>系统裁定奖励</span>
+        <span>+${r.exp} EXP · +${r.coins} 积分 · ${cur.attr} +${r.attr}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px">
+        <div style="display:flex;gap:8px">
+          ${cur.id !== 'new' ? `<button type="button" class="proto-btn" id="fToggle">${cur.active ? '暂停此协议' : '恢复启用'}</button>` : ''}
+          ${cur.id !== 'new' && dailies.length > 1 ? `<button type="button" class="proto-btn" id="fDelete" style="border-color:#ff6b8155;color:#ff9aa8">删除</button>` : ''}
+        </div>
+        <button type="button" class="execute" id="fSave" style="min-height:36px">保存协议 <span>↗</span></button>
+      </div>
+    `;
+
+    let draftAttr = cur.attr, draftDiff = cur.diff;
+    function updatePreview() {
+      const rr = DIFF_RULES[draftDiff];
+      document.getElementById('fRulePreview').innerHTML = `<span>系统裁定奖励</span><span>+${rr.exp} EXP · +${rr.coins} 积分 · ${draftAttr} +${rr.attr}</span>`;
+    }
+    formEl.querySelectorAll('[data-attr]').forEach(b => b.addEventListener('click', () => {
+      draftAttr = b.dataset.attr;
+      formEl.querySelectorAll('[data-attr]').forEach(x => x.classList.toggle('on', x.dataset.attr === draftAttr));
+      updatePreview();
+    }));
+    formEl.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => {
+      draftDiff = b.dataset.diff;
+      formEl.querySelectorAll('[data-diff]').forEach(x => x.classList.toggle('on', x.dataset.diff === draftDiff));
+      updatePreview();
+    }));
+    document.getElementById('fToggle')?.addEventListener('click', () => {
+      cur.active = !cur.active;
+      renderProtocols();
+      renderMain();
+    });
+    document.getElementById('fDelete')?.addEventListener('click', () => {
+      state.missions = state.missions.filter(x => x.id !== cur.id);
+      state.editingMissionId = null;
+      renderProtocols();
+      renderMain();
+    });
+    document.getElementById('fSave').addEventListener('click', () => {
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) return;
+      const shortCode = document.getElementById('fShort').value.trim() || title.slice(0, 4);
+      const desc = document.getElementById('fDesc').value.trim() || '完成现实目标后，返回觉醒终端提交自主核验。';
+      if (cur.id === 'new') {
+        const newId = 'm_' + Date.now();
+        state.missions.unshift({ id: newId, title, shortCode, category: 'daily', attr: draftAttr, diff: draftDiff, desc, hint: `完成「${title}」后，返回系统提交任务。`, active: true, accepted: false, done: false, note: '' });
+        state.editingMissionId = newId;
+        message(`叮——新协议「${title}」已录入每日序列。`);
+      } else {
+        cur.title = title; cur.shortCode = shortCode; cur.desc = desc; cur.attr = draftAttr; cur.diff = draftDiff;
+        message(`协议「${title}」已更新。`);
+      }
+      renderProtocols();
+      renderMain();
+    });
+  }
+  document.getElementById('newMissionBtn').addEventListener('click', () => {
+    state.editingMissionId = 'new';
+    renderProtocols();
+  });
+
+  // 3. Host Archive & Store
+  function switchHostTab(tab) {
+    document.querySelectorAll('[data-hst]').forEach(b => b.classList.toggle('active', b.dataset.hst === tab));
+    document.getElementById('hsArchiveBody').style.display = tab === 'archive' ? 'grid' : 'none';
+    document.getElementById('hsStoreBody').style.display = tab === 'store' ? 'grid' : 'none';
+    if (tab === 'archive') renderHostArchive();
+    else renderStore();
+  }
+  document.querySelectorAll('[data-hst]').forEach(b => b.addEventListener('click', () => switchHostTab(b.dataset.hst)));
+
+  function buildRadarSVG() {
+    const vals = ATTRS.map(a => state.attributes[a] || 0);
+    const maxV = Math.max(20, ...vals);
+    const cx = 100, cy = 96, r = 68;
+    const pts = (scale) => ATTRS.map((_, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / ATTRS.length;
+      return [cx + Math.cos(ang) * r * scale, cy + Math.sin(ang) * r * scale];
+    });
+    const poly = (arr) => arr.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+    const dataPts = ATTRS.map((_, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / ATTRS.length;
+      const ratio = Math.max(0.15, vals[i] / maxV);
+      return [cx + Math.cos(ang) * r * ratio, cy + Math.sin(ang) * r * ratio];
+    });
+    const labels = ATTRS.map((a, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / ATTRS.length;
+      const lx = cx + Math.cos(ang) * (r + 18);
+      const ly = cy + Math.sin(ang) * (r + 16) + 3;
+      return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#9ed8ea" font-size="10">${a}</text>`;
+    }).join('');
+    return `
+      <svg viewBox="0 0 200 192" width="200" height="192" aria-label="五维属性雷达图">
+        <polygon points="${poly(pts(1))}" fill="none" stroke="#50eaff33" stroke-width="1"/>
+        <polygon points="${poly(pts(0.66))}" fill="none" stroke="#50eaff22" stroke-width="1"/>
+        <polygon points="${poly(pts(0.33))}" fill="none" stroke="#50eaff18" stroke-width="1"/>
+        ${pts(1).map(p => `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="#50eaff22"/>`).join('')}
+        <polygon class="radar-poly" points="${poly(dataPts)}" fill="rgba(80,234,255,0.24)" stroke="#50eaff" stroke-width="1.8"/>
+        ${dataPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.8" fill="#e284ff"/>`).join('')}
+        ${labels}
+      </svg>
+    `;
+  }
+
+  function renderHostArchive() {
+    const maxA = Math.max(20, ...Object.values(state.attributes));
+    document.getElementById('hsArchiveBody').innerHTML = `
+      <div class="radar-box">
+        <div class="mono" style="margin-bottom:4px">ATTRIBUTES // 五维能力矩阵</div>
+        ${buildRadarSVG()}
+        <div style="font-size:10px;color:#7ca8ba">当前身份：<strong style="color:#50eaff">${rankFor(state.level)}</strong> · Lv.${String(state.level).padStart(2, '0')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center">
+        <div class="stat-cards">
+          <div class="stat-card"><small>系统积分</small><strong>${state.coins}</strong></div>
+          <div class="stat-card"><small>连续连接 / 最高</small><strong>${state.streak} <span style="font-size:11px;color:#79a3b5">/ ${state.maxStreak}天</span></strong></div>
+          <div class="stat-card"><small>连接稳定器</small><strong style="color:#e284ff">${state.shields} <span style="font-size:11px;color:#9d88b5">/ 3张</span></strong></div>
+        </div>
+        <div class="attr-bars">
+          ${ATTRS.map((a, idx) => {
+            const v = state.attributes[a] || 0;
+            return `<div class="attr-row"><span style="color:#a8d4e6">${a}</span><div class="attr-bar"><i style="width:${Math.min(100, Math.round(v / maxA * 100))}%;--i:${idx}"></i></div><span class="mono" style="text-align:right;color:#e4faff">${v}</span></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStore() {
+    document.getElementById('hsStoreBody').innerHTML = `
+      <div class="store-list">
+        <div class="reward-card sys-item">
+          <div>
+            <h4>连接稳定器（断连保护卡）</h4>
+            <p>漏签日自动保住连续连接天数，上限持有 3 张（当前 ${state.shields} 张）</p>
+          </div>
+          <div class="reward-foot">
+            <span class="price">100 积分</span>
+            <button class="buy-btn" id="buyShieldBtn" ${state.coins < 100 || state.shields >= 3 ? 'disabled' : ''}>${state.shields >= 3 ? '已达上限' : '兑换道具'}</button>
+          </div>
+        </div>
+        ${state.rewards.map(rw => `
+          <div class="reward-card">
+            <div>
+              <h4>${rw.title}</h4>
+              <p>${rw.note}</p>
+            </div>
+            <div class="reward-foot">
+              <span class="price">${rw.cost} 积分</span>
+              <button class="buy-btn" data-buy="${rw.id}" ${state.coins < rw.cost ? 'disabled' : ''}>兑换犒劳</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="store-side">
+        <div class="mono" style="color:#e4faff">可用积分：${state.coins}</div>
+        <div style="border-top:1px solid #50eaff22;padding-top:8px">
+          <div class="field"><label>新增现实犒劳</label><input id="newRwTitle" maxlength="18" placeholder="如：周末看一场电影"></div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <input id="newRwCost" type="number" min="10" max="9999" value="120" style="width:74px;background:#040e18;border:1px solid #50eaff33;color:#e4faff;padding:5px 7px;font-size:11px">
+            <button class="proto-btn" id="addRwBtn" style="flex:1">+ 上架奖励</button>
+          </div>
+        </div>
+        <div class="mono" style="margin-top:4px">近期兑换记录</div>
+        <div class="log-list">
+          ${state.redemptions.slice(0, 4).map(l => `<div class="log-row">${l.title}<br><span style="color:#658e9e">-${l.cost} 积分 · ${l.time}</span></div>`).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('buyShieldBtn')?.addEventListener('click', () => {
+      if (state.coins < 100 || state.shields >= 3) return;
+      state.coins -= 100;
+      state.shields += 1;
+      state.redemptions.unshift({ title: '连接稳定器（系统道具）', cost: 100, time: '刚刚' });
+      message('系统道具「连接稳定器」已入库，将为你守护连续连接。');
+      renderStore();
+      renderMain();
+    });
+    document.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+      const rw = state.rewards.find(x => x.id === b.dataset.buy);
+      if (!rw || state.coins < rw.cost) return;
+      state.coins -= rw.cost;
+      state.redemptions.unshift({ title: rw.title, cost: rw.cost, time: '刚刚' });
+      message(`积分已扣除，现实奖励「${rw.title}」已核发。宿主请安心享用。`);
+      renderStore();
+      renderMain();
+    }));
+    document.getElementById('addRwBtn').addEventListener('click', () => {
+      const t = document.getElementById('newRwTitle').value.trim();
+      const c = Math.max(10, Number(document.getElementById('newRwCost').value) || 100);
+      if (!t) return;
+      state.rewards.push({ id: 'rw_' + Date.now(), title: t, cost: c, note: '宿主自定现实奖励', sys: false });
+      renderStore();
+    });
+  }
+
+  // 4. History Matrix
+  function renderHistory() {
+    const dailies = dailyMissions();
+    const doneCount = dailies.filter(m => m.done).length;
+    const todayStatus = doneCount === 0 ? 'lv0' : doneCount === dailies.length ? 'lv2' : 'lv1';
+    const allDays = [
+      ...state.history,
+      {
+        key: '今日（实时）',
+        status: todayStatus,
+        tasks: state.missions.filter(m => m.done).map(m => ({ title: m.title, note: m.note || '已完成自主核验' }))
+      }
+    ];
+    const fullCount = allDays.filter(d => d.status === 'lv2').length;
+    document.getElementById('matrixSummary').textContent = `全协议达成 ${fullCount} 天 · 共 60 天`;
+
+    const grid = document.getElementById('matrixGrid');
+    grid.innerHTML = allDays.map((d, i) => `<button class="cell ${d.status} ${i === state.selectedHistoryIdx ? 'selected' : ''}" style="--d:${i}" data-day="${i}" title="${d.key}"></button>`).join('');
+    grid.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+      state.selectedHistoryIdx = Number(b.dataset.day);
+      renderHistory();
+    }));
+
+    const cur = allDays[state.selectedHistoryIdx] || allDays[allDays.length - 1];
+    const statusText = cur.status === 'lv2' ? '全协议达成' : cur.status === 'lv1' ? '维持连接' : cur.status === 'shield' ? '保护卡生效' : '未连接';
+    document.getElementById('dayDetail').innerHTML = `
+      <h4>${cur.key} · ${statusText}</h4>
+      ${cur.tasks.length
+        ? cur.tasks.map(t => `<div class="day-task-item">${t.title}${t.note ? `<small>备注：${t.note}</small>` : ''}</div>`).join('')
+        : `<p style="font-size:11px;color:#7397a8;margin:4px 0">当日无已结算任务记录。</p>`}
+    `;
+  }
+
+  // 5. Settings
+  function renderSettings() {
+    const s = state.settings;
+    document.getElementById('settingsBody').innerHTML = `
+      <div class="set-card">
+        <div class="mono">SYSTEM RULES // 终端规则</div>
+        <div class="set-row">
+          <div>宿主代号<small>显示在顶部连接状态栏</small></div>
+          <input id="setCodename" value="${state.codename}" maxlength="12" style="width:110px;background:#040e18;border:1px solid #50eaff44;color:#e4faff;padding:4px 8px;font-size:11px">
+        </div>
+        <div class="set-row">
+          <div>跨日刷新时间<small>默认凌晨 04:00，照顾晚睡作息</small></div>
+          <select id="setResetHour" style="background:#040e18;border:1px solid #50eaff44;color:#e4faff;padding:4px 8px;font-size:11px">
+            ${[0,1,2,3,4,5,6].map(h => `<option value="${h}" ${s.resetHour === h ? 'selected' : ''}>0${h}:00</option>`).join('')}
+          </select>
+        </div>
+        <div class="set-row">
+          <div>启用突发支线任务<small>每日随机派发 1 条低门槛微动作</small></div>
+          <button class="toggle ${s.enableRandom ? 'on' : ''}" data-tog="enableRandom"></button>
+        </div>
+        <div class="set-row">
+          <div>断连保护卡自动生效<small>漏签日自动消耗稳定器维持连胜</small></div>
+          <button class="toggle ${s.autoShield ? 'on' : ''}" data-tog="autoShield"></button>
+        </div>
+      </div>
+      <div class="set-card">
+        <div class="mono">SENSORY & ACCESSIBILITY // 感官与无障碍</div>
+        <div class="set-row">
+          <div>触感反馈（CoreHaptics）<small>接取、核验、粒子汇入与升级震动</small></div>
+          <button class="toggle ${s.haptics ? 'on' : ''}" data-tog="haptics"></button>
+        </div>
+        <div class="set-row">
+          <div>系统语音播报<small>序幕旁白、结算与等级突破语音提示</small></div>
+          <button class="toggle ${s.voice ? 'on' : ''}" data-tog="voice"></button>
+        </div>
+        <div class="set-row">
+          <div>系统科幻音效<small>遵循 iOS 物理静音键</small></div>
+          <button class="toggle ${s.sfx ? 'on' : ''}" data-tog="sfx"></button>
+        </div>
+        <div class="set-row">
+          <div>减少动态效果<small>关闭扫描线与经验粒子飞入动效</small></div>
+          <button class="toggle ${s.reducedMotion ? 'on' : ''}" data-tog="reducedMotion"></button>
+        </div>
+        <div class="set-row" style="margin-top:auto;padding-top:6px;border-top:1px solid #50eaff1f">
+          <div>重新体验引导<small>重选初始协议包</small></div>
+          <button class="proto-btn" id="replayOnboardingBtn">进入绑定仪式 ↗</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('setCodename').addEventListener('input', e => {
+      state.codename = e.target.value.trim() || '宿主 0001';
+      renderMain();
+    });
+    document.getElementById('setResetHour').addEventListener('change', e => {
+      state.settings.resetHour = Number(e.target.value);
+    });
+    document.querySelectorAll('[data-tog]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.tog;
+      state.settings[k] = !state.settings[k];
+      renderSettings();
+      renderMain();
+    }));
+    document.getElementById('replayOnboardingBtn').addEventListener('click', () => openOverlay('onboarding'));
+  }
+
+  // Wire entry points
+  document.getElementById('openProtocolsBtn').addEventListener('click', () => openOverlay('protocols'));
+  document.getElementById('openHostBtn').addEventListener('click', () => openOverlay('host'));
+  document.getElementById('openHistoryBtn').addEventListener('click', () => openOverlay('history'));
+  document.getElementById('openSettingsBtn').addEventListener('click', () => openOverlay('settings'));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => openOverlay('main')));
+  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => openOverlay(b.dataset.jump)));
+
+  root.addEventListener('animationend', e => {
+    if (e.animationName === 'system-scan') root.classList.remove('boot');
+    if (e.animationName === 'accept-pulse') e.target.classList.remove('accepted-pulse');
+    if (e.animationName === 'host-orbit') document.getElementById('openHostBtn').classList.remove('host-transfer');
+  });
+
+  // Initial render
+  document.querySelector('[data-jump="main"]').classList.add('active');
+  renderMain();
+})();
+</script>
+</body>
+</html>
