@@ -1,0 +1,177 @@
+<style>
+#system-homes{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+#system-homes *{box-sizing:border-box}
+#system-homes .stage{min-height:858px;padding:20px 0;display:flex;align-items:flex-start;justify-content:center}
+#system-homes .phone{width:390px;max-width:100%;min-height:812px;border-radius:42px;position:relative;overflow:hidden;border:7px solid #272931;box-shadow:0 22px 55px #0002;font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);isolation:isolate}
+#system-homes .status{height:43px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;font-weight:650;position:relative}
+#system-homes .island{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:103px;height:25px;border-radius:25px;background:#101115}
+#system-homes .signal{width:22px;height:10px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+#system-homes .signal:after{content:"";position:absolute;inset:2px;background:currentColor;border-radius:1px}
+#system-homes .body{padding:17px 23px 25px}
+#system-homes .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#system-homes .brand{font-size:18px;font-weight:650;letter-spacing:2px}
+#system-homes .micro{font:10px/1.6 ui-monospace,SFMono-Regular,monospace;letter-spacing:2px;color:var(--muted)}
+#system-homes .small{font-size:12px;color:var(--muted)}
+#system-homes h2,#system-homes h3,#system-homes p{margin:0}
+#system-homes button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#system-homes button:active{transform:translateY(1px)}
+#system-homes button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#system-homes .balance{font:12px ui-monospace,monospace;display:flex;gap:7px;align-items:center}
+#system-homes .diamond{display:inline-block;width:10px;height:13px;background:var(--accent);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%)}
+#system-homes .section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}
+#system-homes .section-title h3{font-size:15px;font-weight:600}
+#system-homes .task{border:0;text-align:left;width:100%;display:flex;align-items:center;gap:13px;padding:16px 0;background:none;border-bottom:1px solid var(--line);min-height:78px}
+#system-homes .task-copy{flex:1;min-width:0}
+#system-homes .task-title{font-size:15px;font-weight:550;display:block}
+#system-homes .task-meta{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+#system-homes .task-end{font:11px ui-monospace,monospace;color:var(--accent);white-space:nowrap}
+#system-homes .task.done .task-title{text-decoration:line-through;color:var(--muted)}
+#system-homes .task.done .task-end{color:var(--muted)}
+#system-homes .glyph{width:27px;height:28px;position:relative;flex:none;color:var(--accent)}
+#system-homes .book:before,#system-homes .book:after{content:"";position:absolute;top:4px;width:12px;height:20px;border:1.7px solid currentColor}
+#system-homes .book:before{left:1px;border-radius:4px 0 0 2px;transform:skewY(8deg)}
+#system-homes .book:after{right:1px;border-radius:0 4px 2px 0;transform:skewY(-8deg)}
+#system-homes .move:before{content:"";position:absolute;inset:4px 1px;border-left:5px solid currentColor;border-right:5px solid currentColor;border-radius:2px;transform:rotate(-28deg)}
+#system-homes .move:after{content:"";position:absolute;left:4px;right:4px;top:13px;border-top:2px solid currentColor;transform:rotate(-28deg)}
+#system-homes .water:before{content:"";position:absolute;width:17px;height:21px;left:5px;top:4px;border:1.7px solid currentColor;border-radius:3px 3px 7px 7px;transform:perspective(40px) rotateX(-12deg)}
+#system-homes .water:after{content:"";position:absolute;width:12px;left:8px;top:14px;border-top:2px solid currentColor}
+#system-homes .primary{width:100%;min-height:49px;border:0;background:var(--accent);color:var(--button-ink);font-weight:650;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:8px;margin-top:19px}
+#system-homes .foot{display:flex;justify-content:space-between;align-items:center;padding-top:22px;font-size:11px;color:var(--muted)}
+#system-homes .homebar{width:110px;height:4px;background:var(--ink);opacity:.55;border-radius:5px;margin:16px auto 9px}
+#system-homes .progress-track{height:4px;background:var(--line);margin-top:13px;overflow:hidden}
+#system-homes .progress-fill{height:100%;width:70%;background:var(--accent);transition:width .4s}
+#system-homes .terminal{--bg:#0c171c;--ink:#e0f3f1;--muted:#91aeb2;--accent:#9cf4d5;--line:#294047;--button-ink:#102a24;background:radial-gradient(ellipse at 50% 24%,#163a3d 0,transparent 45%),#0c171c}
+#system-homes .terminal .body{background-image:linear-gradient(#73c8c306 1px,transparent 1px),linear-gradient(90deg,#73c8c306 1px,transparent 1px);background-size:24px 24px}
+#system-homes .online{display:flex;gap:7px;align-items:center;font-size:10px;letter-spacing:1px;color:var(--accent)}
+#system-homes .online:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px #9cf4d588}
+#system-homes .reactor{height:211px;display:flex;align-items:center;justify-content:center;position:relative;margin-top:13px}
+#system-homes .orbit{position:absolute;width:183px;height:183px;border:1px solid #76c5bd40;border-radius:50%;outline:1px dashed #76c5bd35;outline-offset:9px;background:radial-gradient(circle,#94f2ce13,transparent 70%)}
+#system-homes .orbit:before{content:"";position:absolute;inset:10px;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);border-radius:50%;transform:rotate(20deg)}
+#system-homes .core{text-align:center;z-index:1}
+#system-homes .core strong{font-size:64px;line-height:1.15;font-weight:300;letter-spacing:-4px;display:block}
+#system-homes .reactor .coord{position:absolute;bottom:14px;right:0;font:9px ui-monospace,monospace;color:var(--muted);line-height:1.8}
+#system-homes .terminal .level-summary{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+#system-homes .broadcast{border-left:2px solid var(--accent);padding:1px 0 1px 12px;margin-top:22px}
+#system-homes .broadcast p{font-size:13px;margin-top:4px}
+#system-homes .terminal .primary{border-radius:2px;letter-spacing:1px}
+#system-homes .terminal .section-title{margin-top:23px}
+#system-homes .destiny{--bg:#f5efe3;--ink:#382d27;--muted:#82705d;--accent:#8c652b;--line:#d8cbb3;--button-ink:#fff6df;background:radial-gradient(ellipse at 50% 25%,#fffaf0 10%,transparent 63%),#f5efe3}
+#system-homes .destiny .brand{font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:4px;font-size:19px}
+#system-homes .chapter{margin-top:29px;display:flex;gap:12px;align-items:center;color:var(--accent);font-size:10px;letter-spacing:3px}
+#system-homes .chapter:after{content:"";height:1px;background:var(--line);flex:1}
+#system-homes .oath{position:relative;padding:20px 0 23px}
+#system-homes .oath h2{font-family:"Songti SC","Noto Serif SC",serif;font-size:35px;font-weight:500;line-height:1.4;letter-spacing:3px}
+#system-homes .oath p{margin-top:12px;font-size:12px;color:var(--muted)}
+#system-homes .seal{position:absolute;right:7px;top:30px;width:64px;height:90px;border:1px solid #b89963;outline:1px solid #b8996360;outline-offset:4px;border-radius:40px 40px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;color:var(--accent);background:linear-gradient(130deg,#e5d0a55e,transparent)}
+#system-homes .seal strong{font-size:31px;font-weight:400;line-height:1.1}
+#system-homes .seal span{font-size:10px;letter-spacing:2px}
+#system-homes .contract-level{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#system-homes .contract-level strong{font-family:Georgia,serif;font-size:26px;color:var(--accent);font-weight:400}
+#system-homes .contract-level .exp-area{flex:1}
+#system-homes .contract-level .progress-track{margin-top:8px;height:3px}
+#system-homes .destiny .task{gap:14px;min-height:81px}
+#system-homes .destiny .task-end{font-size:11px}
+#system-homes .destiny .task-title{font-family:"Songti SC",serif;font-size:17px}
+#system-homes .destiny .section-title h3{font-family:"Songti SC",serif;font-size:18px;letter-spacing:2px}
+#system-homes .destiny .primary{border-radius:3px;background:#493929;color:#fff3d9;margin-top:23px}
+#system-homes .quote{text-align:center;font-family:"Songti SC",serif;font-size:12px;color:var(--muted);margin-top:23px;letter-spacing:2px}
+#system-homes .bloom{--bg:#f6f5fa;--ink:#29263a;--muted:#787389;--accent:#6951c5;--line:#e3dfef;--button-ink:#fff;background:#f6f5fa}
+#system-homes .bloom .brand{font-size:17px;letter-spacing:0}
+#system-homes .greeting{margin-top:28px;font-size:28px;line-height:1.35;font-weight:600;letter-spacing:-1px}
+#system-homes .greeting span{color:var(--accent)}
+#system-homes .bloom .sub{margin-top:9px;font-size:12px;color:var(--muted)}
+#system-homes .growth{background:#e9e3fa;border-radius:24px;margin-top:23px;padding:21px;position:relative;min-height:165px;overflow:hidden}
+#system-homes .growth .level-label{font-size:12px;color:#655087}
+#system-homes .growth .level-number{font-size:41px;letter-spacing:-2px;line-height:1.3;font-weight:550;color:#47366d}
+#system-homes .growth .small{color:#655087}
+#system-homes .growth .progress-track{width:57%;background:#d1c6ea;border-radius:5px;margin-top:17px}
+#system-homes .growth .progress-fill{border-radius:5px}
+#system-homes .flower{width:110px;height:110px;position:absolute;right:5px;top:14px;transform:rotate(-12deg)}
+#system-homes .flower i{position:absolute;width:42px;height:58px;left:34px;top:0;background:linear-gradient(#b6a1ee,#8c70d5);border-radius:60% 60% 40% 40%;transform-origin:50% 55px;box-shadow:inset 2px 2px 3px #ffffff60}
+#system-homes .flower i:nth-child(2){transform:rotate(60deg)}
+#system-homes .flower i:nth-child(3){transform:rotate(120deg)}
+#system-homes .flower i:nth-child(4){transform:rotate(180deg)}
+#system-homes .flower i:nth-child(5){transform:rotate(240deg)}
+#system-homes .flower i:nth-child(6){transform:rotate(300deg)}
+#system-homes .flower:after{content:"";position:absolute;width:33px;height:33px;left:39px;top:39px;background:linear-gradient(130deg,#f5e5ad,#e3bf79);border-radius:50%;box-shadow:0 3px 8px #66503e22}
+#system-homes .bloom .task{border:0;border-radius:16px;background:#fff;margin-bottom:9px;padding:14px;min-height:78px;gap:13px}
+#system-homes .bloom .task.done{background:#eeecf4}
+#system-homes .bloom .task-end{font-size:10px}
+#system-homes .bloom .section-title{margin-top:25px}
+#system-homes .bloom .primary{border-radius:15px;margin-top:16px}
+#system-homes .bloom .foot{padding-top:21px}
+#system-homes .sheet-wrap{position:absolute;inset:0;background:#0008;z-index:10;display:flex;align-items:flex-end;padding:10px}
+#system-homes .sheet-wrap[hidden]{display:none}
+#system-homes .sheet{width:100%;padding:25px 20px 20px;background:var(--bg);border:1px solid var(--line);border-radius:25px;color:var(--ink);box-shadow:0 -10px 50px #0002}
+#system-homes .sheet h3{font-size:24px;margin:14px 0 10px;line-height:1.4}
+#system-homes .sheet p{font-size:13px;color:var(--muted);line-height:1.8}
+#system-homes .reward-line{font-size:19px;color:var(--accent);padding:20px 0}
+#system-homes .cancel{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--muted);margin-top:8px}
+#system-homes .result-mark{font-size:40px;color:var(--accent);line-height:1.2}
+@media(max-width:430px){#system-homes .stage{padding:8px 0;min-height:858px}#system-homes .phone{border-width:3px;border-radius:30px}#system-homes .body{padding-left:20px;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){#system-homes *{transition:none!important}}
+</style>
+<div id="system-homes" class="viz-carousel viz-dotted-background" aria-label="打卡系统首页风格" data-previous-label="上一款" data-next-label="下一款">
+  <section data-variant="觉醒终端" aria-label="觉醒终端首页"><div class="stage"><article class="phone terminal" data-theme="terminal" aria-label="觉醒终端">
+    <div class="status"><span>9:41</span><span class="island"></span><span class="signal" aria-label="电量充足"></span></div>
+    <div class="body"><header class="top"><span class="brand">觉醒 / SYSTEM</span><span class="balance"><i class="diamond" aria-hidden="true"></i><span data-coins>120</span></span></header>
+      <div class="top" style="margin-top:9px"><span class="micro">HOST 0001 / 已绑定</span><span class="online">系统在线</span></div>
+      <div class="reactor"><div class="orbit" aria-hidden="true"></div><div class="core"><div class="micro">宿主等级</div><strong data-level>01</strong><span class="small" data-rank>初醒者</span></div><div class="coord">成长协议<br>DAY 008</div></div>
+      <div class="level-summary"><span>升级进度</span><span data-exp>70 / 100 EXP</span></div><div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="broadcast"><div class="micro">SYSTEM MESSAGE</div><p data-message>宿主，今日的成长任务已就绪。</p></div>
+      <div class="section-title"><h3>今日指令</h3><span class="small" data-count>1 / 3 已完成</span></div><div data-tasks></div>
+      <button class="primary" data-next>执行下一项任务 <span aria-hidden="true">↗</span></button>
+      <footer class="foot"><span>连续连接 · 7 天</span><span>2026.12.05 / SAT</span></footer>
+    </div><div class="homebar"></div><div class="sheet-wrap" hidden></div>
+  </article></div></section>
+  <section data-variant="命运契约" aria-label="命运契约首页" hidden><div class="stage"><article class="phone destiny" data-theme="destiny" aria-label="命运契约">
+    <div class="status"><span>9:41</span><span class="island"></span><span class="signal" aria-label="电量充足"></span></div>
+    <div class="body"><header class="top"><span class="brand">命运契约</span><span class="balance"><i class="diamond" aria-hidden="true"></i><span data-coins>120</span></span></header>
+      <div class="chapter">第八日 · 新的篇章</div>
+      <div class="oath"><h2>你的命运，<br>由你执笔。</h2><p data-message>契约已生效。每一次行动，皆有回响。</p><div class="seal" aria-hidden="true"><span>LEVEL</span><strong data-level>01</strong><span data-rank>初醒者</span></div></div>
+      <div class="contract-level"><strong>Ⅰ</strong><div class="exp-area"><div class="top"><span class="small">距离下一次蜕变</span><span class="small" data-exp>70 / 100 EXP</span></div><div class="progress-track"><div class="progress-fill"></div></div></div></div>
+      <div class="section-title"><h3>今日之约</h3><span class="small" data-count>1 / 3 已完成</span></div><div data-tasks></div>
+      <button class="primary" data-next>履行今日契约 <span aria-hidden="true">→</span></button>
+      <div class="quote">「 微小的坚持，也能改写结局。 」</div>
+      <footer class="foot"><span>连续履约 · 7 天</span><span>十二月五日 · 星期六</span></footer>
+    </div><div class="homebar"></div><div class="sheet-wrap" hidden></div>
+  </article></div></section>
+  <section data-variant="成长花园" aria-label="成长花园首页" hidden><div class="stage"><article class="phone bloom" data-theme="bloom" aria-label="成长花园">
+    <div class="status"><span>9:41</span><span class="island"></span><span class="signal" aria-label="电量充足"></span></div>
+    <div class="body"><header class="top"><span class="brand">成长系统</span><span class="balance"><i class="diamond" aria-hidden="true"></i><span data-coins>120</span></span></header>
+      <h2 class="greeting">早安，宿主。<br>今天也<span>生长一点。</span></h2><p class="sub" data-message>系统陪伴你的第 8 天，一起慢慢变好。</p>
+      <div class="growth"><div class="level-label">你的成长等级</div><div class="level-number">Lv.<span data-level>01</span></div><span class="small" data-exp>70 / 100 EXP</span><div class="progress-track"><div class="progress-fill"></div></div><div class="flower" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="section-title"><h3>今天的小目标</h3><span class="small" data-count>1 / 3 已完成</span></div><div data-tasks></div>
+      <button class="primary" data-next>完成一个小目标 <span aria-hidden="true">↗</span></button>
+      <footer class="foot"><span>已连续坚持 7 天</span><span>12 月 5 日 · 周六</span></footer>
+    </div><div class="homebar"></div><div class="sheet-wrap" hidden></div>
+  </article></div></section>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('system-homes');
+const tasks=[{title:'阅读 20 分钟',meta:'知识 +2',exp:30,coins:10,icon:'book',desc:'留出二十分钟，读几页你感兴趣的书。完成后回来提交今天的打卡。'},{title:'运动 30 分钟',meta:'体能 +2',exp:40,coins:15,icon:'move',desc:'散步、跑步或跟练，累计运动三十分钟。完成后回来提交今天的打卡。'},{title:'喝完第一杯水',meta:'活力 +1',exp:10,coins:5,icon:'water',desc:'给今天一个清爽的开始。'}];
+const initial=window.openai?.widgetState;
+const states={};
+root.querySelectorAll('.phone').forEach(phone=>{
+const key=phone.dataset.theme;
+const saved=initial?.privateContent?.[key];
+const state={done:Array.isArray(saved?.done)?[saved.done[0]===true,saved.done[1]===true,true]:[false,false,true]};states[key]=state;
+const sheet=phone.querySelector('.sheet-wrap');
+let previousFocus=null;
+const totals=()=>({exp:70+(state.done[0]?30:0)+(state.done[1]?40:0),coins:120+(state.done[0]?10:0)+(state.done[1]?15:0)});
+function persist(){if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:{preview:'打卡系统首页风格探索'},privateContent:states}).catch(()=>{});}
+function close(){sheet.hidden=true;sheet.innerHTML='';previousFocus?.focus();}
+function modal(content){previousFocus=document.activeElement;sheet.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="任务打卡">'+content+'</div>';sheet.hidden=false;sheet.querySelector('button')?.focus();sheet.querySelector('[data-close]')?.addEventListener('click',close);}
+function detail(index){const task=tasks[index];if(state.done[index]){modal('<div class="micro">已完成的任务</div><h3>'+task.title+'</h3><p>今日打卡已记录。'+task.meta+'，奖励已领取。</p><button class="primary" data-close>返回首页</button>');return;}
+modal('<div class="micro">今日任务 / '+String(index+1).padStart(2,'0')+'</div><h3>'+task.title+'</h3><p>'+task.desc+'</p><div class="reward-line">+'+task.exp+' EXP · +'+task.coins+' 积分</div><p>属性奖励：'+task.meta+'</p><button class="primary" data-submit>已完成，提交打卡 <span aria-hidden="true">→</span></button><button class="cancel" data-close>稍后再来</button>');
+sheet.querySelector('[data-submit]').addEventListener('click',()=>{if(state.done[index])return;const levelBefore=Math.floor(totals().exp/100);state.done[index]=true;render();persist();const upgraded=Math.floor(totals().exp/100)>levelBefore;modal('<div class="result-mark" aria-hidden="true">✦</div><div class="micro" style="margin-top:12px">'+(upgraded?'LEVEL UP':'TASK COMPLETE')+'</div><h3>'+(upgraded?'宿主，升级了。':'打卡成功。')+'</h3><p>'+task.title+'已完成，'+task.meta+'。</p><div class="reward-line">+'+task.exp+' EXP · +'+task.coins+' 积分</div><p>'+(upgraded?'已晋升 Lv.02 · 行动者，继续书写你的成长。':'奖励已到账，今天又前进了一步。')+'</p><button class="primary" data-close>收下奖励，返回首页</button>');});}
+function render(){const total=totals();phone.querySelector('[data-level]').textContent=total.exp>=100?'02':'01';phone.querySelector('[data-rank]')?.replaceChildren(document.createTextNode(total.exp>=100?'行动者':'初醒者'));phone.querySelector('[data-exp]').textContent=(total.exp%100)+' / 100 EXP';phone.querySelector('.progress-fill').style.width=(total.exp%100)+'%';phone.querySelector('[data-coins]').textContent=total.coins;const count=state.done.filter(Boolean).length;phone.querySelector('[data-count]').textContent=count+' / 3 已完成';phone.querySelector('[data-tasks]').innerHTML=tasks.map((task,i)=>'<button class="task '+(state.done[i]?'done':'')+'" data-task="'+i+'"><span class="glyph '+task.icon+'" aria-hidden="true"></span><span class="task-copy"><span class="task-title">'+task.title+'</span><span class="task-meta">'+task.meta+' · '+(state.done[i]?'奖励已领取':'+'+task.exp+' EXP')+'</span></span><span class="task-end">'+(state.done[i]?'已完成':'+'+task.coins+' 积分 ↗')+'</span></button>').join('');phone.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>detail(Number(button.dataset.task))));const next=phone.querySelector('[data-next]');next.firstChild.textContent=count===3?'今日全部完成 ':key==='terminal'?'执行下一项任务 ':key==='destiny'?'履行今日契约 ':'完成一个小目标 ';if(count===3)phone.querySelector('[data-message]').textContent='今日任务全部完成。明天，继续成长。';}
+phone.querySelector('[data-next]').addEventListener('click',()=>{const index=state.done.indexOf(false);if(index>=0)detail(index);else modal('<div class="micro">ALL COMPLETE</div><h3>今日任务全部完成</h3><p>3 项任务已完成，所有奖励已到账。明天见，宿主。</p><button class="primary" data-close>回到首页</button>');});
+sheet.addEventListener('click',event=>{if(event.target===sheet)close();});
+phone.addEventListener('keydown',event=>{if(sheet.hidden)return;if(event.key==='Escape')close();if(event.key==='Tab'){const buttons=[...sheet.querySelectorAll('button')];const first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+render();
+if(globalThis.Tweak){const config={accent:getComputedStyle(phone).getPropertyValue('--accent').trim()};const tweak=new Tweak({container:phone,onChange:()=>phone.style.setProperty('--accent',config.accent)});tweak.addColorPicker(config,'accent',{label:'强调色',reference:'--accent'});}
+});
+})();
+</script>
