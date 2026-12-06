@@ -1,0 +1,29 @@
+[
+  {
+    "actual" : "QA_NATIVE",
+    "expected" : "QA_NATIVE",
+    "group" : "iOS原生集成",
+    "id" : "NR1",
+    "method" : "独立iOS模拟器测试包执行；实际CoreData\/UserDefaults\/StoreKit管理器，无存储或感官替身",
+    "name" : "杀进程重启：宿主档案",
+    "status" : "pass"
+  },
+  {
+    "actual" : "完成 1 条",
+    "expected" : "至少1条完成且备注存在",
+    "group" : "iOS原生集成",
+    "id" : "NR2",
+    "method" : "独立iOS模拟器测试包执行；实际CoreData\/UserDefaults\/StoreKit管理器，无存储或感官替身",
+    "name" : "杀进程重启：任务记录",
+    "status" : "pass"
+  },
+  {
+    "actual" : "PRO=true",
+    "expected" : "恢复已模拟购买的PRO",
+    "group" : "iOS原生集成",
+    "id" : "NR3",
+    "method" : "独立iOS模拟器测试包执行；实际CoreData\/UserDefaults\/StoreKit管理器，无存储或感官替身",
+    "name" : "杀进程重启：Debug权益",
+    "status" : "pass"
+  }
+]

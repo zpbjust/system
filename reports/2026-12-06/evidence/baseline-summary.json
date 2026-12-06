@@ -1,0 +1,14 @@
+{
+  "commit": "8cc1fccb0b13517b6e7e0b0db8d973099f315d28",
+  "automated": {
+    "pass": 85,
+    "fail": 16
+  },
+  "audits": {
+    "pass": 3,
+    "fail": 4,
+    "blocked": 7
+  },
+  "galleryCount": 8,
+  "productionSourcesModified": false
+}

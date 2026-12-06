@@ -1,5 +1,6 @@
 import CoreData
 import Foundation
+import WidgetKit
 
 /// iOS 16+ CoreData + CloudKit persistence manager with programmatic NSManagedObjectModel.
 /// Syncs the AwakeningSnapshot across iCloud devices via NSPersistentCloudKitContainer,
@@ -175,6 +176,7 @@ final class CloudPersistenceManager {
         if let encoded = try? JSONEncoder().encode(widgetData),
            let groupDefaults = UserDefaults(suiteName: appGroupID) {
             groupDefaults.set(encoded, forKey: widgetSnapshotKey)
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -187,6 +189,7 @@ final class CloudPersistenceManager {
 
     func importJSON(_ jsonString: String) -> AwakeningSnapshot? {
         guard let data = jsonString.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(AwakeningSnapshot.self, from: data)
+        guard let snapshot = try? JSONDecoder().decode(AwakeningSnapshot.self, from: data), snapshot.isValidForImport else { return nil }
+        return snapshot
     }
 }

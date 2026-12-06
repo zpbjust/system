@@ -16,7 +16,7 @@ struct RCConfiguration {
     }
 
     static let entitlementID = "system_pro"
-    static let privacyPolicyURL = "https://zpbjust.github.io/system/privacy"
+    // PrivacyPolicyOverlay is bundled; no network-dependent privacy link.
     static let termsOfServiceURL = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 
     #if DEBUG

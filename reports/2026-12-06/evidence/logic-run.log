@@ -1,0 +1,9 @@
+Executed 92 checks: 92 passed; 0 failed
+System/RevenueCat/RCPurchaseManager.swift:150:9: warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+148 |     func restorePurchases() async throws {
+149 |         isRestoring = true
+150 |         defer { isRestoring = false }
+    |         `- warning: 'defer' statement at end of scope always executes immediately; replace with 'do' statement to silence this warning
+151 | 
+152 |         #if canImport(RevenueCat)
+Executed 5 checks: 5 passed; 0 failed

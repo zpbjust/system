@@ -237,7 +237,7 @@ struct ProtocolManagerView: View {
                     HStack {
                         if !isCreatingNew, let current = store.templates.first(where: { $0.id == selectedTemplateID }) {
                             Button(current.isActive ? "暂停协议" : "恢复启用") {
-                                store.toggleTemplateActive(current)
+                                if !store.toggleTemplateActive(current, isPro: purchaseManager.hasPremium) { showProLimitAlert = true }
                             }
                             .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
 
@@ -295,7 +295,7 @@ struct ProtocolManagerView: View {
                             if store.canAddMoreProtocols(isPro: purchaseManager.hasPremium) {
                                 var copy = tpl
                                 copy.id = UUID()
-                                store.saveTemplate(copy, isNew: true)
+                                store.saveTemplate(copy, isNew: true, isPro: purchaseManager.hasPremium)
                             } else {
                                 showProLimitAlert = true
                             }
@@ -364,7 +364,7 @@ struct ProtocolManagerView: View {
                 difficulty: draftDifficulty,
                 repeatWeekdays: Array(draftWeekdays).sorted()
             )
-            store.saveTemplate(newTpl, isNew: true)
+            store.saveTemplate(newTpl, isNew: true, isPro: purchaseManager.hasPremium)
             loadDraft(from: newTpl)
         } else if var existing = store.templates.first(where: { $0.id == selectedTemplateID }) {
             existing.title = title
@@ -373,7 +373,7 @@ struct ProtocolManagerView: View {
             existing.attribute = draftAttribute
             existing.difficulty = draftDifficulty
             existing.repeatWeekdays = Array(draftWeekdays).sorted()
-            store.saveTemplate(existing, isNew: false)
+            store.saveTemplate(existing, isNew: false, isPro: purchaseManager.hasPremium)
         }
     }
 }

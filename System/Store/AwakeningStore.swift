@@ -108,7 +108,7 @@ final class AwakeningStore: ObservableObject {
             dailyRecords = snap.dailyRecords
             mainQuests = snap.mainQuests.isEmpty ? BuiltInCatalog.defaultMainQuests : snap.mainQuests
             achievements = snap.achievements.isEmpty ? BuiltInCatalog.defaultAchievements : snap.achievements
-            rewards = snap.rewards.isEmpty ? BuiltInCatalog.defaultRewards : snap.rewards
+            rewards = snap.rewards
             redemptions = snap.redemptions
             checkDayRolloverIfNeeded()
             if !profile.hasCompletedOnboarding {
@@ -129,6 +129,8 @@ final class AwakeningStore: ObservableObject {
     }
 
     func save() {
+        let name = profile.codename.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.codename = name.isEmpty ? "宿主 0001" : String(name.prefix(12))
         let snap = AwakeningSnapshot(
             schemaVersion: 1,
             updatedAt: Date(),
@@ -156,25 +158,31 @@ final class AwakeningStore: ObservableObject {
             return
         }
 
-        // Archive previous day
+        // A logical day is credited on its first daily completion, never on entry.
         let prevKey = profile.lastActiveDateKey
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        guard let previousDate = formatter.date(from: prevKey),
+              let todayDate = formatter.date(from: todayKey), previousDate < todayDate else { return }
+        let dayGap = Calendar.current.dateComponents([.day], from: previousDate, to: todayDate).day ?? 1
         let prevDailies = todayInstances.filter { $0.category == .daily }
         let prevCompleted = prevDailies.filter { $0.status == .completed }
         let prevAllDone = !prevDailies.isEmpty && prevCompleted.count == prevDailies.count
 
-        var usedShield = false
-        if prevCompleted.isEmpty {
-            if profile.autoUseShield && profile.shieldCount > 0 && profile.streakDays > 0 {
-                profile.shieldCount -= 1
-                usedShield = true
-                postMessage("昨日未检测到完成信号，连接稳定器已自动生效，连续连接得以维持。")
-            } else {
+        func protectMissedDay() -> Bool {
+            guard profile.streakDays > 0 else { return false }
+            guard profile.autoUseShield, profile.shieldCount > 0 else {
                 profile.streakDays = 0
+                return false
             }
-        } else {
-            profile.streakDays += 1
-            profile.maxStreakDays = max(profile.maxStreakDays, profile.streakDays)
+            profile.shieldCount -= 1
+            postMessage("未检测到完成信号，连接稳定器已自动生效，连续连接得以维持。")
+            return true
         }
+        let usedShield = prevCompleted.isEmpty ? protectMissedDay() : false
+        let allCompleted = todayInstances.filter { $0.status == .completed }
 
         let record = DailyRecord(
             dateKey: prevKey,
@@ -182,12 +190,24 @@ final class AwakeningStore: ObservableObject {
             totalDailyCount: prevDailies.count,
             isAllClear: prevAllDone,
             usedShield: usedShield,
-            earnedExp: prevCompleted.reduce(0) { $0 + $1.expReward } + (prevAllDone ? 20 : 0),
-            earnedCoins: prevCompleted.reduce(0) { $0 + $1.coinReward } + (prevAllDone ? 10 : 0),
+            earnedExp: allCompleted.reduce(0) { $0 + $1.expReward } + (allClearClaimedDateKey == prevKey ? 20 : 0),
+            earnedCoins: allCompleted.reduce(0) { $0 + $1.coinReward } + (allClearClaimedDateKey == prevKey ? 10 : 0),
             completedTitles: todayInstances.filter { $0.status == .completed }.map(\.title),
             notes: todayInstances.filter { !$0.note.isEmpty }.map { "\($0.title)：\($0.note)" }
         )
         upsertDailyRecord(record)
+
+        // Every missed day must consume its own shield; one launch cannot bridge a gap.
+        if dayGap > 1 {
+            for offset in 1..<dayGap {
+                guard let missedDate = Calendar.current.date(byAdding: .day, value: offset, to: previousDate) else { continue }
+                let key = formatter.string(from: missedDate)
+                let shield = protectMissedDay()
+                upsertDailyRecord(DailyRecord(dateKey: key, completedCount: 0,
+                    totalDailyCount: templates.filter { $0.isActive && $0.applies(onWeekday: Calendar.current.component(.weekday, from: missedDate)) }.count,
+                    isAllClear: false, usedShield: shield, earnedExp: 0, earnedCoins: 0, completedTitles: [], notes: []))
+            }
+        }
 
         profile.totalActiveDays += 1
         profile.lastActiveDateKey = todayKey
@@ -257,7 +277,7 @@ final class AwakeningStore: ObservableObject {
     func completeOnboarding(codename: String, pack: AwakeningPack) {
         let trimmed = codename.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty {
-            profile.codename = trimmed
+            profile.codename = String(trimmed.prefix(12))
         }
         profile.hasCompletedOnboarding = true
         profile.lastActiveDateKey = logicalDateKey()
@@ -297,6 +317,7 @@ final class AwakeningStore: ObservableObject {
 
     func acceptCurrentMission() {
         guard let cur = currentMission,
+              cur.status == .pending,
               let realIdx = todayInstances.firstIndex(where: { $0.id == cur.id }) else { return }
         todayInstances[realIdx].status = .accepted
         acceptPulseID = UUID()
@@ -307,6 +328,7 @@ final class AwakeningStore: ObservableObject {
     }
 
     func openConfirmPhase() {
+        guard currentMission?.status == .accepted else { return }
         SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
         phase = .confirm
     }
@@ -318,10 +340,12 @@ final class AwakeningStore: ObservableObject {
     func completeCurrentMission(note: String) {
         guard let cur = currentMission,
               let realIdx = todayInstances.firstIndex(where: { $0.id == cur.id }),
-              todayInstances[realIdx].status != .completed else { return }
+              todayInstances[realIdx].status == .accepted else { return }
+
+        let firstDailyCompletion = cur.category == .daily && completedDailyCount == 0
 
         todayInstances[realIdx].status = .completed
-        todayInstances[realIdx].note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        todayInstances[realIdx].note = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
         todayInstances[realIdx].completedAt = Date()
 
         let mission = todayInstances[realIdx]
@@ -339,10 +363,9 @@ final class AwakeningStore: ObservableObject {
             allClearBonus = true
         }
 
-        // First completion today bumps streak if currently 0
-        if profile.streakDays == 0 && mission.category == .daily {
-            profile.streakDays = 1
-            profile.maxStreakDays = max(profile.maxStreakDays, 1)
+        if firstDailyCompletion {
+            profile.streakDays += 1
+            profile.maxStreakDays = max(profile.maxStreakDays, profile.streakDays)
         }
 
         profile.totalCompletedCount += 1
@@ -375,11 +398,13 @@ final class AwakeningStore: ObservableObject {
     }
 
     func completeMissionByTitleQuery(_ query: String) -> String {
-        let lower = query.lowercased()
+        let lower = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard let idx = visibleMissions.firstIndex(where: { $0.status != .completed && ($0.title.lowercased().contains(lower) || $0.shortCode.lowercased().contains(lower)) }) else {
+            if !lower.isEmpty { return "未找到匹配的未完成任务，请确认任务名称后重试。" }
             if let firstPending = visibleMissions.firstIndex(where: { $0.status != .completed }) {
                 selectedIndex = firstPending
                 let name = visibleMissions[firstPending].title
+                if currentMission?.status == .pending { acceptCurrentMission() }
                 completeCurrentMission(note: "通过 Siri 语音快捷核验")
                 return "已为宿主结算「\(name)」，当前等级 Lv.\(profile.level)，积分 \(profile.coins)。"
             }
@@ -387,6 +412,7 @@ final class AwakeningStore: ObservableObject {
         }
         selectedIndex = idx
         let name = visibleMissions[idx].title
+        if currentMission?.status == .pending { acceptCurrentMission() }
         completeCurrentMission(note: "通过 Siri 语音快捷核验")
         return "叮——「\(name)」已结算完成！当前 Lv.\(profile.level)，积分 \(profile.coins)。"
     }
@@ -448,10 +474,13 @@ final class AwakeningStore: ObservableObject {
     func claimMainQuest(_ quest: MainQuest) {
         guard let idx = mainQuests.firstIndex(where: { $0.id == quest.id }),
               !mainQuests[idx].isClaimed,
-              mainQuestProgress(quest) >= quest.targetValue else { return }
+              profile.level >= mainQuests[idx].unlockLevel,
+              mainQuestProgress(mainQuests[idx]) >= mainQuests[idx].targetValue else { return }
+        let quest = mainQuests[idx]
         mainQuests[idx].isClaimed = true
-        profile.activeTitle = quest.titleReward
         let leveledUp = grantRewards(exp: quest.expReward, coins: quest.coinReward, attribute: nil, attrAmount: 0)
+        profile.activeTitle = quest.titleReward
+        evaluateAchievements()
         SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
         postMessage("叮——阶段试炼「\(quest.title)」达成！解锁称号「\(quest.titleReward)」\(leveledUp ? "并晋升 Lv.\(profile.level)" : "")。")
@@ -490,77 +519,63 @@ final class AwakeningStore: ObservableObject {
         isPro || templates.filter(\.isActive).count < 4
     }
 
-    func saveTemplate(_ template: MissionTemplate, isNew: Bool) {
+    @discardableResult
+    func saveTemplate(_ template: MissionTemplate, isNew: Bool, isPro: Bool = false) -> Bool {
+        var value = template
+        value.title = String(value.title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(20))
+        guard !value.title.isEmpty else { return false }
+        let code = value.shortCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        value.shortCode = String((code.isEmpty ? value.title : code).prefix(4))
+        value.detail = String(value.detail.prefix(60))
+        value.objectiveHint = String(value.objectiveHint.prefix(60))
+        value.repeatWeekdays = Array(Set(value.repeatWeekdays.filter { (1...7).contains($0) })).sorted()
         if isNew {
-            var copy = template
-            copy.sortOrder = templates.count
-            templates.insert(copy, at: 0)
-            // Also inject into today's list if it applies today
-            if copy.isActive && copy.applies(onWeekday: logicalWeekday()) {
-                let instance = MissionInstance(
-                    dateKey: logicalDateKey(),
-                    templateID: copy.id,
-                    title: copy.title,
-                    shortCode: copy.shortCode,
-                    detail: copy.detail,
-                    objectiveHint: copy.objectiveHint,
-                    category: .daily,
-                    attribute: copy.attribute,
-                    difficulty: copy.difficulty,
-                    expReward: copy.difficulty.expReward,
-                    coinReward: copy.difficulty.coinReward,
-                    attrReward: copy.difficulty.attrReward,
-                    status: .pending,
-                    note: ""
-                )
-                todayInstances.insert(instance, at: 0)
-            }
-            postMessage("叮——新协议「\(copy.title)」已录入每日序列。")
-        } else if let idx = templates.firstIndex(where: { $0.id == template.id }) {
-            templates[idx] = template
-            if let instIdx = todayInstances.firstIndex(where: { $0.templateID == template.id && $0.status != .completed }) {
-                todayInstances[instIdx].title = template.title
-                todayInstances[instIdx].shortCode = template.shortCode
-                todayInstances[instIdx].detail = template.detail
-                todayInstances[instIdx].objectiveHint = template.objectiveHint
-                todayInstances[instIdx].attribute = template.attribute
-                todayInstances[instIdx].difficulty = template.difficulty
-                todayInstances[instIdx].expReward = template.difficulty.expReward
-                todayInstances[instIdx].coinReward = template.difficulty.coinReward
-                todayInstances[instIdx].attrReward = template.difficulty.attrReward
-            }
-            postMessage("协议「\(template.title)」已更新。")
+            guard !templates.contains(where: { $0.id == value.id }),
+                  !value.isActive || canAddMoreProtocols(isPro: isPro) else { return false }
+            value.sortOrder = (templates.map(\.sortOrder).max() ?? -1) + 1
+            templates.insert(value, at: 0)
+        } else {
+            guard let index = templates.firstIndex(where: { $0.id == value.id }) else { return false }
+            if value.isActive && !templates[index].isActive && !canAddMoreProtocols(isPro: isPro) { return false }
+            templates[index] = value
         }
+        syncTemplateInstance(value)
+        syncTodayRecord()
+        postMessage("协议「\(value.title)」已\(isNew ? "录入" : "更新")。")
         save()
+        return true
     }
 
-    func toggleTemplateActive(_ template: MissionTemplate) {
-        guard let idx = templates.firstIndex(where: { $0.id == template.id }) else { return }
-        templates[idx].isActive.toggle()
-        if !templates[idx].isActive {
+    private func syncTemplateInstance(_ template: MissionTemplate) {
+        let selectedID = currentMission?.id
+        let existingIndex = todayInstances.firstIndex { $0.templateID == template.id }
+        // A completed instance is an immutable record of the work actually performed.
+        if let index = existingIndex, todayInstances[index].status == .completed { return }
+        if !template.isActive || !template.applies(onWeekday: logicalWeekday()) {
             todayInstances.removeAll { $0.templateID == template.id && $0.status != .completed }
-        } else if templates[idx].applies(onWeekday: logicalWeekday()),
-                  !todayInstances.contains(where: { $0.templateID == template.id }) {
-            let t = templates[idx]
-            todayInstances.insert(
-                MissionInstance(
-                    dateKey: logicalDateKey(),
-                    templateID: t.id,
-                    title: t.title,
-                    shortCode: t.shortCode,
-                    detail: t.detail,
-                    objectiveHint: t.objectiveHint,
-                    category: .daily,
-                    attribute: t.attribute,
-                    difficulty: t.difficulty,
-                    expReward: t.difficulty.expReward,
-                    coinReward: t.difficulty.coinReward,
-                    attrReward: t.difficulty.attrReward
-                ),
-                at: 0
+        } else {
+            let instance = MissionInstance(
+                id: existingIndex.map { todayInstances[$0].id } ?? UUID(),
+                dateKey: logicalDateKey(), templateID: template.id, title: template.title,
+                shortCode: template.shortCode, detail: template.detail, objectiveHint: template.objectiveHint,
+                category: .daily, attribute: template.attribute, difficulty: template.difficulty,
+                expReward: template.difficulty.expReward, coinReward: template.difficulty.coinReward,
+                attrReward: template.difficulty.attrReward,
+                status: existingIndex.map { todayInstances[$0].status } ?? .pending
             )
+            if let index = existingIndex { todayInstances[index] = instance }
+            else { todayInstances.insert(instance, at: 0) }
         }
-        save()
+        selectedIndex = selectedID.flatMap { id in visibleMissions.firstIndex { $0.id == id } } ?? 0
+        phase = .brief
+    }
+
+    @discardableResult
+    func toggleTemplateActive(_ template: MissionTemplate, isPro: Bool = false) -> Bool {
+        guard let index = templates.firstIndex(where: { $0.id == template.id }) else { return false }
+        var value = templates[index]
+        value.isActive.toggle()
+        return saveTemplate(value, isNew: false, isPro: isPro)
     }
 
     func deleteTemplate(_ template: MissionTemplate) {
@@ -579,13 +594,24 @@ final class AwakeningStore: ObservableObject {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let item = RewardItem(
-            title: trimmed,
-            costCoins: max(10, cost),
-            note: note.isEmpty ? "宿主自定现实奖励" : note,
+            title: String(trimmed.prefix(60)),
+            costCoins: max(10, min(cost, 1_000_000)),
+            note: note.isEmpty ? "宿主自定现实奖励" : String(note.prefix(120)),
             sortOrder: rewards.count
         )
         rewards.append(item)
         save()
+    }
+
+    @discardableResult
+    func updateReward(_ item: RewardItem, title: String, cost: Int, note: String) -> Bool {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, let index = rewards.firstIndex(where: { $0.id == item.id }) else { return false }
+        rewards[index].title = String(title.prefix(60))
+        rewards[index].costCoins = max(10, min(cost, 1_000_000))
+        rewards[index].note = String(note.prefix(120))
+        save()
+        return true
     }
 
     func deleteReward(_ item: RewardItem) {
@@ -594,7 +620,8 @@ final class AwakeningStore: ObservableObject {
     }
 
     func redeemReward(_ item: RewardItem) -> Bool {
-        guard profile.coins >= item.costCoins else { return false }
+        guard let current = rewards.first(where: { $0.id == item.id }), current == item,
+              current.costCoins >= 10, profile.coins >= current.costCoins else { return false }
         profile.coins -= item.costCoins
         redemptions.insert(RedemptionRecord(rewardTitle: item.title, costCoins: item.costCoins), at: 0)
         evaluateAchievements()
@@ -633,8 +660,8 @@ final class AwakeningStore: ObservableObject {
             totalDailyCount: dailies.count,
             isAllClear: isAllClear,
             usedShield: false,
-            earnedExp: allCompleted.reduce(0) { $0 + $1.expReward } + (isAllClear ? 20 : 0),
-            earnedCoins: allCompleted.reduce(0) { $0 + $1.coinReward } + (isAllClear ? 10 : 0),
+            earnedExp: allCompleted.reduce(0) { $0 + $1.expReward } + (allClearClaimedDateKey == key ? 20 : 0),
+            earnedCoins: allCompleted.reduce(0) { $0 + $1.coinReward } + (allClearClaimedDateKey == key ? 10 : 0),
             completedTitles: allCompleted.map(\.title),
             notes: allCompleted.filter { !$0.note.isEmpty }.map { "\($0.title)：\($0.note)" }
         )
@@ -667,7 +694,7 @@ final class AwakeningStore: ObservableObject {
     }
 
     func importBackupJSON(_ json: String) -> Bool {
-        guard let snap = persistence.importJSON(json) else { return false }
+        guard let snap = persistence.importJSON(json), snap.isValidForImport else { return false }
         persistence.saveSnapshot(snap)
         loadFromPersistence()
         postMessage("叮——宿主档案已从备份恢复。")

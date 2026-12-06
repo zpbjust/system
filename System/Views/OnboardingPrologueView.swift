@@ -224,6 +224,7 @@ struct OnboardingPrologueView: View {
                         .font(.system(size: 10))
                         .foregroundColor(palette.quiet)
                     TextField("宿主 0001", text: $codename)
+                        .onChange(of: codename) { value in codename = String(value.prefix(12)) }
                         .font(.system(size: 13))
                         .foregroundColor(palette.text)
                         .padding(.horizontal, 10)

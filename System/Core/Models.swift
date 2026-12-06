@@ -281,3 +281,39 @@ struct WidgetSnapshot: Codable {
     var pendingTitles: [String]
     var updatedAt: Date
 }
+
+extension AwakeningSnapshot {
+    /// Reject a broken backup before it replaces any local or cloud data.
+    var isValidForImport: Bool {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false
+        func dateKey(_ key: String, allowEmpty: Bool = false) -> Bool {
+            if key.isEmpty { return allowEmpty }
+            guard key.count == 10, let date = formatter.date(from: key) else { return false }
+            return formatter.string(from: date) == key
+        }
+        func unique<T: Hashable>(_ values: [T]) -> Bool { Set(values).count == values.count }
+        func count(_ value: Int) -> Bool { (0...1_000_000_000).contains(value) }
+        guard schemaVersion == 1,
+              (1...10_000).contains(profile.level), count(profile.currentExp),
+              profile.currentExp < profile.expNeededForNextLevel(), count(profile.totalExp), count(profile.coins),
+              count(profile.streakDays), count(profile.maxStreakDays), count(profile.totalActiveDays),
+              count(profile.totalCompletedCount), (0...3).contains(profile.shieldCount),
+              !profile.codename.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, profile.codename.count <= 12,
+              (0...6).contains(profile.dayResetHour), (0...23).contains(profile.morningReminderHour),
+              (0...23).contains(profile.eveningReminderHour),
+              Set(profile.attributes.keys) == Set(AttributeType.allCases), profile.attributes.values.allSatisfy(count),
+              dateKey(profile.lastActiveDateKey, allowEmpty: true), dateKey(allClearClaimedDateKey, allowEmpty: true),
+              unique(templates.map(\.id)), unique(todayInstances.map(\.id)), unique(dailyRecords.map(\.dateKey)),
+              unique(mainQuests.map(\.id)), unique(achievements.map(\.id)), unique(rewards.map(\.id)), unique(redemptions.map(\.id)) else { return false }
+        return templates.allSatisfy { !$0.title.isEmpty && $0.title.count <= 20 && !$0.shortCode.isEmpty && $0.shortCode.count <= 4 && $0.repeatWeekdays.allSatisfy { (1...7).contains($0) } }
+            && todayInstances.allSatisfy { dateKey($0.dateKey) && !$0.title.isEmpty && count($0.expReward) && count($0.coinReward) && count($0.attrReward) && $0.note.count <= 60 }
+            && dailyRecords.allSatisfy { dateKey($0.dateKey) && count($0.completedCount) && count($0.totalDailyCount) && $0.completedCount <= $0.totalDailyCount && count($0.earnedExp) && count($0.earnedCoins) }
+            && rewards.allSatisfy { !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (10...1_000_000).contains($0.costCoins) }
+            && redemptions.allSatisfy { count($0.costCoins) }
+            && mainQuests.allSatisfy { (1...10_000).contains($0.unlockLevel) && $0.targetValue > 0 && count($0.targetValue) && count($0.expReward) && count($0.coinReward) }
+    }
+}

@@ -20,6 +20,10 @@ struct HostArchiveAndStoreView: View {
     @State private var newRewardCost: String = "100"
     @State private var showProRewardLimit: Bool = false
     @State private var shareImageItem: ShareImageWrapper?
+    @State private var pendingRedemption: RewardItem?
+    @State private var confirmShield = false
+    @State private var editingReward: RewardItem?
+    @State private var rewardNote = ""
 
     private var palette: CyberPalette { store.palette }
 
@@ -84,6 +88,9 @@ struct HostArchiveAndStoreView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
+        }
+        .overlay {
+            if pendingRedemption != nil || confirmShield { redemptionConfirmation }
         }
         .onAppear {
             radarProgress = 0.05
@@ -330,7 +337,7 @@ struct HostArchiveAndStoreView: View {
                                 .foregroundColor(palette.pulse)
                             Spacer()
                             Button(store.profile.shieldCount >= 3 ? "已达上限" : "兑换道具") {
-                                _ = store.buyShield()
+                                confirmShield = true
                             }
                             .disabled(store.profile.coins < 100 || store.profile.shieldCount >= 3)
                             .font(.system(size: 10, weight: .bold))
@@ -354,8 +361,17 @@ struct HostArchiveAndStoreView: View {
                                     .foregroundColor(palette.text)
                                     .lineLimit(1)
                                 Spacer()
+                                Button("编辑") {
+                                    editingReward = rw
+                                    newRewardTitle = rw.title
+                                    newRewardCost = String(rw.costCoins)
+                                    rewardNote = rw.note
+                                }
+                                .font(.system(size: 10))
+                                .foregroundColor(palette.aura)
                                 Button {
                                     store.deleteReward(rw)
+                                    if editingReward?.id == rw.id { clearRewardDraft() }
                                 } label: {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 9))
@@ -372,7 +388,7 @@ struct HostArchiveAndStoreView: View {
                                     .foregroundColor(palette.aura)
                                 Spacer()
                                 Button("兑换犒劳") {
-                                    _ = store.redeemReward(rw)
+                                    pendingRedemption = rw
                                 }
                                 .disabled(!canAfford)
                                 .font(.system(size: 10, weight: .bold))
@@ -397,7 +413,7 @@ struct HostArchiveAndStoreView: View {
 
                 Divider().overlay(palette.aura.opacity(0.2))
 
-                Text("新增现实犒劳")
+                Text(editingReward == nil ? "新增现实犒劳" : "编辑现实犒劳")
                     .font(.system(size: 10))
                     .foregroundColor(palette.quiet)
                 TextField("如：周末看一场电影", text: $newRewardTitle)
@@ -417,15 +433,32 @@ struct HostArchiveAndStoreView: View {
                         .background(palette.void)
                         .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
 
-                    Button("+ 上架") {
-                        if store.canAddMoreRewards(isPro: purchaseManager.hasPremium) {
-                            store.addReward(title: newRewardTitle, cost: Int(newRewardCost) ?? 100, note: "宿主自定现实奖励")
-                            newRewardTitle = ""
+                    Button(editingReward == nil ? "+ 上架" : "保存修改") {
+                        guard let cost = Int(newRewardCost), cost >= 10, cost <= 1_000_000,
+                              !newRewardTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                            store.postMessage("请填写奖励名称，以及10至1000000之间的积分。")
+                            return
+                        }
+                        if let item = editingReward {
+                            if store.updateReward(item, title: newRewardTitle, cost: cost, note: rewardNote) { clearRewardDraft() }
+                        } else if store.canAddMoreRewards(isPro: purchaseManager.hasPremium) {
+                            store.addReward(title: newRewardTitle, cost: cost, note: rewardNote)
+                            clearRewardDraft()
                         } else {
                             showProRewardLimit = true
                         }
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.aura))
+                }
+
+                TextField("奖励备注（选填）", text: $rewardNote)
+                    .font(.system(size: 11))
+                    .padding(6)
+                    .background(palette.void)
+                    .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+                if editingReward != nil {
+                    Button("取消编辑") { clearRewardDraft() }
+                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                 }
 
                 Text("近期兑换记录")
@@ -469,6 +502,51 @@ struct HostArchiveAndStoreView: View {
     }
 
     // MARK: - Shareable Cyber Report ImageRenderer (iOS 16+)
+
+    private func clearRewardDraft() {
+        editingReward = nil
+        newRewardTitle = ""
+        newRewardCost = "100"
+        rewardNote = ""
+    }
+
+    private var redemptionConfirmation: some View {
+        ZStack {
+            palette.void.opacity(0.9).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 14) {
+                Text("资源兑换核验 / CONFIRM")
+                    .font(.system(size: 11, design: .monospaced)).foregroundColor(palette.pulse)
+                Text(confirmShield ? "确认兑换连接稳定器？" : "确认兑换这项现实犒劳？")
+                    .font(.system(size: 21, weight: .semibold)).foregroundColor(palette.text)
+                let cost = confirmShield ? 100 : (pendingRedemption?.costCoins ?? 0)
+                Text(confirmShield ? "漏签时守护连续连接，上限3张。" : (pendingRedemption?.title ?? ""))
+                    .font(.system(size: 13)).foregroundColor(palette.text)
+                Text("本次扣除 \(cost) 积分 · 当前余额 \(store.profile.coins)")
+                    .font(.system(size: 12, design: .monospaced)).foregroundColor(palette.aura)
+                HStack(spacing: 14) {
+                    Button("取消，保留积分") { pendingRedemption = nil; confirmShield = false }
+                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                    Button("确认兑换 ↗") {
+                        let success: Bool
+                        if confirmShield { success = store.buyShield() }
+                        else if let item = pendingRedemption,
+                                let current = store.rewards.first(where: { $0.id == item.id }), current == item {
+                            success = store.redeemReward(item)
+                        } else { success = false }
+                        if !success { store.postMessage("兑换条件已变化，请检查余额、道具上限或奖励信息后重试。") }
+                        pendingRedemption = nil
+                        confirmShield = false
+                    }
+                    .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 540, alignment: .leading)
+            .background(palette.panel)
+            .overlay(CornerBrackets(aura: palette.aura, pulse: palette.pulse))
+            .padding(20)
+        }
+    }
 
     private func exportCyberReportImage() {
         let card = CyberReportShareCard(profile: store.profile, allClearDays: store.dailyRecords.filter(\.isAllClear).count, palette: palette)

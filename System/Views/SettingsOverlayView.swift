@@ -51,6 +51,7 @@ struct SettingsOverlayView: View {
                                     Text("宿主代号").font(.system(size: 12)).foregroundColor(palette.text)
                                     Spacer()
                                     TextField("宿主 0001", text: $store.profile.codename)
+                                        .onChange(of: store.profile.codename) { value in store.profile.codename = String(value.prefix(12)) }
                                         .font(.system(size: 11))
                                         .foregroundColor(palette.text)
                                         .multilineTextAlignment(.trailing)

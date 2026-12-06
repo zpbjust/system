@@ -1,8 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// Ready-to-attach WidgetKit Extension (Lock Screen + Medium Home Screen).
-/// To enable in Xcode: File -> New -> Target -> Widget Extension, enable App Group `group.com.zpbjust.system`, and point to this file.
+/// Embedded WidgetKit extension sharing the host's App Group summary.
 struct AwakeningWidgetSnapshot: Codable {
     var codename: String
     var level: Int
@@ -116,7 +115,12 @@ struct AwakeningWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: AwakeningProvider()) { entry in
-            AwakeningWidgetView(entry: entry)
+            if #available(iOSApplicationExtension 17.0, *) {
+                AwakeningWidgetView(entry: entry)
+                    .containerBackground(Color(red: 0.02, green: 0.04, blue: 0.08), for: .widget)
+            } else {
+                AwakeningWidgetView(entry: entry)
+            }
         }
         .configurationDisplayName("觉醒终端")
         .description("实时查看宿主等级、连胜与今日待执行协议。")

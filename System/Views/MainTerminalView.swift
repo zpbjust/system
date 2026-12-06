@@ -399,6 +399,7 @@ struct MainTerminalView: View {
 
         if case .confirm = store.phase {
             TextField("留下一句完成记录（选填）", text: $confirmNote)
+                .onChange(of: confirmNote) { value in confirmNote = String(value.prefix(60)) }
                 .font(.system(size: 12))
                 .foregroundColor(palette.text)
                 .padding(.horizontal, 10)

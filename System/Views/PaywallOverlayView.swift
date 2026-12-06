@@ -6,6 +6,7 @@ struct PaywallOverlayView: View {
 
     @State private var selectedProductID: String = RCConfiguration.ProductIDs.yearly
     @State private var statusBanner: String?
+    @State private var showingPrivacy = false
 
     private var palette: CyberPalette { store.palette }
 
@@ -92,9 +93,7 @@ struct PaywallOverlayView: View {
                         Spacer(minLength: 0)
 
                         HStack(spacing: 14) {
-                            if let privacy = URL(string: RCConfiguration.privacyPolicyURL) {
-                                Link("隐私政策", destination: privacy)
-                            }
+                            Button("隐私政策") { showingPrivacy = true }
                             if let terms = URL(string: RCConfiguration.termsOfServiceURL) {
                                 Link("服务条款 (EULA)", destination: terms)
                             }
@@ -177,6 +176,11 @@ struct PaywallOverlayView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
         }
+        .overlay {
+            if showingPrivacy {
+                PrivacyPolicyOverlay(palette: palette) { showingPrivacy = false }
+            }
+        }
     }
 
     private func perkCard(title: String, desc: String, highlight: Bool) -> some View {
@@ -194,4 +198,51 @@ struct PaywallOverlayView: View {
         .background(highlight ? palette.pulse.opacity(0.12) : palette.panel)
         .overlay(Rectangle().stroke(highlight ? palette.pulse.opacity(0.55) : palette.aura.opacity(0.24), lineWidth: 1))
     }
+}
+
+/// Packaged with the app so the data explanation remains available offline.
+struct PrivacyPolicyOverlay: View {
+    let palette: CyberPalette
+    let dismiss: () -> Void
+
+    var body: some View {
+        ZStack {
+            palette.void.ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("隐私政策与数据说明")
+                        .font(.system(size: 16, weight: .semibold)).foregroundColor(palette.text)
+                    Spacer()
+                    Button("返回会员页面 ✕", action: dismiss)
+                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("更新日期：2026年12月6日 · 本说明随应用提供，离线可读。")
+                            .font(.system(size: 11)).foregroundColor(palette.aura)
+                        ForEach(PrivacyPolicy.sections, id: \.title) { section in
+                            VStack(alignment: .leading, spacing: 7) {
+                                Text(section.title).font(.system(size: 14, weight: .semibold)).foregroundColor(palette.text)
+                                Text(section.body).font(.system(size: 12)).foregroundColor(palette.quiet).lineSpacing(4)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(24)
+        }
+    }
+}
+
+enum PrivacyPolicy {
+    struct Section { let title: String; let body: String }
+    static let sections: [Section] = [
+        Section(title: "1. 你在应用中保存的数据", body: "应用保存你填写的宿主代号、协议、完成备注、奖励、兑换记录、等级、属性与偏好设置，用于打卡、成长统计、历史复盘和恢复档案。基础功能无需注册应用账号。请避免在自由文本中填写身份证件、密码等敏感信息。"),
+        Section(title: "2. 本地存储与 iCloud", body: "档案优先保存在本机的 CoreData 和本地回退存储中。在设备具备有效 iCloud 身份及应用同步权限时，应用会尝试通过 Apple CloudKit 同步档案；同步受系统账号、网络与权限影响。iCloud 数据由 Apple 提供存储服务。"),
+        Section(title: "3. 购买与权益", body: "真实内购启用时，交易由 Apple 处理，应用通过 RevenueCat 核验商品与会员权益。该服务可能处理交易标识、匿名应用用户标识和权益状态；应用不会读取银行卡号或支付密码。当前开发版的本地模拟购买不会产生真实扣费。"),
+        Section(title: "4. 提醒、语音与小组件", body: "提醒仅在获得系统通知许可后发送，可在应用和系统设置关闭。系统语音使用设备语音能力；Siri 和快捷指令受 Apple 的系统权限管理。小组件通过 App Group 读取精简的宿主等级、任务标题及今日进度。"),
+        Section(title: "5. 备份与主动分享", body: "复制 JSON 或主动分享战报时，内容可能包含代号、协议、备注及成长数据。导入备份会替换当前档案，请只导入自己信任的备份。分享到其他应用后的数据由所选应用处理。"),
+        Section(title: "6. 管理数据", body: "你可以在应用中修改或删除协议、奖励，导出备份并调整感官和提醒设置。卸载应用会移除本机应用容器；iCloud 中的数据和设备备份需另行在系统的 iCloud 存储管理中处理。真实订阅的取消和支付信息管理由 Apple 的订阅设置提供。")
+    ]
 }

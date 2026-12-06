@@ -113,6 +113,8 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     }
 
     func purchase(productID: String) async throws {
+        guard RCConfiguration.ProductIDs.all.contains(productID) else { throw PurchaseError.productNotFound }
+        guard !isPurchasing, !isRestoring else { throw PurchaseError.purchaseFailed("另一笔交易正在处理中") }
         isPurchasing = true
         defer { isPurchasing = false }
 
@@ -135,7 +137,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
 
         #if DEBUG
         // Local DEBUG simulation when RevenueCat SPM / API key is not yet attached
-        try? await Task.sleep(nanoseconds: 350_000_000)
+        try await Task.sleep(nanoseconds: 350_000_000)
         hasPremium = true
         UserDefaults.standard.set(true, forKey: debugProKey)
         #else

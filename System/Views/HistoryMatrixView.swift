@@ -19,7 +19,7 @@ struct HistoryMatrixView: View {
     }
 
     private var recordMap: [String: DailyRecord] {
-        Dictionary(uniqueKeysWithValues: store.dailyRecords.map { ($0.dateKey, $0) })
+        Dictionary(store.dailyRecords.map { ($0.dateKey, $0) }, uniquingKeysWith: { _, newer in newer })
     }
 
     var body: some View {

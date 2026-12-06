@@ -1,0 +1,142 @@
+[
+  {
+    "id": "B-debug",
+    "group": "构建与配置",
+    "name": "Debug 模拟器构建",
+    "status": "pass",
+    "expected": "BUILD SUCCEEDED",
+    "actual": "BUILD SUCCEEDED",
+    "method": "源码/构建产物检查",
+    "source": "evidence/build-debug.log"
+  },
+  {
+    "id": "B-release",
+    "group": "构建与配置",
+    "name": "Release 模拟器构建",
+    "status": "pass",
+    "expected": "BUILD SUCCEEDED",
+    "actual": "BUILD SUCCEEDED",
+    "method": "源码/构建产物检查",
+    "source": "evidence/build-release.log"
+  },
+  {
+    "id": "B-ios16",
+    "group": "构建与配置",
+    "name": "最低系统与横屏声明",
+    "status": "pass",
+    "expected": "iOS 16.0，iPhone横屏左右",
+    "actual": "MinimumOSVersion=16.0; ['UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']",
+    "method": "源码/构建产物检查",
+    "source": "System.xcodeproj/project.pbxproj"
+  },
+  {
+    "id": "S001",
+    "group": "集成检查",
+    "name": "小组件Extension接入",
+    "status": "pass",
+    "expected": "Widget Target构建并嵌入主App",
+    "actual": "Widget Target与Embed阶段存在；产物SystemWidget.appex的Info.plist和可执行文件均存在=True",
+    "method": "源码/构建产物检查",
+    "source": "System.xcodeproj/project.pbxproj / SystemWidget/AwakeningWidget.swift"
+  },
+  {
+    "id": "S002",
+    "group": "集成缺口",
+    "name": "真实RevenueCat交易链路",
+    "status": "blocked",
+    "expected": "链接SDK、有效API Key、商品和权益配置",
+    "actual": "未链接RevenueCat依赖，API Key为REPLACE_WITH占位；Release购买返回productNotFound。Debug模拟成功不代表真实交易通过。",
+    "method": "源码/构建产物检查",
+    "source": "System/RevenueCat/RCConfiguration.swift / RCPurchaseManager.swift"
+  },
+  {
+    "id": "S003",
+    "group": "集成检查",
+    "name": "隐私政策离线入口",
+    "status": "pass",
+    "expected": "会员页可打开随App提供的数据说明，不依赖404地址",
+    "actual": "入口切换到PrivacyPolicyOverlay；内容随源码编译并支持滚动，移除了失效公网URL（源码/构建验证）",
+    "method": "源码/构建产物检查",
+    "source": "System/Views/PaywallOverlayView.swift"
+  },
+  {
+    "id": "S004",
+    "group": "功能检查",
+    "name": "商城兑换二次确认",
+    "status": "pass",
+    "expected": "选择兑换后先显示自定义确认层，确认才扣款",
+    "actual": "兑换按钮仅设置pendingRedemption，确认层中才调用redeemReward；支持取消及变价重验（已另做关键点按，详见U前缀用例）",
+    "method": "源码/构建产物检查",
+    "source": "System/Views/HostArchiveAndStoreView.swift"
+  },
+  {
+    "id": "S005",
+    "group": "功能检查",
+    "name": "已创建现实奖励的编辑入口",
+    "status": "pass",
+    "expected": "支持编辑名称、积分、备注且保存原ID",
+    "actual": "已增加编辑入口、保存与取消，业务与iOS集成用例覆盖更新/持久化/旧价拒绝；U用例已验证50改20并保存",
+    "method": "源码/构建产物检查",
+    "source": "System/Views/HostArchiveAndStoreView.swift / System/Store/AwakeningStore.swift"
+  },
+  {
+    "id": "S006",
+    "group": "待验证",
+    "name": "iCloud真实跨设备同步",
+    "status": "blocked",
+    "expected": "两台已登录iCloud设备验证合并与冲突",
+    "actual": "本次独立模拟器未登录iCloud；本地读写通过，不能代表CloudKit同步通过",
+    "method": "源码/构建产物检查",
+    "source": "System/Core/CloudPersistence.swift"
+  },
+  {
+    "id": "S007",
+    "group": "待验证",
+    "name": "Siri语音入口及系统授权",
+    "status": "blocked",
+    "expected": "通过实际Siri/快捷指令调用两个Intent",
+    "actual": "关键词结算函数已执行测试；未通过实际Siri完成语音识别和授权链路",
+    "method": "源码/构建产物检查",
+    "source": "System/Intents/AwakeningIntents.swift"
+  },
+  {
+    "id": "S008",
+    "group": "待验证",
+    "name": "通知授权与09/21点实际送达",
+    "status": "blocked",
+    "expected": "授权、计划创建、后台实际送达",
+    "actual": "仅测关闭清理；未弹授权、未等待真实时间送达；提醒关闭前请求数为0",
+    "method": "源码/构建产物检查",
+    "source": "System/Core/NotificationManager.swift"
+  },
+  {
+    "id": "S009",
+    "group": "待验证",
+    "name": "iOS 16运行与真机感官能力",
+    "status": "blocked",
+    "expected": "iOS16实机/运行时执行，验证静音、触感、声音",
+    "actual": "本机只有iOS27.1/27.2运行时；本轮在27.2运行，最低16仅通过编译产物核对；触感/静音需真机；Widget桌面与锁屏的实际添加和展示仍需系统端验收",
+    "method": "源码/构建产物检查",
+    "source": "System/Core/SensoryEngine.swift"
+  },
+  {
+    "id": "S010",
+    "group": "待验证",
+    "name": "全部页面点按与返回路径",
+    "status": "blocked",
+    "expected": "逐页点按主操作、留白热区、键盘与取消返回",
+    "actual": "本轮已完成14项真实点按检查（含兑换确认/取消、奖励编辑、隐私与Debug购买恢复）；追加频率编辑时控制内核中断，完整手势、键盘和剩余分支未穷尽。详见U前缀用例。",
+    "method": "源码/构建产物检查",
+    "source": "qa/NativeSmoke.swift"
+  },
+  {
+    "id": "S011",
+    "group": "需求观察",
+    "name": "JSON文件分享与剪贴板备份差异",
+    "status": "blocked",
+    "expected": "PRD要求系统分享面板导出JSON文件",
+    "actual": "当前实现为复制JSON剪贴板；编码和恢复已通过，文件分享路径未实现/未验收",
+    "method": "源码/构建产物检查",
+    "source": "System/Views/SettingsOverlayView.swift"
+  }
+]

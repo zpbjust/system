@@ -1,0 +1,128 @@
+[
+  {
+    "id": "U001",
+    "group": "真实界面点按",
+    "name": "引导静音与绑定",
+    "status": "pass",
+    "expected": "点击关闭语音、确认接入、建立连接进入终端",
+    "actual": "主终端出现3条每日任务；0/3，初始80积分",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U002",
+    "group": "真实界面点按",
+    "name": "接取任务",
+    "status": "pass",
+    "expected": "待接取变为执行中",
+    "actual": "知识拓展节点显示执行中，主按钮变为目标已完成提交",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U003",
+    "group": "真实界面点按",
+    "name": "核验取消返回",
+    "status": "pass",
+    "expected": "取消后保留执行中且不发奖",
+    "actual": "点击继续执行返回阅读20分钟执行态",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U004",
+    "group": "真实界面点按",
+    "name": "确认任务结算",
+    "status": "pass",
+    "expected": "完成1项并增加30EXP/10积分",
+    "actual": "宿主显示30/100 EXP、90积分、连续1天、1/3",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U005",
+    "group": "真实界面点按",
+    "name": "宿主档案入口",
+    "status": "pass",
+    "expected": "展示结算后属性与余额",
+    "actual": "宿主档案显示知识4、积分90、累计履约1",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U006",
+    "group": "真实界面点按",
+    "name": "兑换先确认",
+    "status": "pass",
+    "expected": "打开确认时不扣款",
+    "actual": "出现确认兑换层，当前余额90、本次扣50",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U007",
+    "group": "真实界面点按",
+    "name": "取消兑换不扣款",
+    "status": "pass",
+    "expected": "取消后余额仍90",
+    "actual": "再次打开确认层仍显示余额90",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U008",
+    "group": "真实界面点按",
+    "name": "确认兑换扣款并记录",
+    "status": "pass",
+    "expected": "确认后90减50=40",
+    "actual": "可用积分40，近期兑换记录出现放心刷剧与-50积分",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U009",
+    "group": "真实界面点按",
+    "name": "编辑奖励价格并保存",
+    "status": "pass",
+    "expected": "50改20并返回新增表单",
+    "actual": "实际键盘输入20并保存；卡片显示20积分，编辑状态退出",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U010",
+    "group": "真实界面点按",
+    "name": "隐私政策离线入口",
+    "status": "pass",
+    "expected": "会员页打开本地说明并返回",
+    "actual": "实际出现6节隐私与数据说明，返回会员按钮有效",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U011",
+    "group": "真实界面点按",
+    "name": "Debug年度会员购买",
+    "status": "pass",
+    "expected": "解锁PRO并返回终端",
+    "actual": "终端按钮显示PRO已觉醒，会员页显示权限已激活",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U012",
+    "group": "真实界面点按",
+    "name": "恢复Debug购买",
+    "status": "pass",
+    "expected": "恢复已购权益并显示确认",
+    "actual": "实际显示已恢复高阶觉醒PRO权益",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U013",
+    "group": "真实界面点按",
+    "name": "今日历史与返回",
+    "status": "pass",
+    "expected": "历史显示今日完成记录并可返回",
+    "actual": "1/3，获得+30EXP/+10积分，阅读20分钟已完成",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  },
+  {
+    "id": "U014",
+    "group": "真实界面点按",
+    "name": "协议暂停与恢复",
+    "status": "pass",
+    "expected": "今日每日分母3到2再到3",
+    "actual": "暂停运动后1/2，恢复启用后1/3，原已完成阅读保留",
+    "method": "CUA操作专用Device Hub设备；根据实时AX状态和截图确认；Debug模拟内购，无真实扣费"
+  }
+]

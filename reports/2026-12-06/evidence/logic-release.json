@@ -1,0 +1,47 @@
+[
+  {
+    "actual" : "false",
+    "expected" : "hasPremium=false",
+    "group" : "内购",
+    "id" : "L001",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "初始无PRO权益",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "保持免费",
+    "group" : "内购",
+    "id" : "L002",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "没有购买时恢复",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L003",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_month",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L004",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_year",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L005",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_lifecycle",
+    "status" : "pass"
+  }
+]
