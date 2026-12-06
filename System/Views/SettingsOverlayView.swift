@@ -8,6 +8,8 @@ struct SettingsOverlayView: View {
     @State private var showImportSheet: Bool = false
     @State private var importJSONText: String = ""
 
+    @State private var iconMessage: String?
+
     private var palette: CyberPalette { store.palette }
 
     var body: some View {
@@ -114,6 +116,20 @@ struct SettingsOverlayView: View {
                                     }
                                 }
                             }
+                            sectionCard("TERMINAL ICON // 终端图标") {
+                                Menu("切换终端图标 ▾") {
+                                    ForEach(CyberThemeID.allCases) { theme in
+                                        Button(theme.displayName + (theme.isProOnly ? " · PRO" : "")) {
+                                            guard !theme.isProOnly || purchaseManager.hasPremium else { store.activeOverlay = .vip; return }
+                                            let icons: [CyberThemeID: String] = [.violet:"IconViolet", .amber:"IconAmber", .emerald:"IconEmerald"]
+                                            UIApplication.shared.setAlternateIconName(icons[theme]) { error in
+                                                DispatchQueue.main.async { iconMessage = error == nil ? "终端图标已切换。" : "图标切换失败，请稍后重试。" }
+                                            }
+                                        }
+                                    }
+                                }.font(.system(size: 11)).foregroundColor(palette.aura)
+                                if let iconMessage { Text(iconMessage).font(.system(size: 10)).foregroundColor(palette.quiet) }
+                            }
                         }
 
                         // Right Column: Sensory, Voice, Reminders & Backup
@@ -144,7 +160,7 @@ struct SettingsOverlayView: View {
                                             }
                                         }
                                     } label: {
-                                        Text("\(store.profile.voicePersona.displayName) ▾")
+                                        Text("\(store.effectiveVoicePersona.displayName) ▾")
                                             .font(.system(size: 11))
                                             .foregroundColor(palette.aura)
                                     }

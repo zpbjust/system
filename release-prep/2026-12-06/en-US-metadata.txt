@@ -1,0 +1,39 @@
+name
+Awakening: Life Quest System
+
+subtitle
+Habits, rewards and progress
+
+description
+Turn everyday actions into a personal progression system.
+
+IMPORTANT: The app interface and narration are currently in Simplified Chinese.
+
+Awakening is a landscape habit and task tracker for iPhone and iPad. Enter a cyber terminal, accept daily protocols, complete real actions, and earn experience, points and attributes. No app account or public leaderboard is required.
+
+ACCEPT. ACT. LEVEL UP.
+Start with reading, exercise and water protocols, or create your own tasks with difficulty, scheduled days and completion notes. Accept a task before confirming completion. Build experience and see five areas of personal growth.
+
+PERSONAL REWARDS
+Set rewards and point prices for yourself. Earn points through completed tasks, then redeem a coffee break or another reward you arrange. Points have no cash value, and the app does not supply physical prizes.
+
+A RECORD OF YOUR EFFORT
+See completion history and notes, pursue milestones and achievement titles, and protect a missed-day streak with a stabilizer under the app rules. Local reminders, Siri Shortcuts and a widget help you return to your protocols.
+
+FREE AND PRO
+Free includes up to four active daily protocols, four custom rewards, 30 days of history, the cyan theme and basic narration.
+Pro unlocks unlimited protocols and rewards, violet/amber/emerald themes, device-synthesized voice personas and full-flow narration, a year-long history matrix, progress-report sharing, iCloud sync, and one monthly stabilizer (maximum three held). Local records remain on the device. Sync requires an active entitlement, an eligible Apple account and connectivity.
+
+PURCHASES
+Pro is offered as monthly and annual auto-renewable subscriptions or a one-time lifetime unlock. Local prices and availability are displayed by the App Store before purchase. Payment is charged to your Apple account. Subscriptions renew automatically unless cancelled at least 24 hours before the current period ends. Manage or cancel in Apple subscription settings. Uninstalling does not cancel renewal. Restore Purchases is available on the paywall.
+
+Requires iOS 16 or later. Core check-ins and local records work offline. Loading products, buying, restoring and iCloud sync require internet.
+
+Privacy: https://www.doudousoftware.com/awakening_privacy_policy_english.html
+Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+keywords
+habit,tracker,rpg,routine,daily,streak,goal,checkin,reward,selfcare,focus,offline,progress,reminders
+
+promotionalText
+Build routines in a landscape cyber terminal. Accept protocols, earn experience, and set personal rewards. App interface currently in Simplified Chinese.

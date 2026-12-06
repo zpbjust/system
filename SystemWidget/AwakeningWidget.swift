@@ -3,6 +3,8 @@ import WidgetKit
 
 /// Embedded WidgetKit extension sharing the host's App Group summary.
 struct AwakeningWidgetSnapshot: Codable {
+    var hasProAccess: Bool? = nil
+    var themeID: String? = nil
     var codename: String
     var level: Int
     var rankTitle: String
@@ -60,8 +62,49 @@ struct AwakeningWidgetView: View {
     @Environment(\.widgetFamily) var family
     let entry: AwakeningEntry
 
+    private var accent: Color {
+        guard entry.snapshot.hasProAccess == true else { return Color(red: 0.31, green: 0.92, blue: 1) }
+        switch entry.snapshot.themeID {
+        case "violet": return Color(red: 0.82, green: 0.48, blue: 1)
+        case "amber": return Color(red: 1, green: 0.72, blue: 0.24)
+        case "emerald": return Color(red: 0.26, green: 1, blue: 0.7)
+        default: return Color(red: 0.31, green: 0.92, blue: 1)
+        }
+    }
+
     var body: some View {
         switch family {
+        case .systemLarge:
+            VStack(alignment: .leading, spacing: 14) {
+                Text("AWAKENING / HOST TERMINAL").font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundColor(accent)
+                if entry.snapshot.hasProAccess == true {
+                    HStack {
+                        Text("Lv.\(String(format: "%02d", entry.snapshot.level))").font(.system(size: 34, weight: .light, design: .monospaced))
+                        Spacer()
+                        Text("\(entry.snapshot.doneCount)/\(entry.snapshot.totalCount)").font(.system(size: 30, weight: .semibold, design: .monospaced)).foregroundColor(accent)
+                    }
+                    ProgressView(value: Double(entry.snapshot.doneCount), total: Double(max(1,entry.snapshot.totalCount))).tint(accent)
+                    ForEach(Array(entry.snapshot.pendingTitles.prefix(6).enumerated()), id: \.offset) { _, title in
+                        Text("◇ \(title)").font(.system(size: 14)).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Text("\(entry.snapshot.rankTitle) · 连续连接 \(entry.snapshot.streakDays) 天").font(.system(size: 11)).foregroundColor(.white.opacity(0.7))
+                } else {
+                    Spacer()
+                    Text("高阶宿主终端").font(.system(size: 26, weight: .semibold))
+                    Text("PRO 解锁完整任务矩阵与主题。轻点返回觉醒查看权限。").font(.system(size: 14)).foregroundColor(.white.opacity(0.65))
+                    Spacer()
+                }
+            }.padding(20).foregroundColor(.white).background(Color(red:0.02,green:0.04,blue:0.08))
+                .widgetURL(URL(string: entry.snapshot.hasProAccess == true ? "awakening://terminal" : "awakening://vip"))
+        case .systemSmall:
+            VStack(alignment: .leading, spacing: 8) {
+                Text("AWAKENING").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundColor(accent)
+                Text("Lv.\(String(format: "%02d", entry.snapshot.level))").font(.system(size: 30, weight: .light, design: .monospaced)).foregroundColor(.white)
+                Text("今日 \(entry.snapshot.doneCount)/\(entry.snapshot.totalCount) · \(entry.snapshot.streakDays) 天").font(.system(size: 11)).foregroundColor(accent)
+                ProgressView(value: Double(entry.snapshot.doneCount), total: Double(max(1,entry.snapshot.totalCount))).tint(accent)
+            }.padding(14).background(Color(red:0.02,green:0.04,blue:0.08))
+
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
                 Text("觉醒 · Lv.\(String(format: "%02d", entry.snapshot.level))")
@@ -74,7 +117,7 @@ struct AwakeningWidgetView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("AWAKENING")
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color(red: 0.31, green: 0.92, blue: 1.0))
+                        .foregroundColor(accent)
                     Text("Lv.\(String(format: "%02d", entry.snapshot.level))")
                         .font(.system(size: 28, weight: .light, design: .monospaced))
                         .foregroundColor(.white)
@@ -86,7 +129,7 @@ struct AwakeningWidgetView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("今日协议 \(entry.snapshot.doneCount) / \(entry.snapshot.totalCount)")
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(Color(red: 0.31, green: 0.92, blue: 1.0))
+                        .foregroundColor(accent)
                     if entry.snapshot.pendingTitles.isEmpty {
                         Text("全部协议已达成")
                             .font(.system(size: 12, weight: .semibold))
@@ -124,6 +167,6 @@ struct AwakeningWidget: Widget {
         }
         .configurationDisplayName("觉醒终端")
         .description("实时查看宿主等级、连胜与今日待执行协议。")
-        .supportedFamilies([.systemMedium, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

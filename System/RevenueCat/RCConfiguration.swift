@@ -1,9 +1,9 @@
 import Foundation
 
 /// RevenueCat Configuration — aligned with sibling project conventions.
-/// Replace `apiKey` with your RevenueCat iOS Public API Key before App Store release.
+/// Public iOS SDK key for the Awakening App Store app (not a secret API key).
 struct RCConfiguration {
-    static let apiKey = "appl_REPLACE_WITH_SYSTEM_REVENUECAT_KEY"
+    static let apiKey = "appl_FXOvsjnAcNMDwRFmPSyGAXVYEhb"
 
     struct ProductIDs {
         static let monthly = "system_month"

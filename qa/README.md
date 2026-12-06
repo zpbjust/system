@@ -1,5 +1,17 @@
 # 觉醒系统功能测试
 
+2026-12-06 上架准备复测：输出目录 `release-prep/2026-12-06/tests`。QA 模拟构建 95 项、Release 8 项、普通 Debug 8 项，原生集成 19 项及重启恢复 3 项，共 133 项通过。Release 模拟器及未签名真机目标构建通过。真实 Apple 沙盒交易和 CloudKit 跨设备同步尚未验证。
+
+```sh
+QA_REPORT_DIR=release-prep/2026-12-06/tests zsh qa/run.sh
+```
+
+现在只有同时设置 `DEBUG` 和 `QA_SIMULATED_PURCHASES` 的隔离测试包可以模拟购买；普通 Debug 与 Release 均使用真实 RevenueCat，缺失商品时明确失败。SPM 与公有 SDK Key 已配置。`run-native.sh` 仅在临时副本启用模拟开关，不修改正式工程。
+
+宣传图重现：在仓库根目录执行 `python3 qa/prepare-promo.py`，构建打印路径所对应的临时工程并启用 `DEBUG QA_SIMULATED_PURCHASES`，再执行 `qa/capture-promo.py`。后者只操作本文列明的两个专用测试模拟器；先确认它们已启动。样例档案及定价覆盖仅存在于临时截图工程。`scripts/render-store-promo.py` 用 SVG、CairoSVG 与 Pillow 合成商店图片。
+
+以下是上一轮报告的历史说明。
+
 基线：`8cc1fccb0b13517b6e7e0b0db8d973099f315d28`，2026-12-06（Asia/Shanghai）。
 
 已按原报告修复正式业务逻辑、商城交互和Widget工程配置。保留修复前baseline.html；完整HTML为 `reports/2026-12-06/index.html`。报告与原始证据随目录保存，未自动提交/推送。

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2622" height="1206" viewBox="0 0 2622 1206">
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061322"/><stop offset="1" stop-color="#090916"/></linearGradient><radialGradient id="halo"><stop stop-color="#1e5475" stop-opacity=".5"/><stop offset="1" stop-color="#0b1625" stop-opacity="0"/></radialGradient></defs>
+ <rect width="2622" height="1206" fill="url(#bg)"/><ellipse cx="2018.94" cy="663.3000000000001" rx="1311.0" ry="1025.1" fill="url(#halo)"/>
+ <g stroke="#3c8aaf" stroke-opacity=".09" stroke-width="1"><path d="M 0 0 V 1206"/><path d="M 110 0 V 1206"/><path d="M 220 0 V 1206"/><path d="M 330 0 V 1206"/><path d="M 440 0 V 1206"/><path d="M 550 0 V 1206"/><path d="M 660 0 V 1206"/><path d="M 770 0 V 1206"/><path d="M 880 0 V 1206"/><path d="M 990 0 V 1206"/><path d="M 1100 0 V 1206"/><path d="M 1210 0 V 1206"/><path d="M 1320 0 V 1206"/><path d="M 1430 0 V 1206"/><path d="M 1540 0 V 1206"/><path d="M 1650 0 V 1206"/><path d="M 1760 0 V 1206"/><path d="M 1870 0 V 1206"/><path d="M 1980 0 V 1206"/><path d="M 2090 0 V 1206"/><path d="M 2200 0 V 1206"/><path d="M 2310 0 V 1206"/><path d="M 2420 0 V 1206"/><path d="M 2530 0 V 1206"/><path d="M 0 0 H 2622"/><path d="M 0 110 H 2622"/><path d="M 0 220 H 2622"/><path d="M 0 330 H 2622"/><path d="M 0 440 H 2622"/><path d="M 0 550 H 2622"/><path d="M 0 660 H 2622"/><path d="M 0 770 H 2622"/><path d="M 0 880 H 2622"/><path d="M 0 990 H 2622"/><path d="M 0 1100 H 2622"/></g>
+ <path d="M 90 145 H 2532" stroke="#70e8ff" stroke-opacity=".25" stroke-width="2"/>
+ <g font-family="PingFang SC, Helvetica Neue, sans-serif"><text x="90" y="103" fill="#83edff" font-size="36" letter-spacing="8">AWAKENING / 觉醒</text>
+ <text x="2312" y="103" fill="#bb8bff" font-size="25" letter-spacing="5">SYSTEM 03</text>
+ <text x="90" y="390" fill="#effaff" font-weight="600" font-size="92">See your</text><text x="90" y="516" fill="#effaff" font-weight="600" font-size="92">growth unfold.</text>
+ <rect x="90" y="653" width="70" height="5" fill="#7ae9ff"/>
+ <text x="90" y="714" fill="#9eb7c9" font-size="29">Experience, attributes and achievements.</text>
+ <rect x="813" y="228" width="1754" height="819.720823798627" rx="20" fill="#050c14" stroke="#80e4ff" stroke-opacity=".45" stroke-width="2"/>
+ <image x="825" y="240" width="1730" height="795.720823798627" xlink:href="../../../raw/iphone-archive.png"/>
+ <text x="90" y="1160" fill="#8d9eaf" font-size="23">Native app • Sample archive • Some shown features require Pro • App UI: Simplified Chinese</text></g></svg>

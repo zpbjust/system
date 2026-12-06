@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 
 struct PaywallOverlayView: View {
     @EnvironmentObject var store: AwakeningStore
@@ -21,7 +22,7 @@ struct PaywallOverlayView: View {
                             .font(.system(size: 14, weight: .bold))
                             .tracking(3)
                             .foregroundColor(palette.pulse)
-                        Text("AWAKENING PRO · REVENUECAT")
+                        Text("AWAKENING PRO · 高阶权限")
                             .font(.system(size: 9, design: .monospaced))
                             .foregroundColor(palette.quiet)
                     }
@@ -53,8 +54,8 @@ struct PaywallOverlayView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
                             perkCard(
-                                title: "🎙️ 精品系统声线与人格",
-                                desc: "解锁高冷御姐 AI、热血伙伴、毒舌督促官等多套系统人格播报。",
+                                title: "🎙️ 系统语音与人格",
+                                desc: "解锁伙伴、督促官等系统人格及全流程播报，采用设备合成语音。",
                                 highlight: true
                             )
                             perkCard(
@@ -68,8 +69,8 @@ struct PaywallOverlayView: View {
                                 highlight: false
                             )
                             perkCard(
-                                title: "☁️ 半年矩阵与 iCloud 护航",
-                                desc: "解锁长周期连接热力图、赛博战报分享与跨设备自动同步。",
+                                title: "☁️ 全年矩阵与 iCloud 护航",
+                                desc: "全年热力图、赛博战报、iCloud 同步；每月赠 1 张稳定器（持有上限 3 张）。",
                                 highlight: false
                             )
                         }
@@ -146,6 +147,8 @@ struct PaywallOverlayView: View {
                             .buttonStyle(.plain)
                         }
 
+                        Text(selectedProductID == RCConfiguration.ProductIDs.lifetime ? "终身方案为一次性购买，不自动续费。" : "订阅将自动续期；可在 Apple 订阅设置中取消。价格以 App Store 确认页为准。")
+                            .font(.system(size: 9)).foregroundColor(palette.quiet).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
 
                         Button(purchaseManager.hasPremium ? "已解锁 AWAKENING PRO ✓" : (purchaseManager.isPurchasing ? "正在连接 App Store…" : "立即解锁 AWAKENING PRO ↗")) {
@@ -162,7 +165,7 @@ struct PaywallOverlayView: View {
                                 }
                             }
                         }
-                        .disabled(purchaseManager.isPurchasing)
+                        .disabled(purchaseManager.isPurchasing || purchaseManager.isRestoring)
                         .buttonStyle(CyberPrimaryButtonStyle(fill: palette.pulse, ink: Color(hex: 0x14031C)))
                         .frame(maxWidth: .infinity)
                     }
@@ -176,6 +179,7 @@ struct PaywallOverlayView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
         }
+        .task { await purchaseManager.loadProducts() }
         .overlay {
             if showingPrivacy {
                 PrivacyPolicyOverlay(palette: palette) { showingPrivacy = false }
@@ -216,6 +220,9 @@ struct PrivacyPolicyOverlay: View {
                     Button("返回会员页面 ✕", action: dismiss)
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                 }
+                if let url = Bundle.main.url(forResource: "awakening_privacy_policy_chinese", withExtension: "html", subdirectory: "Legal") {
+                    OfflinePolicyWebView(url: url)
+                } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("更新日期：2026年12月6日 · 本说明随应用提供，离线可读。")
@@ -229,6 +236,7 @@ struct PrivacyPolicyOverlay: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                }
             }
             .padding(24)
         }
@@ -239,10 +247,35 @@ enum PrivacyPolicy {
     struct Section { let title: String; let body: String }
     static let sections: [Section] = [
         Section(title: "1. 你在应用中保存的数据", body: "应用保存你填写的宿主代号、协议、完成备注、奖励、兑换记录、等级、属性与偏好设置，用于打卡、成长统计、历史复盘和恢复档案。基础功能无需注册应用账号。请避免在自由文本中填写身份证件、密码等敏感信息。"),
-        Section(title: "2. 本地存储与 iCloud", body: "档案优先保存在本机的 CoreData 和本地回退存储中。在设备具备有效 iCloud 身份及应用同步权限时，应用会尝试通过 Apple CloudKit 同步档案；同步受系统账号、网络与权限影响。iCloud 数据由 Apple 提供存储服务。"),
-        Section(title: "3. 购买与权益", body: "真实内购启用时，交易由 Apple 处理，应用通过 RevenueCat 核验商品与会员权益。该服务可能处理交易标识、匿名应用用户标识和权益状态；应用不会读取银行卡号或支付密码。当前开发版的本地模拟购买不会产生真实扣费。"),
+        Section(title: "2. 本地存储与 iCloud", body: "档案优先保存在本机的 CoreData 和本地回退存储中。在 PRO 权益有效、设备具备有效 iCloud 身份及应用同步权限时，应用会尝试通过 Apple CloudKit 同步档案；同步受系统账号、网络与权限影响。iCloud 数据由 Apple 提供存储服务。"),
+        Section(title: "3. 购买与权益", body: "交易由 Apple 处理，应用通过 RevenueCat 核验商品与会员权益。该服务可能处理交易标识、匿名应用用户标识和权益状态；应用不会读取银行卡号或支付密码。购买和恢复需要联网，订阅可在 Apple 账户中管理。"),
         Section(title: "4. 提醒、语音与小组件", body: "提醒仅在获得系统通知许可后发送，可在应用和系统设置关闭。系统语音使用设备语音能力；Siri 和快捷指令受 Apple 的系统权限管理。小组件通过 App Group 读取精简的宿主等级、任务标题及今日进度。"),
         Section(title: "5. 备份与主动分享", body: "复制 JSON 或主动分享战报时，内容可能包含代号、协议、备注及成长数据。导入备份会替换当前档案，请只导入自己信任的备份。分享到其他应用后的数据由所选应用处理。"),
         Section(title: "6. 管理数据", body: "你可以在应用中修改或删除协议、奖励，导出备份并调整感官和提醒设置。卸载应用会移除本机应用容器；iCloud 中的数据和设备备份需另行在系统的 iCloud 存储管理中处理。真实订阅的取消和支付信息管理由 Apple 的订阅设置提供。")
     ]
+}
+
+private struct OfflinePolicyWebView: UIViewRepresentable {
+    let url: URL
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.defaultWebpagePreferences.allowsContentJavaScript = false
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.isOpaque = false; web.backgroundColor = .clear
+        web.navigationDelegate = context.coordinator
+        web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        return web
+    }
+    func updateUIView(_ web: WKWebView, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(root: url.deletingLastPathComponent()) }
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        let root: URL
+        init(root: URL) { self.root = root }
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            guard let target = action.request.url else { decisionHandler(.cancel); return }
+            if target.isFileURL && target.standardizedFileURL.path.hasPrefix(root.standardizedFileURL.path + "/") { decisionHandler(.allow); return }
+            if action.navigationType == .linkActivated && ["https", "mailto"].contains(target.scheme ?? "") { UIApplication.shared.open(target) }
+            decisionHandler(.cancel)
+        }
+    }
 }

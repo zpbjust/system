@@ -107,27 +107,52 @@ struct QAResult: Codable {
             check("设置与外观", "全部主题与语音可编码恢复", "4主题4人格完整往返", { s in var ok=true;for theme in CyberThemeID.allCases {s.profile.themeID=theme;for voice in VoicePersona.allCases {s.profile.voicePersona=voice;let text=s.exportBackupJSON()!;ok = ok && s.importBackupJSON(text) && s.profile.themeID==theme && s.profile.voicePersona==voice}};return (ok,"16组配置往返 \(ok)") })
             check("设置与外观", "提醒和感官配置持久化", "开关及提醒时刻保持", { s in s.profile.reminderEnabled=true;s.profile.reducedMotion=true;s.profile.morningReminderHour=10;s.save();s.loadFromPersistence();return (s.profile.reminderEnabled && s.profile.reducedMotion && s.profile.morningReminderHour==10,"\(s.profile.reminderEnabled)/\(s.profile.reducedMotion)/\(s.profile.morningReminderHour)") })
         }
+        check("VIP权益", "月度稳定器只发一次", "同月重复刷新不增发，次月发放1张", { s in
+            s.profile.shieldCount=0
+            let formatter=ISO8601DateFormatter()
+            let first=formatter.date(from:"2026-10-10T08:00:00Z")!, second=formatter.date(from:"2026-11-10T08:00:00Z")!
+            s.applyProAccess(true,now:first); s.applyProAccess(true,now:first)
+            let once=s.profile.shieldCount
+            s.applyProAccess(true,now:second)
+            return (once==1 && s.profile.shieldCount==2,"同月\(once)，次月\(s.profile.shieldCount)")
+        })
+        check("VIP权益", "到期保留成长档案", "等级积分任务不变，恢复默认语音", { s in
+            finish(s);s.profile.themeID = .violet;s.profile.voicePersona = .royal
+            s.applyProAccess(true);let exp=s.profile.totalExp,coins=s.profile.coins
+            s.applyProAccess(false)
+            return (!s.hasProAccess && s.effectiveVoicePersona == .calm && s.profile.totalExp==exp && s.profile.coins==coins && s.profile.themeID == .violet,"权益到期后档案保持")
+        })
+        check("VIP权益", "稳定器赠送遵守持有上限", "最多3张且免费不赠送", { s in
+            s.profile.shieldCount=3;s.applyProAccess(false);s.applyProAccess(true)
+            return (s.profile.shieldCount==3,"持有\(s.profile.shieldCount)张")
+        })
         let debugKey="awakening.debug.pro.unlocked"
         UserDefaults.standard.removeObject(forKey:debugKey)
         let manager=RCPurchaseManager.shared
         record("内购", "初始无PRO权益", "hasPremium=false", !manager.hasPremium, "\(manager.hasPremium)")
-        do {try await manager.restorePurchases();record("内购","没有购买时恢复","保持免费",!manager.hasPremium,"\(manager.hasPremium)")} catch {record("内购","没有购买时恢复","不崩溃",false,error.localizedDescription)}
+        do {try await manager.restorePurchases();record("内购","没有购买时恢复","保持免费",!manager.hasPremium,"\(manager.hasPremium)")} catch {
+            #if DEBUG && QA_SIMULATED_PURCHASES
+            record("内购","没有购买时恢复","模拟恢复可用",false,error.localizedDescription)
+            #else
+            record("内购","Release无购买服务恢复","明确报错且不解锁",!manager.hasPremium && !manager.isRestoring,error.localizedDescription)
+            #endif
+        }
         for id in RCConfiguration.ProductIDs.all {
             do {try await manager.purchase(productID:id)
-                #if DEBUG
+                #if DEBUG && QA_SIMULATED_PURCHASES
                 record("内购","Debug模拟购买 \(id)","解锁并清除忙碌状态",manager.hasPremium && !manager.isPurchasing,"PRO=\(manager.hasPremium), busy=\(manager.isPurchasing)")
                 #else
                 record("内购","Release无SDK购买 \(id)","失败且不解锁",false,"意外成功")
                 #endif
             } catch {
-                #if DEBUG
+                #if DEBUG && QA_SIMULATED_PURCHASES
                 record("内购","Debug模拟购买 \(id)","购买模拟成功",false,error.localizedDescription)
                 #else
                 record("内购","Release无SDK购买 \(id)","失败且不解锁",!manager.hasPremium && !manager.isPurchasing,error.localizedDescription)
                 #endif
             }
         }
-        #if DEBUG
+        #if DEBUG && QA_SIMULATED_PURCHASES
         do {try await manager.restorePurchases();record("内购","Debug恢复已购买权益","恢复PRO且结束恢复状态",manager.hasPremium && !manager.isRestoring,"\(manager.hasPremium)/\(manager.isRestoring)")} catch {record("内购","Debug恢复已购买权益","成功",false,error.localizedDescription)}
         UserDefaults.standard.removeObject(forKey:debugKey)
         do {try await manager.restorePurchases();record("内购","Debug无权益记录恢复","回到免费",!manager.hasPremium,"\(manager.hasPremium)")} catch {}

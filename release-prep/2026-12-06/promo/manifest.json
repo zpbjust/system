@@ -1,0 +1,178 @@
+[
+  {
+    "file": "zh-Hans/iphone/01-home.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "home",
+    "device": "iphone",
+    "locale": "zh-Hans",
+    "title": "接入你的 / 人生升级系统",
+    "source": "raw/iphone-home.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/iphone/02-protocols.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "protocols",
+    "device": "iphone",
+    "locale": "zh-Hans",
+    "title": "为每一天 / 编写行动协议",
+    "source": "raw/iphone-protocols.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/iphone/03-archive.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "archive",
+    "device": "iphone",
+    "locale": "zh-Hans",
+    "title": "每次行动 / 都留下成长",
+    "source": "raw/iphone-archive.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/iphone/04-store.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "store",
+    "device": "iphone",
+    "locale": "zh-Hans",
+    "title": "用努力 / 兑换现实犒劳",
+    "source": "raw/iphone-store.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/ipad/01-home.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "home",
+    "device": "ipad",
+    "locale": "zh-Hans",
+    "title": "接入你的 / 人生升级系统",
+    "source": "raw/ipad-home.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/ipad/02-protocols.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "protocols",
+    "device": "ipad",
+    "locale": "zh-Hans",
+    "title": "为每一天 / 编写行动协议",
+    "source": "raw/ipad-protocols.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/ipad/03-archive.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "archive",
+    "device": "ipad",
+    "locale": "zh-Hans",
+    "title": "每次行动 / 都留下成长",
+    "source": "raw/ipad-archive.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "zh-Hans/ipad/04-store.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "store",
+    "device": "ipad",
+    "locale": "zh-Hans",
+    "title": "用努力 / 兑换现实犒劳",
+    "source": "raw/ipad-store.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/iphone/01-home.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "home",
+    "device": "iphone",
+    "locale": "en-US",
+    "title": "Your life. / New protocols.",
+    "source": "raw/iphone-home.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/iphone/02-protocols.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "protocols",
+    "device": "iphone",
+    "locale": "en-US",
+    "title": "Write your / daily protocol.",
+    "source": "raw/iphone-protocols.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/iphone/03-archive.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "archive",
+    "device": "iphone",
+    "locale": "en-US",
+    "title": "See your / growth unfold.",
+    "source": "raw/iphone-archive.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/iphone/04-store.png",
+    "width": 2622,
+    "height": 1206,
+    "scene": "store",
+    "device": "iphone",
+    "locale": "en-US",
+    "title": "Turn effort / into rewards.",
+    "source": "raw/iphone-store.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/ipad/01-home.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "home",
+    "device": "ipad",
+    "locale": "en-US",
+    "title": "Your life. / New protocols.",
+    "source": "raw/ipad-home.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/ipad/02-protocols.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "protocols",
+    "device": "ipad",
+    "locale": "en-US",
+    "title": "Write your / daily protocol.",
+    "source": "raw/ipad-protocols.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/ipad/03-archive.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "archive",
+    "device": "ipad",
+    "locale": "en-US",
+    "title": "See your / growth unfold.",
+    "source": "raw/ipad-archive.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  },
+  {
+    "file": "en-US/ipad/04-store.png",
+    "width": 2752,
+    "height": 2064,
+    "scene": "store",
+    "device": "ipad",
+    "locale": "en-US",
+    "title": "Turn effort / into rewards.",
+    "source": "raw/ipad-store.png",
+    "source_type": "native SwiftUI render, isolated sample fixture; no live purchase"
+  }
+]

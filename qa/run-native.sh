@@ -14,5 +14,5 @@ for name in ('System','SystemWidget','System.xcodeproj'):
 p=out/'System.xcodeproj/project.pbxproj'
 p.write_text(p.read_text().replace('PRODUCT_BUNDLE_IDENTIFIER = com.zpbjust.system;', 'PRODUCT_BUNDLE_IDENTIFIER = com.zpbjust.system.qa;').replace('PRODUCT_BUNDLE_IDENTIFIER = com.zpbjust.system.widget;', 'PRODUCT_BUNDLE_IDENTIFIER = com.zpbjust.system.qa.widget;'))
 PY
-xcodebuild -project "$qa_native_root/System.xcodeproj" -scheme System -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$qa_native_root/build" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES -jobs 2 build > "$qa_native_root/build.log" 2>&1
+xcodebuild -project "$qa_native_root/System.xcodeproj" -scheme System -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$qa_native_root/build" CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG QA_SIMULATED_PURCHASES' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES -jobs 2 build > "$qa_native_root/build.log" 2>&1
 echo "$qa_native_root/build/Build/Products/Debug-iphonesimulator/System.app"

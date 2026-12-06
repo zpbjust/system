@@ -1,0 +1,857 @@
+[
+  {
+    "actual" : "4\/18\/30\/10\/10",
+    "expected" : "4 协议包、18 模板、30 支线、10 主线、10 成就",
+    "group" : "目录与模型",
+    "id" : "L001",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "内置资源数量",
+    "status" : "pass"
+  },
+  {
+    "actual" : "10\/5\/1",
+    "expected" : "10 EXP \/ 5 积分 \/ 1 属性",
+    "group" : "目录与模型",
+    "id" : "L002",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "难度奖励：light",
+    "status" : "pass"
+  },
+  {
+    "actual" : "30\/10\/2",
+    "expected" : "30 EXP \/ 10 积分 \/ 2 属性",
+    "group" : "目录与模型",
+    "id" : "L003",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "难度奖励：standard",
+    "status" : "pass"
+  },
+  {
+    "actual" : "50\/20\/3",
+    "expected" : "50 EXP \/ 20 积分 \/ 3 属性",
+    "group" : "目录与模型",
+    "id" : "L004",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "难度奖励：challenge",
+    "status" : "pass"
+  },
+  {
+    "actual" : "初醒者 \/ 100",
+    "expected" : "初醒者，阈值 100",
+    "group" : "目录与模型",
+    "id" : "L005",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.1 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "行动者 \/ 125",
+    "expected" : "行动者，阈值 125",
+    "group" : "目录与模型",
+    "id" : "L006",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.2 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "执序者 \/ 200",
+    "expected" : "执序者，阈值 200",
+    "group" : "目录与模型",
+    "id" : "L007",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.5 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "掌控者 \/ 325",
+    "expected" : "掌控者，阈值 325",
+    "group" : "目录与模型",
+    "id" : "L008",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.10 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "破界者 \/ 575",
+    "expected" : "破界者，阈值 575",
+    "group" : "目录与模型",
+    "id" : "L009",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.20 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "觉醒者 \/ 950",
+    "expected" : "觉醒者，阈值 950",
+    "group" : "目录与模型",
+    "id" : "L010",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Lv.35 段位和升级阈值",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3 项 \/ QA 宿主 \/ none",
+    "expected" : "3 每日协议，完成引导并关闭浮层",
+    "group" : "引导绑定",
+    "id" : "L011",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "绑定协议包 1",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3 项 \/ QA 宿主 \/ none",
+    "expected" : "3 每日协议，完成引导并关闭浮层",
+    "group" : "引导绑定",
+    "id" : "L012",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "绑定协议包 2",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3 项 \/ QA 宿主 \/ none",
+    "expected" : "3 每日协议，完成引导并关闭浮层",
+    "group" : "引导绑定",
+    "id" : "L013",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "绑定协议包 3",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3 项 \/ QA 宿主 \/ none",
+    "expected" : "3 每日协议，完成引导并关闭浮层",
+    "group" : "引导绑定",
+    "id" : "L014",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "绑定协议包 4",
+    "status" : "pass"
+  },
+  {
+    "actual" : "测试宿主",
+    "expected" : "测试宿主",
+    "group" : "引导绑定",
+    "id" : "L015",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "代号去首尾空白",
+    "status" : "pass"
+  },
+  {
+    "actual" : "长度 12",
+    "expected" : "不超过 12 字",
+    "group" : "引导绑定",
+    "id" : "L016",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "代号最多 12 字",
+    "status" : "pass"
+  },
+  {
+    "actual" : "Optional(LogicTests.MissionStatus.accepted)",
+    "expected" : "pending → accepted",
+    "group" : "任务闭环",
+    "id" : "L017",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "接取任务",
+    "status" : "pass"
+  },
+  {
+    "actual" : "brief \/ Optional(LogicTests.MissionStatus.accepted)",
+    "expected" : "accepted \/ brief",
+    "group" : "任务闭环",
+    "id" : "L018",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "核验取消保留执行状态",
+    "status" : "pass"
+  },
+  {
+    "actual" : "积分 90，备注 已完成",
+    "expected" : "奖励只加一次、备注去空白、记录时间",
+    "group" : "任务闭环",
+    "id" : "L019",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "完成奖励与备注",
+    "status" : "pass"
+  },
+  {
+    "actual" : "总 EXP 30",
+    "expected" : "经验与积分不变",
+    "group" : "任务闭环",
+    "id" : "L020",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "重复提交不重发奖励",
+    "status" : "pass"
+  },
+  {
+    "actual" : "EXP 30 → 30",
+    "expected" : "再次接取不改变 completed，不重复奖励",
+    "group" : "任务闭环",
+    "id" : "L021",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "已完成任务不能重新接取后刷奖励",
+    "status" : "pass"
+  },
+  {
+    "actual" : "EXP 90，积分 115",
+    "expected" : "任务 EXP 总和 +20、积分总和 +10",
+    "group" : "任务闭环",
+    "id" : "L022",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "所有每日完成的全勤奖励",
+    "status" : "pass"
+  },
+  {
+    "actual" : "EXP 90 \/ allDone",
+    "expected" : "重复提交和回看不追加奖励",
+    "group" : "任务闭环",
+    "id" : "L023",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "全勤加成当日仅一次",
+    "status" : "pass"
+  },
+  {
+    "actual" : "Lv.2 \/ 29",
+    "expected" : "99 +30 → Lv.2 \/29 EXP",
+    "group" : "任务闭环",
+    "id" : "L024",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "EXP 进位升级",
+    "status" : "pass"
+  },
+  {
+    "actual" : "0",
+    "expected" : "不改变选中任务",
+    "group" : "任务闭环",
+    "id" : "L025",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "越界选取安全",
+    "status" : "pass"
+  },
+  {
+    "actual" : "EXP 0",
+    "expected" : "不发奖励不崩溃",
+    "group" : "任务闭环",
+    "id" : "L026",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "空序列接取与提交安全",
+    "status" : "pass"
+  },
+  {
+    "actual" : "长度 60",
+    "expected" : "备注不超过 60 字",
+    "group" : "任务闭环",
+    "id" : "L027",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "完成记录限 60 字",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3\/4",
+    "expected" : "3 每日 +1 支线",
+    "group" : "支线",
+    "id" : "L028",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "支线不进入每日分母",
+    "status" : "pass"
+  },
+  {
+    "actual" : "3 → 4",
+    "expected" : "关=3，开=4",
+    "group" : "支线",
+    "id" : "L029",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "支线关闭隐藏保留数据",
+    "status" : "pass"
+  },
+  {
+    "actual" : "15\/90\/0\/0",
+    "expected" : "15 EXP\/10 积分、每日完成0、连胜0",
+    "group" : "支线",
+    "id" : "L030",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "支线独立奖励且不启动连胜",
+    "status" : "pass"
+  },
+  {
+    "actual" : "2026-12-05 → 2026-12-06",
+    "expected" : "03:59 归昨天，04:00 归今天",
+    "group" : "日期与连胜",
+    "id" : "L031",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "04:00 前后逻辑日",
+    "status" : "pass"
+  },
+  {
+    "actual" : "1\/1",
+    "expected" : "streak=1 \/ max=1",
+    "group" : "日期与连胜",
+    "id" : "L032",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "首次完成启动连胜",
+    "status" : "pass"
+  },
+  {
+    "actual" : "实际 1 天",
+    "expected" : "昨天完成、今天未完成仍为1天",
+    "group" : "日期与连胜",
+    "id" : "L033",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "新一天未完成不提前增加连胜",
+    "status" : "pass"
+  },
+  {
+    "actual" : "实际 0 天",
+    "expected" : "间隔4天，不延续旧连胜",
+    "group" : "日期与连胜",
+    "id" : "L034",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "跨多日未打卡应断连",
+    "status" : "pass"
+  },
+  {
+    "actual" : "连胜 5，卡 1",
+    "expected" : "streak保持5，保护卡减1，历史标记",
+    "group" : "日期与连胜",
+    "id" : "L035",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "单日漏签自动保护",
+    "status" : "pass"
+  },
+  {
+    "actual" : "0\/2",
+    "expected" : "streak0 \/ card2",
+    "group" : "日期与连胜",
+    "id" : "L036",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "保护卡关闭不消耗且断连",
+    "status" : "pass"
+  },
+  {
+    "actual" : "0 completed \/ brief",
+    "expected" : "每日 pending，brief",
+    "group" : "日期与连胜",
+    "id" : "L037",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "刷新重置任务与操作阶段",
+    "status" : "pass"
+  },
+  {
+    "actual" : "归档 EXP 15 \/ 积分 10",
+    "expected" : "历史包含额外15 EXP\/10积分",
+    "group" : "日期与连胜",
+    "id" : "L038",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "跨日归档支线奖励",
+    "status" : "pass"
+  },
+  {
+    "actual" : "4 templates \/ 30 EXP",
+    "expected" : "新任务待接取、奖励按难度",
+    "group" : "协议管理",
+    "id" : "L039",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "新增协议立即进入今日",
+    "status" : "pass"
+  },
+  {
+    "actual" : "实例 0",
+    "expected" : "不生成实例",
+    "group" : "协议管理",
+    "id" : "L040",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "非当日频率不加入今天",
+    "status" : "pass"
+  },
+  {
+    "actual" : "QA 编辑\/50",
+    "expected" : "名称更新，挑战50 EXP",
+    "group" : "协议管理",
+    "id" : "L041",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "编辑未完成协议同步名称奖励",
+    "status" : "pass"
+  },
+  {
+    "actual" : "仍有 0 条",
+    "expected" : "未完成任务不再显示",
+    "group" : "协议管理",
+    "id" : "L042",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "编辑频率排除今天应移出今日",
+    "status" : "pass"
+  },
+  {
+    "actual" : "2 → 3",
+    "expected" : "实例数3 → 2 → 3",
+    "group" : "协议管理",
+    "id" : "L043",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "暂停与恢复未完成协议",
+    "status" : "pass"
+  },
+  {
+    "actual" : "模板 2，已完成 1",
+    "expected" : "模板删除、已完成实例保留",
+    "group" : "协议管理",
+    "id" : "L044",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "删除已完成协议保留当日记录",
+    "status" : "pass"
+  },
+  {
+    "actual" : "free=false, pro=true",
+    "expected" : "免费4条阻止，PRO允许",
+    "group" : "协议管理",
+    "id" : "L045",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "免费上限与PRO上限判断",
+    "status" : "pass"
+  },
+  {
+    "actual" : "启用数 4",
+    "expected" : "4启用时暂停的第5条不可直接恢复",
+    "group" : "协议管理",
+    "id" : "L046",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "暂停协议重新启用应检查免费上限",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false \/ 80",
+    "expected" : "失败，积分80不变",
+    "group" : "商城",
+    "id" : "L047",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "积分不足不扣费",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true \/ 30 \/ 1",
+    "expected" : "成功，80-50=30，1记录，解锁成就",
+    "group" : "商城",
+    "id" : "L048",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "兑换扣费与交易记录",
+    "status" : "pass"
+  },
+  {
+    "actual" : "QA奖励\/10",
+    "expected" : "空名拒绝；有效名去空白且最低10",
+    "group" : "商城",
+    "id" : "L049",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "新增奖励最低10积分",
+    "status" : "pass"
+  },
+  {
+    "actual" : "剩余 3",
+    "expected" : "删除后不存在",
+    "group" : "商城",
+    "id" : "L050",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "自定义奖励删除",
+    "status" : "pass"
+  },
+  {
+    "actual" : "4 条",
+    "expected" : "4条免费不可加，PRO可加",
+    "group" : "商城",
+    "id" : "L051",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "免费奖励数量与PRO限制",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true \/ 100 \/ 2",
+    "expected" : "积分200→100，卡1→2",
+    "group" : "商城",
+    "id" : "L052",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "保护卡正常兑换",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false \/ 200 \/ 3",
+    "expected" : "3张时不扣费不增加",
+    "group" : "商城",
+    "id" : "L053",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "保护卡持有上限",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false \/ 80",
+    "expected" : "不扣费不增加",
+    "group" : "商城",
+    "id" : "L054",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "保护卡积分不足",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "无额外奖励",
+    "group" : "主线与成就",
+    "id" : "L055",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "不达标主线不可领取",
+    "status" : "pass"
+  },
+  {
+    "actual" : "EXP 80",
+    "expected" : "奖励一次，标记已领",
+    "group" : "主线与成就",
+    "id" : "L056",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "主线达标领取与幂等",
+    "status" : "pass"
+  },
+  {
+    "actual" : "已领取 false",
+    "expected" : "Lv.1不能领取Lv.8任务",
+    "group" : "主线与成就",
+    "id" : "L057",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "等级未解锁时不可提前领取",
+    "status" : "pass"
+  },
+  {
+    "actual" : "预期 履约先锋，实际 履约先锋",
+    "expected" : "获得并保留主线奖励称号",
+    "group" : "主线与成就",
+    "id" : "L058",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "领取升级后称号不丢失",
+    "status" : "pass"
+  },
+  {
+    "actual" : "首任务成就 true",
+    "expected" : "首次觉醒、第一束信号解锁",
+    "group" : "主线与成就",
+    "id" : "L059",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "初次绑定与首任务成就",
+    "status" : "pass"
+  },
+  {
+    "actual" : "初醒者",
+    "expected" : "佩戴生效并保存",
+    "group" : "主线与成就",
+    "id" : "L060",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "已解锁称号佩戴",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true \/ 备份QA \/ 1",
+    "expected" : "保存全部档案并恢复",
+    "group" : "备份与恢复",
+    "id" : "L061",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "JSON完整往返",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "false且档案不变",
+    "group" : "备份与恢复",
+    "id" : "L062",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "无效JSON拒绝",
+    "status" : "pass"
+  },
+  {
+    "actual" : "重新加载后 0 条",
+    "expected" : "保持空列表，不恢复示例奖励",
+    "group" : "备份与恢复",
+    "id" : "L063",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "删除全部奖励后重新加载",
+    "status" : "pass"
+  },
+  {
+    "actual" : "接受未知版本 false",
+    "expected" : "schemaVersion999不可导入",
+    "group" : "备份与恢复",
+    "id" : "L064",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "拒绝未知备份版本",
+    "status" : "pass"
+  },
+  {
+    "actual" : "导入 false，余额 80",
+    "expected" : "负积分备份拒绝或规范化",
+    "group" : "备份与恢复",
+    "id" : "L065",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "拒绝负余额损坏备份",
+    "status" : "pass"
+  },
+  {
+    "actual" : "1记录 \/ 1日期",
+    "expected" : "历史日期唯一，避免热力图崩溃",
+    "group" : "备份与恢复",
+    "id" : "L066",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "拒绝重复历史日期",
+    "status" : "pass"
+  },
+  {
+    "actual" : "叮——「运动 30 分钟」已结算完成！当前 Lv.1，积分 90。",
+    "expected" : "只完成运动任务",
+    "group" : "Siri",
+    "id" : "L067",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "关键词匹配正确任务",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到匹配的未完成任务，请确认任务名称后重试。",
+    "expected" : "无匹配时拒绝，不发奖励",
+    "group" : "Siri",
+    "id" : "L068",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "未知关键词不能结算其他任务",
+    "status" : "pass"
+  },
+  {
+    "actual" : "已为宿主结算「阅读 20 分钟」，当前等级 Lv.1，积分 90。",
+    "expected" : "仅完成1条",
+    "group" : "Siri",
+    "id" : "L069",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "空关键词默认完成下一条",
+    "status" : "pass"
+  },
+  {
+    "actual" : "16组配置往返 true",
+    "expected" : "4主题4人格完整往返",
+    "group" : "设置与外观",
+    "id" : "L070",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "全部主题与语音可编码恢复",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true\/true\/10",
+    "expected" : "开关及提醒时刻保持",
+    "group" : "设置与外观",
+    "id" : "L071",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "提醒和感官配置持久化",
+    "status" : "pass"
+  },
+  {
+    "actual" : "同月1，次月2",
+    "expected" : "同月重复刷新不增发，次月发放1张",
+    "group" : "VIP权益",
+    "id" : "L072",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "月度稳定器只发一次",
+    "status" : "pass"
+  },
+  {
+    "actual" : "权益到期后档案保持",
+    "expected" : "等级积分任务不变，恢复默认语音",
+    "group" : "VIP权益",
+    "id" : "L073",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "到期保留成长档案",
+    "status" : "pass"
+  },
+  {
+    "actual" : "持有3张",
+    "expected" : "最多3张且免费不赠送",
+    "group" : "VIP权益",
+    "id" : "L074",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "稳定器赠送遵守持有上限",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "hasPremium=false",
+    "group" : "内购",
+    "id" : "L075",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "初始无PRO权益",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "保持免费",
+    "group" : "内购",
+    "id" : "L076",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "没有购买时恢复",
+    "status" : "pass"
+  },
+  {
+    "actual" : "PRO=true, busy=false",
+    "expected" : "解锁并清除忙碌状态",
+    "group" : "内购",
+    "id" : "L077",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug模拟购买 system_month",
+    "status" : "pass"
+  },
+  {
+    "actual" : "PRO=true, busy=false",
+    "expected" : "解锁并清除忙碌状态",
+    "group" : "内购",
+    "id" : "L078",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug模拟购买 system_year",
+    "status" : "pass"
+  },
+  {
+    "actual" : "PRO=true, busy=false",
+    "expected" : "解锁并清除忙碌状态",
+    "group" : "内购",
+    "id" : "L079",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug模拟购买 system_lifecycle",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true\/false",
+    "expected" : "恢复PRO且结束恢复状态",
+    "group" : "内购",
+    "id" : "L080",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug恢复已购买权益",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "回到免费",
+    "group" : "内购",
+    "id" : "L081",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug无权益记录恢复",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "抛错",
+    "group" : "内购",
+    "id" : "L082",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Debug拒绝未知商品ID",
+    "status" : "pass"
+  },
+  {
+    "actual" : "0 EXP",
+    "expected" : "保持pending且0EXP",
+    "group" : "修复回归",
+    "id" : "L083",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "未接取任务不可直接结算",
+    "status" : "pass"
+  },
+  {
+    "actual" : "1 → 2",
+    "expected" : "进入次日1天，首完成后2天",
+    "group" : "修复回归",
+    "id" : "L084",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "第二天首个任务才递增连胜",
+    "status" : "pass"
+  },
+  {
+    "actual" : "连胜0\/卡0\/保护日2",
+    "expected" : "3个空窗日用尽2卡，连胜归零",
+    "group" : "修复回归",
+    "id" : "L085",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "多日保护逐日消耗并断连",
+    "status" : "pass"
+  },
+  {
+    "actual" : "阅读 20 分钟",
+    "expected" : "已完成标题与奖励保持原样",
+    "group" : "修复回归",
+    "id" : "L086",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "已完成模板编辑不改写历史",
+    "status" : "pass"
+  },
+  {
+    "actual" : "true\/5",
+    "expected" : "显式PRO可启用5条",
+    "group" : "修复回归",
+    "id" : "L087",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "PRO恢复第5条启用协议",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false\/4",
+    "expected" : "第5条活跃任务拒绝",
+    "group" : "修复回归",
+    "id" : "L088",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "新增协议入口也校验免费额度",
+    "status" : "pass"
+  },
+  {
+    "actual" : "QA修改\/20",
+    "expected" : "同一ID、数量不变、名称积分备注更新",
+    "group" : "修复回归",
+    "id" : "L089",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "奖励编辑保留身份并持久化",
+    "status" : "pass"
+  },
+  {
+    "actual" : "兑换false，余额80",
+    "expected" : "旧奖励快照不可直接扣款",
+    "group" : "修复回归",
+    "id" : "L090",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "奖励变价后拒绝旧确认数据",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false\/80",
+    "expected" : "不扣费不生成记录",
+    "group" : "修复回归",
+    "id" : "L091",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "被删除奖励不可兑换",
+    "status" : "pass"
+  },
+  {
+    "actual" : "拒绝true",
+    "expected" : "原始快照完全保持",
+    "group" : "修复回归",
+    "id" : "L092",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "无效备份不会覆盖原档案",
+    "status" : "pass"
+  },
+  {
+    "actual" : "接受false",
+    "expected" : "同ID任务不导入",
+    "group" : "修复回归",
+    "id" : "L093",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "重复任务ID备份被拒绝",
+    "status" : "pass"
+  },
+  {
+    "actual" : "20\/4\/60",
+    "expected" : "名称20\/代号4\/描述60",
+    "group" : "修复回归",
+    "id" : "L094",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "模板字段统一限制",
+    "status" : "pass"
+  },
+  {
+    "actual" : "PRO=false,busy=false",
+    "expected" : "仍免费且忙碌复位",
+    "group" : "修复回归",
+    "id" : "L095",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "取消模拟购买不解锁",
+    "status" : "pass"
+  }
+]

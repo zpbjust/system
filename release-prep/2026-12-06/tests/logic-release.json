@@ -1,0 +1,74 @@
+[
+  {
+    "actual" : "同月1，次月2",
+    "expected" : "同月重复刷新不增发，次月发放1张",
+    "group" : "VIP权益",
+    "id" : "L001",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "月度稳定器只发一次",
+    "status" : "pass"
+  },
+  {
+    "actual" : "权益到期后档案保持",
+    "expected" : "等级积分任务不变，恢复默认语音",
+    "group" : "VIP权益",
+    "id" : "L002",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "到期保留成长档案",
+    "status" : "pass"
+  },
+  {
+    "actual" : "持有3张",
+    "expected" : "最多3张且免费不赠送",
+    "group" : "VIP权益",
+    "id" : "L003",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "稳定器赠送遵守持有上限",
+    "status" : "pass"
+  },
+  {
+    "actual" : "false",
+    "expected" : "hasPremium=false",
+    "group" : "内购",
+    "id" : "L004",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "初始无PRO权益",
+    "status" : "pass"
+  },
+  {
+    "actual" : "恢复购买失败：购买服务暂时不可用，请稍后重试",
+    "expected" : "明确报错且不解锁",
+    "group" : "内购",
+    "id" : "L005",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无购买服务恢复",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L006",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_month",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L007",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_year",
+    "status" : "pass"
+  },
+  {
+    "actual" : "未找到对应的内购商品，请确认 App Store Connect 配置",
+    "expected" : "失败且不解锁",
+    "group" : "内购",
+    "id" : "L008",
+    "method" : "实际 Swift 业务源码执行；仅存储、通知、音效为隔离替身",
+    "name" : "Release无SDK购买 system_lifecycle",
+    "status" : "pass"
+  }
+]

@@ -23,11 +23,12 @@ final class CloudPersistenceManager {
         container = NSPersistentCloudKitContainer(name: "AwakeningCloudStore", managedObjectModel: model)
 
         if let description = container.persistentStoreDescriptions.first {
+            description.shouldAddStoreAsynchronously = false
             description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
             description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
 
             // Enable CloudKit when running with valid iCloud entitlements; gracefully fall back locally otherwise.
-            if FileManager.default.ubiquityIdentityToken != nil {
+            if UserDefaults.standard.bool(forKey: "awakening.cloud.pro.enabled"), FileManager.default.ubiquityIdentityToken != nil {
                 description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
                     containerIdentifier: "iCloud.com.zpbjust.system"
                 )
@@ -54,6 +55,29 @@ final class CloudPersistenceManager {
             name: .NSPersistentStoreRemoteChange,
             object: container.persistentStoreCoordinator
         )
+    }
+
+    /// Reopen the same local store when the verified entitlement changes. The local
+    /// fallback is retained, so upgrading or expiry never deletes the host archive.
+    func setCloudSyncEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "awakening.cloud.pro.enabled")
+        let shouldSync = enabled && FileManager.default.ubiquityIdentityToken != nil
+        guard shouldSync != isCloudSyncActive else { return }
+        let context = container.viewContext
+        context.performAndWait {
+            do {
+                if context.hasChanges { try context.save() }
+                context.reset()
+                for store in container.persistentStoreCoordinator.persistentStores {
+                    try container.persistentStoreCoordinator.remove(store)
+                }
+                guard let description = container.persistentStoreDescriptions.first else { return }
+                description.cloudKitContainerOptions = shouldSync ? NSPersistentCloudKitContainerOptions(containerIdentifier: "iCloud.com.zpbjust.system") : nil
+                container.loadPersistentStores { [weak self] _, error in
+                    self?.isCloudSyncActive = shouldSync && error == nil
+                }
+            } catch { isCloudSyncActive = false }
+        }
     }
 
     @objc private func handleRemoteStoreChange() {
@@ -164,13 +188,15 @@ final class CloudPersistenceManager {
         let done = dailies.filter { $0.status == .completed }.count
         let pending = dailies.filter { $0.status != .completed }.map(\.title)
         let widgetData = WidgetSnapshot(
+            hasProAccess: UserDefaults.standard.bool(forKey: "awakening.cloud.pro.enabled"),
+            themeID: snapshot.profile.themeID.rawValue,
             codename: snapshot.profile.codename,
             level: snapshot.profile.level,
             rankTitle: snapshot.profile.activeTitle,
             streakDays: snapshot.profile.streakDays,
             doneCount: done,
             totalCount: dailies.count,
-            pendingTitles: Array(pending.prefix(3)),
+            pendingTitles: Array(pending.prefix(6)),
             updatedAt: Date()
         )
         if let encoded = try? JSONEncoder().encode(widgetData),

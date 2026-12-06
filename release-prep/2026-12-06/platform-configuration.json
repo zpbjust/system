@@ -1,0 +1,87 @@
+{
+  "app_store_connect": {
+    "app_id": "6843556416",
+    "team_id": "R72V2RG2KJ",
+    "subscription_group_id": "22668036",
+    "products": [
+      {
+        "id": "system_month",
+        "apple_id": "6843556850",
+        "type": "auto-renewable",
+        "duration": "P1M",
+        "base_price_cny": 5
+      },
+      {
+        "id": "system_year",
+        "apple_id": "6843557157",
+        "type": "auto-renewable",
+        "duration": "P1Y",
+        "base_price_cny": 12
+      },
+      {
+        "id": "system_lifecycle",
+        "apple_id": "6843557699",
+        "type": "non-consumable",
+        "base_price_cny": 18
+      }
+    ],
+    "observed_state": "created; prices and zh-Hans display names/descriptions saved; review screenshot still needed",
+    "metadata": "zh-Hans/en-US version metadata and app name/subtitle saved; keywords both 100 chars, Apple remaining 0",
+    "review_contact": "user-provided contact saved; private phone excluded from this report",
+    "login_required": false,
+    "category": "Productivity",
+    "age_rating": "9+ on OS26+, 4+ on older OS with regional exceptions; wellness themes present",
+    "content_rights": "no third-party content",
+    "privacy_answers": "purchase history, analytics and app functionality, not linked, not tracking; draft saved"
+  },
+  "revenuecat": {
+    "project_id": "46741bf4",
+    "app_id": "app7253c2689b",
+    "entitlement_id": "system_pro",
+    "entitlement_rest_id": "entl31f0ad6c5a",
+    "attached_products": 3,
+    "offering_id": "default",
+    "offering_rest_id": "ofrngdb05f43c89",
+    "current": true,
+    "packages": {
+      "$rc_monthly": "system_month",
+      "$rc_annual": "system_year",
+      "$rc_lifetime": "system_lifecycle"
+    },
+    "product_rest_ids": {
+      "system_month": "prodb84efff757",
+      "system_year": "prod12ad6dafb9",
+      "system_lifecycle": "prod26344928dd"
+    },
+    "apple_connection": "existing IAP and App Store Connect keys selected; both Valid credentials in dashboard",
+    "sdk_public_key": "configured in RCConfiguration.swift",
+    "server_notifications": "pending: revealed URL remains redacted through browser tooling"
+  },
+  "submitted_for_review": false,
+  "build_uploaded": false,
+  "verified_by": "dashboard UI read-back on 2026-12-06; not real transaction verification",
+  "legal": {
+    "state": "deployed and HTTPS hash verified",
+    "chinese": "https://www.doudousoftware.com/awakening_privacy_policy_chinese.html",
+    "english": "https://www.doudousoftware.com/awakening_privacy_policy_english.html",
+    "support": "https://www.doudousoftware.com/awakening_support.html",
+    "apple_urls_saved": false
+  },
+  "developer_identifiers": {
+    "main_app": "com.zpbjust.system",
+    "widget": "com.zpbjust.system.widget",
+    "app_group": "group.com.zpbjust.system",
+    "icloud_container": "iCloud.com.zpbjust.system",
+    "state": "identifiers registered; App Group/container associations and production schema pending verification"
+  },
+  "remaining": [
+    "Chrome native window unavailable (cgWindowNotFound); awaiting user to reopen existing signed-in window",
+    "Upload screenshots for both localizations and IAP review",
+    "Save support/privacy URLs and publish privacy answers",
+    "Finish English product/group localizations and verify subscription levels",
+    "Configure App Store server notifications v2",
+    "Verify app pricing and region availability",
+    "Associate App Group/iCloud container; enable required push capability and deploy CloudKit production schema",
+    "Real sandbox transactions, renewal and restore validation"
+  ]
+}

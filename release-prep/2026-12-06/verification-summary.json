@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-06T05:01:59.281984+00:00",
+  "source_sha256": {
+    "System.xcodeproj/project.pbxproj": "ccf86aaf018afc064b5c8a2eb1583cdbdfb232d06bf53c4d92be34ba2feef24f",
+    "System/SystemApp.swift": "a27cca74653ff257cf3cb65005db9bf2797f7c9889bd7d2201b543ad0b6132e5",
+    "System/ContentView.swift": "ea608c5a043677ff0bc38f128db9f2c46dba905b3dcf5c8909391549ace139f6",
+    "System/Core/SensoryEngine.swift": "39618dabc5a1e519bea22a67724a987ad4e786439cfeee15a32628f798c598e6",
+    "System/Core/BuiltInCatalog.swift": "955f70300944e649714bd49dc96c3722d9dda909056e13c41e6f5eb2c6bd0aad",
+    "System/Core/NotificationManager.swift": "b0296e99587d8ed55ad72f118b810aefa00d3597810e87bb15f2c4d14f793a4d",
+    "System/Core/Models.swift": "7aa97a654dffef42bffb114a0b45e5c74252c686f3ff583a48a3003d8f17f943",
+    "System/Core/CloudPersistence.swift": "4b4afe7bada79efb2fb292b37e5ba2bbc205c9711c9bbbb62f75504e793e95bf",
+    "System/Core/Theme.swift": "32be01d49a368392f9e5d7cdd86fa58b1121c0ac50e12b89fefbcb64e98e1ac7",
+    "System/RevenueCat/RCPurchaseManager.swift": "e97c8ad9d4368d06a450702335169691c49126261a9ec195c8863ac98be8ef98",
+    "System/RevenueCat/RCConfiguration.swift": "8a6e7a4247fba817a1eb26a71f1e5783c31796a9c9600482171b3645955d84ed",
+    "System/Intents/AwakeningIntents.swift": "18383f34cb7b8173087c5765ad522668fb8bc0d1c4486802e9769b1c7cc93358",
+    "System/Views/HistoryMatrixView.swift": "9c2ab8a99810157128233364a4305a500b16acf2fdbe43c11784e1c0f83806d6",
+    "System/Views/ProtocolManagerView.swift": "d7db071c30a9a9f2a26b858699b097b6153605efae5a20383bf2003c2a07d0e3",
+    "System/Views/PaywallOverlayView.swift": "8eecf189e219d0b1fe1851fa176a9a60b4b277af19f2daea77cc2401ce7eeadd",
+    "System/Views/HostArchiveAndStoreView.swift": "f3b23c0c3c0d3b59d1ae717c79278d468e2aa3d902556558b9c0ec726efecaba",
+    "System/Views/MainTerminalView.swift": "f088344fb34d4cda6de36a60a9fef6ee438b3e65f15e2bfe7ceee8bc2d783a0a",
+    "System/Views/SettingsOverlayView.swift": "bb1709080dee5330dbeb48381e01417e456b7dac7b8dae31f5ff3fe57d8474d7",
+    "System/Views/OnboardingPrologueView.swift": "63069e5db0f43ae14855949f4e4a729b3053e6ea183e4987425ba493a03ae22a",
+    "System/Store/AwakeningStore.swift": "708f5b9987df1c030be4da815e5507505039c8254d9a225fdf1858ca9a0f8154",
+    "SystemWidget/AwakeningWidget.swift": "485e3636395ed52dda559d368cd3e8ec8810f01062a4f9010f40705cea1c883f",
+    "System/Info.plist": "494c60c5d6d8dea8d0f9e131d9ba774f54792db103608cba98c882e1a27c8141",
+    "System/PrivacyInfo.xcprivacy": "7858cd62ce6ae4726de0e561552f76006a4086cf2abfa7d7ef20de6c9e03533a",
+    "System/Assets.xcassets/IconEmerald.appiconset/AppIcon.png": "67adff4a710a37dc3524da1a93b1eebc698ac9c6a6bf6b13d80e103e79d0211e",
+    "System/Assets.xcassets/IconViolet.appiconset/AppIcon.png": "8336320e632812825c416827a0ce3ae11781e9b2a98aa22ff2fa80b09f44fad9",
+    "System/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "fab575a526c8d1cc95037cb9ec790e106e9866922a44adfe29bf16005a7cc555",
+    "System/Assets.xcassets/IconAmber.appiconset/AppIcon.png": "edbe27c8c8ffe3d455b26b8eb0a2b3a0801e20a7a92fd24fa252607b3268283b"
+  },
+  "builds": [
+    {
+      "target": "Release simulator",
+      "status": "pass",
+      "log_sha256": "c4ea6e29859ecc887718f70b01c3be2ee2b0a3b8df696a29ef3c80ec772621aa",
+      "signed": false
+    },
+    {
+      "target": "Release device unsigned",
+      "status": "pass",
+      "log_sha256": "d5630b3511abc37d870b127f0ad6eef9de4d4e71ba9f83c0c8524514faa22dd8",
+      "signed": false
+    }
+  ],
+  "test_suites": [
+    {
+      "file": "logic-debug.json",
+      "total": 95,
+      "passed": 95,
+      "failed": 0
+    },
+    {
+      "file": "logic-ordinary-debug.json",
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "file": "logic-release.json",
+      "total": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "file": "native-relaunch.json",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "native-results.json",
+      "total": 19,
+      "passed": 19,
+      "failed": 0
+    }
+  ],
+  "asset_checks": {
+    "icons": 4,
+    "size": "1024x1024",
+    "mode": "RGB",
+    "distinct_artwork": true,
+    "bundled_policies_identical": true,
+    "alternate_icons_declared_in_built_plist": true,
+    "minimum_os": "16.0"
+  }
+}

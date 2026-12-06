@@ -5,14 +5,14 @@ struct HistoryMatrixView: View {
     @EnvironmentObject var purchaseManager: RCPurchaseManager
 
     @State private var selectedDateKey: String = ""
-    @State private var daySpan: Int = 60
+    @State private var daySpan: Int = 30
 
     private var palette: CyberPalette { store.palette }
 
     private var dateKeys: [String] {
         let cal = Calendar.current
         let today = Date()
-        return (0..<daySpan).reversed().map { offset in
+        return (0..<(purchaseManager.hasPremium ? daySpan : min(30, daySpan))).reversed().map { offset in
             let d = cal.date(byAdding: .day, value: -offset, to: today) ?? today
             return store.logicalDateKey(for: d)
         }
@@ -42,8 +42,8 @@ struct HistoryMatrixView: View {
 
                     HStack(spacing: 6) {
                         spanButton(days: 30, label: "近 30 天", proOnly: false)
-                        spanButton(days: 60, label: "近 60 天", proOnly: false)
                         spanButton(days: 180, label: "半年矩阵", proOnly: true)
+                        spanButton(days: 365, label: "全年矩阵", proOnly: true)
                     }
 
                     Button("返回终端 ✕") {

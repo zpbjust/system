@@ -6,6 +6,7 @@ final class CloudPersistenceManager {
     var snapshot: AwakeningSnapshot?
     var onRemoteChange: (() -> Void)?
     let isCloudSyncActive = false
+    func setCloudSyncEnabled(_ enabled: Bool) {}
     func loadSnapshot() -> AwakeningSnapshot? { snapshot }
     func saveSnapshot(_ value: AwakeningSnapshot) { snapshot = value }
     func exportJSON(_ value: AwakeningSnapshot) -> String? {

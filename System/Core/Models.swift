@@ -121,6 +121,7 @@ struct HostProfile: Codable, Equatable {
     var totalActiveDays: Int = 1
     var totalCompletedCount: Int = 0
     var shieldCount: Int = 1
+    var lastProGiftMonth: String? = nil
     var attributes: [AttributeType: Int] = [
         .knowledge: 2,
         .fitness: 2,
@@ -272,6 +273,8 @@ struct AwakeningSnapshot: Codable, Equatable {
 }
 
 struct WidgetSnapshot: Codable {
+    var hasProAccess: Bool? = nil
+    var themeID: String? = nil
     var codename: String
     var level: Int
     var rankTitle: String

@@ -6,6 +6,8 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        GeometryReader { geometry in
+        let displayScale = max(1, min(1.65, geometry.size.width / 900))
         ZStack {
             MainTerminalView()
 
@@ -35,13 +37,24 @@ struct ContentView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.985)))
             }
         }
+        .frame(width: geometry.size.width / displayScale, height: geometry.size.height / displayScale)
+        .scaleEffect(displayScale, anchor: .topLeading)
         .animation(.easeOut(duration: 0.22), value: store.activeOverlay)
         .preferredColorScheme(.dark)
         .statusBarHidden(true)
+        .onOpenURL { url in
+            guard url.scheme == "awakening" else { return }
+            store.activeOverlay = url.host == "vip" ? .vip : .none
+        }
+        .onAppear { store.applyProAccess(purchaseManager.hasPremium) }
+        .onChange(of: purchaseManager.hasPremium) { store.applyProAccess($0) }
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 store.checkDayRolloverIfNeeded()
+                store.applyProAccess(purchaseManager.hasPremium)
+                Task { await purchaseManager.refreshPurchaseState() }
             }
+        }
         }
     }
 }

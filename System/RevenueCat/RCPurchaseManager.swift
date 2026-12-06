@@ -40,9 +40,9 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     @Published private(set) var isPurchasing: Bool = false
     @Published private(set) var isRestoring: Bool = false
     @Published private(set) var plans: [RCPlanOption] = [
-        RCPlanOption(id: RCConfiguration.ProductIDs.monthly, title: "连续包月", badge: nil, priceDisplay: "¥12", subtitle: "随时可取消"),
-        RCPlanOption(id: RCConfiguration.ProductIDs.yearly, title: "年度觉醒", badge: "最受欢迎", priceDisplay: "¥68", subtitle: "折合 ¥5.6 / 月"),
-        RCPlanOption(id: RCConfiguration.ProductIDs.lifetime, title: "终身买断", badge: "永久解锁", priceDisplay: "¥148", subtitle: "一次解锁全版本 PRO 权益")
+        RCPlanOption(id: RCConfiguration.ProductIDs.monthly, title: "连续包月", badge: nil, priceDisplay: "加载价格…", subtitle: "每月自动续期，可随时取消"),
+        RCPlanOption(id: RCConfiguration.ProductIDs.yearly, title: "年度觉醒", badge: "全年方案", priceDisplay: "加载价格…", subtitle: "按年付费，自动续期"),
+        RCPlanOption(id: RCConfiguration.ProductIDs.lifetime, title: "终身买断", badge: "永久解锁", priceDisplay: "加载价格…", subtitle: "一次购买，永久解锁 PRO")
     ]
     @Published var lastErrorMessage: String?
 
@@ -50,6 +50,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
 
     #if canImport(RevenueCat)
     private var rcProducts: [String: StoreProduct] = [:]
+    private var rcPackages: [String: Package] = [:]
     #endif
 
     private override init() {
@@ -58,13 +59,13 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     }
 
     func configure() {
-        #if DEBUG
+        #if DEBUG && QA_SIMULATED_PURCHASES
         if UserDefaults.standard.bool(forKey: debugProKey) {
             hasPremium = true
         }
         #endif
 
-        #if canImport(RevenueCat)
+        #if canImport(RevenueCat) && !QA_SIMULATED_PURCHASES
         guard !RCConfiguration.apiKey.contains("REPLACE_WITH") else { return }
         Purchases.logLevel = RCConfiguration.enableDebugLogs ? .debug : .error
         if !Purchases.isConfigured {
@@ -93,6 +94,10 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     func loadProducts() async {
         #if canImport(RevenueCat)
         guard Purchases.isConfigured else { return }
+        do {
+            let offerings = try await Purchases.shared.offerings()
+            rcPackages = Dictionary((offerings.current?.availablePackages ?? []).map { ($0.storeProduct.productIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        } catch { lastErrorMessage = error.localizedDescription }
         let fetched = await Purchases.shared.products(RCConfiguration.ProductIDs.all)
         var map: [String: StoreProduct] = [:]
         for p in fetched { map[p.productIdentifier] = p }
@@ -119,13 +124,18 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         defer { isPurchasing = false }
 
         #if canImport(RevenueCat)
-        if Purchases.isConfigured, let product = rcProducts[productID] {
+        if Purchases.isConfigured {
+            if rcProducts[productID] == nil { await loadProducts() }
+            guard let product = rcProducts[productID] else { throw PurchaseError.productNotFound }
             do {
-                let result = try await Purchases.shared.purchase(product: product)
+                let result: PurchaseResultData
+                if let package = rcPackages[productID] { result = try await Purchases.shared.purchase(package: package) }
+                else { result = try await Purchases.shared.purchase(product: product) }
                 if result.userCancelled {
                     throw PurchaseError.userCancelled
                 }
                 hasPremium = result.customerInfo.entitlements[RCConfiguration.entitlementID]?.isActive == true
+                guard hasPremium else { throw PurchaseError.purchaseFailed("交易已完成，权益尚未同步。请点击恢复购买。") }
                 return
             } catch let err as PurchaseError {
                 throw err
@@ -135,8 +145,8 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         }
         #endif
 
-        #if DEBUG
-        // Local DEBUG simulation when RevenueCat SPM / API key is not yet attached
+        #if DEBUG && QA_SIMULATED_PURCHASES
+        // Explicit isolated QA simulation when RevenueCat SPM / API key is not yet attached
         try await Task.sleep(nanoseconds: 350_000_000)
         hasPremium = true
         UserDefaults.standard.set(true, forKey: debugProKey)
@@ -146,6 +156,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     }
 
     func restorePurchases() async throws {
+        guard !isPurchasing, !isRestoring else { throw PurchaseError.restoreFailed("另一笔交易正在处理中") }
         isRestoring = true
         defer { isRestoring = false }
 
@@ -161,8 +172,10 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         }
         #endif
 
-        #if DEBUG
+        #if DEBUG && QA_SIMULATED_PURCHASES
         hasPremium = UserDefaults.standard.bool(forKey: debugProKey)
+        #else
+        throw PurchaseError.restoreFailed("购买服务暂时不可用，请稍后重试")
         #endif
     }
 }

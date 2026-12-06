@@ -19,6 +19,7 @@ struct HostArchiveAndStoreView: View {
     @State private var newRewardTitle: String = ""
     @State private var newRewardCost: String = "100"
     @State private var showProRewardLimit: Bool = false
+    @State private var reportDays = 7
     @State private var shareImageItem: ShareImageWrapper?
     @State private var pendingRedemption: RewardItem?
     @State private var confirmShield = false
@@ -51,7 +52,8 @@ struct HostArchiveAndStoreView: View {
                             let on = currentTab == tab
                             Button(tab.rawValue) {
                                 SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                                currentTab = tab
+                                if tab == .quests && !purchaseManager.hasPremium { store.activeOverlay = .vip }
+                                else { currentTab = tab }
                             }
                             .font(.system(size: 11, weight: on ? .bold : .medium))
                             .foregroundColor(on ? palette.buttonInk : palette.text)
@@ -130,8 +132,13 @@ struct HostArchiveAndStoreView: View {
                     .font(.system(size: 10))
                     .foregroundColor(palette.aura)
 
-                Button("生成赛博战报长图 ↗") {
-                    exportCyberReportImage()
+                HStack(spacing: 6) {
+                    Menu("\(reportDays == 7 ? "本周" : "本月")战报 ▾") {
+                        Button("近 7 天") { reportDays = 7 }
+                        Button("近 30 天") { reportDays = 30 }
+                    }
+                    .font(.system(size: 11)).foregroundColor(palette.aura)
+                    Button("生成赛博战报长图 ↗") { exportCyberReportImage() }
                 }
                 .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.text))
             }
@@ -549,7 +556,14 @@ struct HostArchiveAndStoreView: View {
     }
 
     private func exportCyberReportImage() {
-        let card = CyberReportShareCard(profile: store.profile, allClearDays: store.dailyRecords.filter(\.isAllClear).count, palette: palette)
+        guard purchaseManager.hasPremium else { store.activeOverlay = .vip; return }
+        let first = Calendar.current.date(byAdding: .day, value: -(reportDays - 1), to: Date()) ?? Date()
+        let firstKey = store.logicalDateKey(for: first)
+        let todayKey = store.logicalDateKey()
+        let records = store.dailyRecords.filter { $0.dateKey >= firstKey && $0.dateKey < todayKey }
+        let tasks = records.reduce(0) { $0 + $1.completedCount } + store.completedDailyCount
+        let allClearDays = records.filter(\.isAllClear).count + (store.completedDailyCount == store.dailyMissions.count && !store.dailyMissions.isEmpty ? 1 : 0)
+        let card = CyberReportShareCard(profile: store.profile, allClearDays: allClearDays, reportDays: reportDays, completedTasks: tasks, palette: palette)
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3.0
         if let uiImage = renderer.uiImage {
@@ -628,6 +642,8 @@ private struct FiveAxisRadarChart: View {
 private struct CyberReportShareCard: View {
     let profile: HostProfile
     let allClearDays: Int
+    let reportDays: Int
+    let completedTasks: Int
     let palette: CyberPalette
 
     var body: some View {
@@ -637,7 +653,7 @@ private struct CyberReportShareCard: View {
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundColor(palette.aura)
                 Spacer()
-                Text("HOST REPORT")
+                Text("\(reportDays == 7 ? "WEEKLY" : "MONTHLY") REPORT")
                     .font(.system(size: 10, design: .monospaced))
                     .foregroundColor(palette.quiet)
             }
@@ -660,6 +676,8 @@ private struct CyberReportShareCard: View {
                 }
             }
 
+            Text("近 \(reportDays) 天 · 完成 \(completedTasks) 条每日协议")
+                .font(.system(size: 12, weight: .semibold)).foregroundColor(palette.aura)
             FiveAxisRadarChart(attributes: profile.attributes, progress: 1.0, palette: palette)
                 .frame(width: 240, height: 210)
                 .frame(maxWidth: .infinity)

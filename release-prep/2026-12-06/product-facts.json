@@ -1,0 +1,66 @@
+{
+  "app_name": "觉醒",
+  "store_name": "觉醒－人生升级任务系统",
+  "english_store_name": "Awakening: Life Quest System",
+  "bundle_id": "com.zpbjust.system",
+  "version": "1.0",
+  "build": "1",
+  "minimum_ios": "16.0",
+  "orientation": "landscape",
+  "devices": [
+    "iPhone",
+    "iPad"
+  ],
+  "interface_languages": [
+    "zh-Hans"
+  ],
+  "store_locales": [
+    "zh-Hans",
+    "en-US"
+  ],
+  "operator": "福建省惠安风起扶摇软件开发有限责任公司",
+  "support_email": "zhoupeibin02@163.com",
+  "account_required": false,
+  "storage": [
+    "CoreData",
+    "UserDefaults",
+    "optional Pro CloudKit",
+    "App Group widget summary"
+  ],
+  "purchases": "RevenueCat 5.107.0 + Apple StoreKit",
+  "ads": false,
+  "tracking": false,
+  "microphone": false,
+  "price_base": "CNY",
+  "prices": {
+    "monthly": 5,
+    "annual": 12,
+    "lifetime": 18
+  },
+  "free": {
+    "active_daily_protocols": 4,
+    "custom_rewards": 4,
+    "history_days": 30
+  },
+  "pro": [
+    "unlimited protocols and rewards",
+    "violet/amber/emerald themes",
+    "device synthesized voice personas",
+    "full-flow narration",
+    "365-day matrix",
+    "progress report sharing",
+    "iCloud sync",
+    "one monthly stabilizer, max three held",
+    "weekly/monthly report sharing",
+    "three alternate terminal icons",
+    "large progress widget and widget theme accents",
+    "stage quest archive"
+  ],
+  "source_paths": [
+    "System/Core/Models.swift",
+    "System/Store/AwakeningStore.swift",
+    "System/RevenueCat/RCPurchaseManager.swift",
+    "System/Views/PaywallOverlayView.swift"
+  ],
+  "research_scope": "9 public Apple app pages; no search volume or ranking claims"
+}

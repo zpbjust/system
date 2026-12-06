@@ -1,0 +1,150 @@
+{
+  "count": 16,
+  "validation": "headers, dimensions, format, transparency and duplicate hashes",
+  "images": [
+    {
+      "file": "zh-Hans/iphone/01-home.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 746600,
+      "sha256": "83e653f85b780fafedcc4f4536992c2ea107586288f52d15421a89f1cdeb4979",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/iphone/02-protocols.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 356765,
+      "sha256": "e798079ecbe49bf8c940b0e13671070bb95befc699078078e92e8b05e2d199a1",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/iphone/03-archive.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 326519,
+      "sha256": "5dc037b2fd138c951d3c3e946dd9f83abf60ee987afffda84bf3a0a89e942ea7",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/iphone/04-store.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 421805,
+      "sha256": "f6b8cb6455a91aaa6d0eb12849403e53992a2de6175be607625b2c681b4d824c",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/ipad/01-home.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 1436845,
+      "sha256": "05d394c1cad4efb0a02a25067a8dcf4cafe036e262ba00622d7f083c03219a80",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/ipad/02-protocols.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 545588,
+      "sha256": "71602968545f41576cbf8961e54fea3888b0dfbd24493d5546ea68928e85c5f3",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/ipad/03-archive.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 514181,
+      "sha256": "5f6365d6421595ad2343be48cebbe44ab8c989a1ff9950a74cc7327f59b96bd1",
+      "has_alpha": false
+    },
+    {
+      "file": "zh-Hans/ipad/04-store.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 638666,
+      "sha256": "58e96297ae087fd0647664adeae16e299741352bacb433a2bbea64d1a0c52d25",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/iphone/01-home.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 735400,
+      "sha256": "91a21d7b9ae625fcf646b4c09f2b04b5fe1acfd13d944639b90d0cdc988e2215",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/iphone/02-protocols.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 356332,
+      "sha256": "3bcc71aa4c9e53d83a8a9a19c59ac591c4d0138725ec878d328aa5cc59d45cea",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/iphone/03-archive.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 324429,
+      "sha256": "b5f19f270adadcfd3e337ee487459e42e0db323bf71465bc908486497318baf7",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/iphone/04-store.png",
+      "format": "png",
+      "width": 2622,
+      "height": 1206,
+      "bytes": 421292,
+      "sha256": "dd9ee103cb31b6b99d30ed3778f7d7dbdbba5372ef9e9ffa4372a4fe3ca03b12",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/ipad/01-home.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 1422496,
+      "sha256": "5b4618fa45f03c33796cb5ae6cc233d050ab457551c813ad33875916e0742e6b",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/ipad/02-protocols.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 545349,
+      "sha256": "cb64dbca5b7d096f899cf327063e7fb0b3bc67ccc5a0b3655305883efca0c348",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/ipad/03-archive.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 509564,
+      "sha256": "7eae9fde67cea6c543d758911b674b96ec99e6e597ad6cc39084941152615b85",
+      "has_alpha": false
+    },
+    {
+      "file": "en-US/ipad/04-store.png",
+      "format": "png",
+      "width": 2752,
+      "height": 2064,
+      "bytes": 636025,
+      "sha256": "17d9b142fda523cdb49f6d7354d24a2b4400b8d7f3ded8a220c64df1818b6fa9",
+      "has_alpha": false
+    }
+  ]
+}

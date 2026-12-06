@@ -1,0 +1,128 @@
+[
+  {
+    "id": "1263789061",
+    "developer": "Guangzhou Xiaorichang Technology Co., Ltd.",
+    "pages": [
+      {
+        "country": "cn",
+        "name": "小日常 - 习惯养成打卡 & 番茄钟时间管理与学习计划",
+        "subtitle": "每日自律打卡, todo清单。专注计时器, 提升效率与自律。",
+        "url": "https://apps.apple.com/cn/app/shineday-habit-tracker/id1263789061",
+        "sha256_html": "1042e5edf030ff91676f52c100884dc39a7af481e6d5d5fe4585e3c84e694b74",
+        "fetched_at_utc": "2026-12-06T04:14:15.086999+00:00"
+      }
+    ]
+  },
+  {
+    "id": "1438388363",
+    "developer": "InnerGrow",
+    "pages": [
+      {
+        "country": "cn",
+        "name": "习惯清单- 自律打卡养成,喝水时间提醒记录&目标计划",
+        "subtitle": "睡眠｜喝水｜走路｜心情｜冥想, 健康全打卡",
+        "url": "https://apps.apple.com/cn/app/habit-tracker/id1438388363",
+        "sha256_html": "301f13b05bc75d0693ea60ae4a55a603d7e6d630254c8e75045cf6c7046dff41",
+        "fetched_at_utc": "2026-12-06T04:14:20.815608+00:00"
+      }
+    ]
+  },
+  {
+    "id": "1551532207",
+    "developer": "EMMO Corp.",
+    "pages": [
+      {
+        "country": "cn",
+        "name": "微笑Todo-自律计划和时间打卡",
+        "subtitle": "简单可爱的养成专注习惯，提高待办效率",
+        "url": "https://apps.apple.com/cn/app/smile-todo-time-management/id1551532207",
+        "sha256_html": "bf8ef905eae93383613d898b6fb171117ae2d1624c7b00bfe4ea9aec018621c6",
+        "fetched_at_utc": "2026-12-06T04:14:26.067204+00:00"
+      }
+    ]
+  },
+  {
+    "id": "1262378864",
+    "developer": "iDaily Corp.",
+    "pages": [
+      {
+        "country": "cn",
+        "name": "iBetter · 习惯养成打卡 - 人生养成计划",
+        "subtitle": "7天养成习惯，日常打卡签到，成绩记录，提醒日历",
+        "url": "https://apps.apple.com/cn/app/ibetter-habit-tracker/id1262378864",
+        "sha256_html": "e81217a49429ed6c2f147df332ed4ec7ae8b7a00a75421a3a169b85b5cbbffec",
+        "fetched_at_utc": "2026-12-06T04:14:31.444299+00:00"
+      }
+    ]
+  },
+  {
+    "id": "6761068846",
+    "developer": "伊璠 董",
+    "pages": [
+      {
+        "country": "cn",
+        "name": "人生online游戏包",
+        "subtitle": "用玩家视角重新观看我们的生活，重拾探险的勇气，发现更多趣味！",
+        "url": "https://apps.apple.com/cn/app/life-game-box-self-care-rpg/id6761068846",
+        "sha256_html": "47b9e503fd4cbb3de28a4fe0ead40b72b078461c594406697251ae2d97fdfb76",
+        "fetched_at_utc": "2026-12-06T04:14:56.010125+00:00"
+      }
+    ]
+  },
+  {
+    "id": "6752905262",
+    "developer": "Luigy Leonardo Rodriguez San Martin",
+    "pages": [
+      {
+        "country": "us",
+        "name": "Skillion: Gamify Your Life",
+        "subtitle": "Habit tracker & life RPG",
+        "url": "https://apps.apple.com/us/app/skillion-gamify-your-life/id6752905262",
+        "sha256_html": "d1693006cfe52418b30a6d285a7bf567590b5588bf91a980758bb6718c6d70c4",
+        "fetched_at_utc": "2026-12-06T04:15:10.315284+00:00"
+      }
+    ]
+  },
+  {
+    "id": "6478942469",
+    "developer": "Savvy Tech Limited",
+    "pages": [
+      {
+        "country": "us",
+        "name": "Life Reset: 66 Day Habit",
+        "subtitle": "Gamified Habit Tracker",
+        "url": "https://apps.apple.com/us/app/life-reset-66-day-habit/id6478942469",
+        "sha256_html": "01e48e8998ff561770da0c5c440a29caca660d710df5dbc5e069b97e2ff32343",
+        "fetched_at_utc": "2026-12-06T04:15:15.116972+00:00"
+      }
+    ]
+  },
+  {
+    "id": "6745513304",
+    "developer": "Igor Latin",
+    "pages": [
+      {
+        "country": "us",
+        "name": "Gamify: Habit Tracker RPG",
+        "subtitle": "Solo levelling like an RPG",
+        "url": "https://apps.apple.com/us/app/gamify-habit-tracker-rpg/id6745513304",
+        "sha256_html": "a800d97969559edcc4391274f7e9176c0fdcb2fc510db4a3650ca86ac8554a5f",
+        "fetched_at_utc": "2026-12-06T04:15:19.987291+00:00"
+      }
+    ]
+  },
+  {
+    "id": "994882113",
+    "developer": "HabitRPG, Inc",
+    "pages": [
+      {
+        "country": "us",
+        "name": "Habitica: Gamified Taskmanager",
+        "subtitle": "Stay motivated and organized",
+        "url": "https://apps.apple.com/us/app/habitica-gamified-taskmanager/id994882113",
+        "sha256_html": "b190aaf7e85fb4320595960dcb69c7e4ed5526ceaed134804a202759458dab05",
+        "fetched_at_utc": "2026-12-06T04:15:26.823394+00:00"
+      }
+    ]
+  }
+]

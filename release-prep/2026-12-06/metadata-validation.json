@@ -1,0 +1,26 @@
+{
+  "metadata": {
+    "zh-Hans": {
+      "name_characters": 11,
+      "subtitle_characters": 18,
+      "description_characters": 965,
+      "keywords_characters": 100,
+      "keywords_utf8_bytes": 244,
+      "keyword_validation_unit": "characters"
+    },
+    "en-US": {
+      "name_characters": 28,
+      "subtitle_characters": 28,
+      "description_characters": 2370,
+      "keywords_characters": 100,
+      "keywords_utf8_bytes": 100,
+      "keyword_validation_unit": "characters"
+    }
+  },
+  "corpus": {
+    "distinct_apps": 9,
+    "storefront_pages": 9,
+    "minimum_apps": 9,
+    "scope": "Identity, URLs and stored snapshot hashes; not search volume or installed-app verification"
+  }
+}
