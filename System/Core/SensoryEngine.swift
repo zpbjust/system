@@ -236,24 +236,7 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     }
 
     private func bestSystemVoice(for persona: VoicePersona) -> AVSpeechSynthesisVoice? {
-        let allZh = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("zh") }
-        let preferredNames: [String]
-        switch persona {
-        case .calm:
-            preferredNames = ["Tingting", "Shelley", "Eddy"]
-        case .royal:
-            preferredNames = ["Meijia", "Flo", "Sinji"]
-        case .partner:
-            preferredNames = ["Rocko", "Reed", "Eddy"]
-        case .strict:
-            preferredNames = ["Sandy", "Eddy", "Flo"]
-        }
-        for name in preferredNames {
-            if let match = allZh.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) {
-                return match
-            }
-        }
-        return AVSpeechSynthesisVoice(language: "zh-CN")
+        AVSpeechSynthesisVoice(language: "zh-CN")
     }
 
     func stopSpeaking() {

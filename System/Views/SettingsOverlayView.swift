@@ -5,7 +5,6 @@ struct SettingsOverlayView: View {
     @EnvironmentObject var purchaseManager: RCPurchaseManager
 
     @State private var iconMessage: String?
-    @State private var previewingProPersona: VoicePersona?
 
     private var palette: CyberPalette { store.palette }
 
@@ -140,88 +139,6 @@ struct SettingsOverlayView: View {
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                                 Toggle("减少动态效果", isOn: $store.profile.reducedMotion)
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
-
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text("系统语音人格（点击即试听）")
-                                            .font(.system(size: 10))
-                                            .foregroundColor(palette.quiet)
-                                        Spacer()
-                                        Text("当前：\(store.effectiveVoicePersona.displayName)")
-                                            .font(.system(size: 9, design: .monospaced))
-                                            .foregroundColor(palette.aura)
-                                    }
-
-                                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-                                        ForEach(VoicePersona.allCases) { p in
-                                            let locked = p.isProOnly && !purchaseManager.hasPremium
-                                            let isCurrent = store.effectiveVoicePersona == p
-                                            let isPreviewing = previewingProPersona == p
-
-                                            Button {
-                                                SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                                                SensoryEngine.shared.speak(clip: .proPreview, persona: p, enabled: true)
-                                                if locked {
-                                                    previewingProPersona = p
-                                                } else {
-                                                    previewingProPersona = nil
-                                                    store.profile.voicePersona = p
-                                                    store.save()
-                                                }
-                                            } label: {
-                                                HStack(spacing: 5) {
-                                                    Image(systemName: isPreviewing ? "waveform" : (isCurrent ? "checkmark.circle.fill" : "speaker.wave.2"))
-                                                        .font(.system(size: 10))
-                                                        .foregroundColor(isPreviewing ? palette.pulse : (isCurrent ? palette.aura : palette.quiet))
-                                                    Text(p.displayName)
-                                                        .font(.system(size: 10, weight: isCurrent || isPreviewing ? .semibold : .regular))
-                                                        .foregroundColor(isCurrent || isPreviewing ? palette.text : palette.quiet)
-                                                        .lineLimit(1)
-                                                    Spacer(minLength: 2)
-                                                    if locked {
-                                                        Text("PRO")
-                                                            .font(.system(size: 8, weight: .bold, design: .monospaced))
-                                                            .foregroundColor(palette.buttonInk)
-                                                            .padding(.horizontal, 4)
-                                                            .padding(.vertical, 1)
-                                                            .background(palette.pulse)
-                                                    }
-                                                }
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 7)
-                                                .background(isPreviewing ? palette.pulse.opacity(0.16) : (isCurrent ? palette.panelHigh : palette.void))
-                                                .overlay(
-                                                    Rectangle().stroke(
-                                                        isPreviewing ? palette.pulse : (isCurrent ? palette.aura : palette.aura.opacity(0.24)),
-                                                        lineWidth: isCurrent || isPreviewing ? 1.3 : 1
-                                                    )
-                                                )
-                                            }
-                                            .buttonStyle(.plain)
-                                        }
-                                    }
-
-                                    if let preview = previewingProPersona, !purchaseManager.hasPremium {
-                                        HStack(spacing: 8) {
-                                            Text("正在试听「\(preview.displayName)」")
-                                                .font(.system(size: 10))
-                                                .foregroundColor(palette.pulse)
-                                            Spacer()
-                                            Button("解锁 PRO 设为默认 ↗") {
-                                                store.activeOverlay = .vip
-                                            }
-                                            .font(.system(size: 10, weight: .bold))
-                                            .foregroundColor(Color(hex: 0x14031C))
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 4)
-                                            .background(palette.pulse)
-                                        }
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 6)
-                                        .background(palette.pulse.opacity(0.1))
-                                        .overlay(Rectangle().stroke(palette.pulse.opacity(0.45), lineWidth: 1))
-                                    }
-                                }
                             }
 
                             sectionCard("REMINDERS & PROLOGUE // 提醒与序幕") {

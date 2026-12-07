@@ -54,41 +54,32 @@ struct PaywallOverlayView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
                             perkCard(
-                                title: "🎙️ 系统语音与人格",
-                                desc: "解锁伙伴、督促官等系统人格及全流程播报，采用设备合成语音。",
+                                title: "♾️ 无限协议与现实犒劳",
+                                desc: "解除免费版 4 条每日协议与 4 条现实犒劳上限，自由构建成长系统。",
                                 highlight: true
                             )
                             perkCard(
-                                title: "♾️ 无限协议与现实犒劳",
-                                desc: "解除免费版 4 条每日协议与 4 条现实犒劳上限，自由构建成长系统。",
+                                title: "🎨 4 套全息配色与定制图标",
+                                desc: "解锁暗紫脉冲、琥珀金核、翡翠矩阵终端主题及专属桌面图标。",
                                 highlight: false
                             )
                             perkCard(
-                                title: "🎨 4 套全息终端配色",
-                                desc: "解锁暗紫脉冲、琥珀金核、翡翠矩阵主题，随时切换视觉氛围。",
+                                title: "📅 半年与全年连接矩阵",
+                                desc: "突破 30 天查看限制，回顾长期打卡热力图并生成赛博成长战报。",
                                 highlight: false
                             )
                             perkCard(
-                                title: "☁️ 全年矩阵与 iCloud 护航",
-                                desc: "全年热力图、赛博战报、iCloud 同步；每月赠 1 张稳定器（持有上限 3 张）。",
+                                title: "☁️ iCloud 同步与每月护盾",
+                                desc: "开启跨设备自动同步；每月自动赠 1 张「连接稳定器」（上限 3 张）。",
                                 highlight: false
                             )
                         }
 
-                        HStack(spacing: 10) {
-                            Button("▶ 试听 PRO 系统语音") {
-                                SensoryEngine.shared.playSciFiDing(frequency: 988, enabled: store.profile.enableSFX)
-                                SensoryEngine.shared.speak(clip: .proPreview, persona: .royal, enabled: true)
-                            }
-                            .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.text))
-
-                            if let statusBanner = statusBanner {
-                                Text(statusBanner)
-                                    .font(.system(size: 10))
-                                    .foregroundColor(palette.aura)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
+                        if let statusBanner = statusBanner {
+                            Text(statusBanner)
+                                .font(.system(size: 10))
+                                .foregroundColor(palette.aura)
+                                .lineLimit(2)
                         }
 
                         Spacer(minLength: 0)
