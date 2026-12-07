@@ -51,6 +51,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 store.checkDayRolloverIfNeeded()
+                store.syncTimerAfterForeground()
                 store.applyProAccess(purchaseManager.hasPremium)
                 Task { await purchaseManager.refreshPurchaseState() }
             }

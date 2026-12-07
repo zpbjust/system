@@ -169,6 +169,8 @@ struct MissionTemplate: Identifiable, Codable, Equatable {
     var objectiveHint: String
     var attribute: AttributeType
     var difficulty: MissionDifficulty
+    /// Optional duration in minutes (0 = untimed / self-paced; >0 enables countdown HUD)
+    var durationMinutes: Int = 0
     /// 1 = Sunday ... 7 = Saturday (Calendar weekday convention). Empty means every day.
     var repeatWeekdays: [Int] = [1, 2, 3, 4, 5, 6, 7]
     var isActive: Bool = true
@@ -191,6 +193,7 @@ struct MissionInstance: Identifiable, Codable, Equatable {
     var category: MissionCategory
     var attribute: AttributeType
     var difficulty: MissionDifficulty
+    var durationMinutes: Int = 0
     var expReward: Int
     var coinReward: Int
     var attrReward: Int

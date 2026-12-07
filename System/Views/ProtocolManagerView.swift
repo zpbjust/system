@@ -13,8 +13,11 @@ struct ProtocolManagerView: View {
     @State private var draftDetail: String = ""
     @State private var draftAttribute: AttributeType = .knowledge
     @State private var draftDifficulty: MissionDifficulty = .standard
+    @State private var draftDurationMinutes: Int = 20
     @State private var draftWeekdays: Set<Int> = [1, 2, 3, 4, 5, 6, 7]
     @State private var showProLimitAlert: Bool = false
+
+    private let durationPresets: [Int] = [0, 5, 10, 15, 20, 25, 30, 45, 60]
 
     private var palette: CyberPalette { store.palette }
 
@@ -193,6 +196,29 @@ struct ProtocolManagerView: View {
                         }
                     }
 
+                    // Duration Selector (Optional Countdown)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("执行时长（选择后可在主面板启动倒计时）")
+                            .font(.system(size: 10))
+                            .foregroundColor(palette.quiet)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 5) {
+                                ForEach(durationPresets, id: \.self) { mins in
+                                    let on = draftDurationMinutes == mins
+                                    Button(mins == 0 ? "不限时" : "\(mins)m") {
+                                        draftDurationMinutes = mins
+                                    }
+                                    .font(.system(size: 10, weight: on ? .bold : .regular, design: .monospaced))
+                                    .foregroundColor(on ? palette.buttonInk : palette.text)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 5)
+                                    .background(on ? palette.aura : palette.void)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+                                }
+                            }
+                        }
+                    }
+
                     // Repeat Weekdays
                     VStack(alignment: .leading, spacing: 5) {
                         Text("执行周期")
@@ -332,6 +358,7 @@ struct ProtocolManagerView: View {
         draftDetail = tpl.detail
         draftAttribute = tpl.attribute
         draftDifficulty = tpl.difficulty
+        draftDurationMinutes = tpl.durationMinutes
         draftWeekdays = Set(tpl.repeatWeekdays.isEmpty ? [1, 2, 3, 4, 5, 6, 7] : tpl.repeatWeekdays)
     }
 
@@ -343,6 +370,7 @@ struct ProtocolManagerView: View {
         draftDetail = ""
         draftAttribute = .knowledge
         draftDifficulty = .standard
+        draftDurationMinutes = 20
         draftWeekdays = [1, 2, 3, 4, 5, 6, 7]
     }
 
@@ -362,6 +390,7 @@ struct ProtocolManagerView: View {
                 objectiveHint: "完成「\(title)」后，返回系统提交核验。",
                 attribute: draftAttribute,
                 difficulty: draftDifficulty,
+                durationMinutes: draftDurationMinutes,
                 repeatWeekdays: Array(draftWeekdays).sorted()
             )
             store.saveTemplate(newTpl, isNew: true, isPro: purchaseManager.hasPremium)
@@ -372,6 +401,7 @@ struct ProtocolManagerView: View {
             existing.detail = finalDetail
             existing.attribute = draftAttribute
             existing.difficulty = draftDifficulty
+            existing.durationMinutes = draftDurationMinutes
             existing.repeatWeekdays = Array(draftWeekdays).sorted()
             store.saveTemplate(existing, isNew: false, isPro: purchaseManager.hasPremium)
         }

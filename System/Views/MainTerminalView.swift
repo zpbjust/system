@@ -416,6 +416,17 @@ struct MainTerminalView: View {
                 .overlay(alignment: .leading) {
                     Rectangle().fill(palette.aura).frame(width: 2)
                 }
+        } else if store.phase == .brief && mission.status == .accepted {
+            countdownHUD(for: mission)
+        } else if store.phase == .brief && mission.status == .pending && mission.durationMinutes > 0 {
+            HStack(spacing: 8) {
+                Image(systemName: "timer")
+                    .font(.system(size: 10))
+                    .foregroundColor(palette.aura)
+                Text("支持面板倒计时 · 默认 \(mission.durationMinutes) 分钟（接取后可自调时长）")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundColor(palette.quiet)
+            }
         }
 
         // Rewards strip
@@ -497,6 +508,115 @@ struct MainTerminalView: View {
             Text(value)
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
                 .foregroundColor(palette.text)
+        }
+    }
+
+    @ViewBuilder
+    private func countdownHUD(for mission: MissionInstance) -> some View {
+        let isThisRunning = store.activeTimerMissionID == mission.id && store.timerIsRunning
+        let isThisFinished = store.timerFinishedMissionID == mission.id
+
+        if mission.durationMinutes > 0 {
+            VStack(spacing: 6) {
+                HStack(spacing: 10) {
+                    HStack(spacing: 6) {
+                        Image(systemName: isThisFinished ? "checkmark.circle.fill" : (isThisRunning ? "timer" : "clock"))
+                            .font(.system(size: 12))
+                            .foregroundColor(isThisFinished ? palette.pulse : palette.aura)
+                        Text(store.formattedTimer(for: mission))
+                            .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                            .foregroundColor(isThisFinished ? palette.pulse : palette.text)
+                        if isThisFinished {
+                            Text("计时达成")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(palette.buttonInk)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(palette.pulse)
+                        }
+                    }
+
+                    Spacer()
+
+                    if !isThisRunning {
+                        HStack(spacing: 4) {
+                            Button("-5m") {
+                                store.adjustMissionDuration(missionID: mission.id, deltaMinutes: -5)
+                            }
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundColor(palette.quiet)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(palette.void)
+                            .overlay(Rectangle().stroke(palette.aura.opacity(0.28), lineWidth: 1))
+
+                            Button("+5m") {
+                                store.adjustMissionDuration(missionID: mission.id, deltaMinutes: 5)
+                            }
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundColor(palette.quiet)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(palette.void)
+                            .overlay(Rectangle().stroke(palette.aura.opacity(0.28), lineWidth: 1))
+                        }
+                    }
+
+                    Button(isThisRunning ? "暂停" : (store.activeTimerMissionID == mission.id && store.timerRemainingSeconds < store.timerTotalSeconds && store.timerRemainingSeconds > 0 ? "继续" : "开始倒计时")) {
+                        if isThisRunning {
+                            store.pauseTimer()
+                        } else {
+                            store.startOrResumeTimer(for: mission)
+                        }
+                    }
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(isThisRunning ? palette.text : palette.buttonInk)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(isThisRunning ? palette.void : palette.aura)
+                    .overlay(Rectangle().stroke(palette.aura, lineWidth: 1))
+
+                    if store.activeTimerMissionID == mission.id {
+                        Button("重置") {
+                            store.resetTimer(for: mission)
+                        }
+                        .font(.system(size: 10))
+                        .foregroundColor(palette.quiet)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 5)
+                        .overlay(Rectangle().stroke(palette.wire, lineWidth: 1))
+                    }
+                }
+
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(palette.wire.opacity(0.7))
+                        Rectangle()
+                            .fill(LinearGradient(colors: [palette.aura, palette.pulse], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: g.size.width * store.timerProgress(for: mission))
+                    }
+                }
+                .frame(height: 3)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(palette.void.opacity(0.72))
+            .overlay(Rectangle().stroke(isThisRunning ? palette.aura : palette.aura.opacity(0.28), lineWidth: 1))
+        } else {
+            HStack(spacing: 8) {
+                Text("自主执行态")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundColor(palette.quiet)
+                Button("+ 开启 20m 专注倒计时") {
+                    store.setMissionDuration(missionID: mission.id, minutes: 20)
+                }
+                .font(.system(size: 10))
+                .foregroundColor(palette.aura)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(palette.aura.opacity(0.08))
+                .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+            }
         }
     }
 

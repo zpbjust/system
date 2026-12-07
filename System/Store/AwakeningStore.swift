@@ -47,6 +47,16 @@ final class AwakeningStore: ObservableObject {
     @Published var bootPulseID: UUID = UUID()
     @Published var acceptPulseID: UUID = UUID()
 
+    // Countdown Timer State (Background-safe via target end timestamp)
+    @Published var activeTimerMissionID: UUID?
+    @Published var timerTotalSeconds: Int = 0
+    @Published var timerRemainingSeconds: Int = 0
+    @Published var timerIsRunning: Bool = false
+    @Published var timerFinishedMissionID: UUID?
+
+    private var timerEndDate: Date?
+    private var timerCancellable: AnyCancellable?
+
     private var allClearClaimedDateKey: String = ""
     private let persistence = CloudPersistenceManager.shared
 
@@ -257,6 +267,7 @@ final class AwakeningStore: ObservableObject {
                 category: .daily,
                 attribute: tpl.attribute,
                 difficulty: tpl.difficulty,
+                durationMinutes: tpl.durationMinutes,
                 expReward: tpl.difficulty.expReward,
                 coinReward: tpl.difficulty.coinReward,
                 attrReward: tpl.difficulty.attrReward,
@@ -367,6 +378,10 @@ final class AwakeningStore: ObservableObject {
         todayInstances[realIdx].note = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
         todayInstances[realIdx].completedAt = Date()
 
+        if activeTimerMissionID == todayInstances[realIdx].id {
+            stopAndClearTimer()
+        }
+
         let mission = todayInstances[realIdx]
         var totalExp = mission.expReward
         var totalCoins = mission.coinReward
@@ -451,6 +466,138 @@ final class AwakeningStore: ObservableObject {
     func returnToArchiveView() {
         selectedIndex = 0
         phase = .brief
+    }
+
+    // MARK: - Countdown Timer Engine
+
+    func formattedTimer(for mission: MissionInstance) -> String {
+        let secs: Int
+        if activeTimerMissionID == mission.id {
+            secs = max(0, timerRemainingSeconds)
+        } else {
+            secs = max(0, mission.durationMinutes * 60)
+        }
+        let m = secs / 60
+        let s = secs % 60
+        return String(format: "%02d:%02d", m, s)
+    }
+
+    func timerProgress(for mission: MissionInstance) -> Double {
+        guard activeTimerMissionID == mission.id, timerTotalSeconds > 0 else { return 0 }
+        let elapsed = max(0, timerTotalSeconds - timerRemainingSeconds)
+        return min(1.0, Double(elapsed) / Double(timerTotalSeconds))
+    }
+
+    func startOrResumeTimer(for mission: MissionInstance) {
+        guard mission.durationMinutes > 0 else { return }
+        if activeTimerMissionID != mission.id || timerRemainingSeconds <= 0 {
+            activeTimerMissionID = mission.id
+            timerTotalSeconds = mission.durationMinutes * 60
+            timerRemainingSeconds = timerTotalSeconds
+            timerFinishedMissionID = nil
+        }
+        timerEndDate = Date().addingTimeInterval(TimeInterval(timerRemainingSeconds))
+        timerIsRunning = true
+        SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
+        SensoryEngine.shared.playSciFiDing(frequency: 740, enabled: profile.enableSFX)
+        postMessage("专注倒计时已启动（\(mission.durationMinutes) 分钟），进入沉浸执行态。")
+        startTimerTicker()
+    }
+
+    func pauseTimer() {
+        guard timerIsRunning else { return }
+        syncTimerRemaining()
+        timerIsRunning = false
+        timerEndDate = nil
+        timerCancellable?.cancel()
+        timerCancellable = nil
+        SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
+        postMessage("倒计时已暂停，可随时继续或提前核验提交。")
+    }
+
+    func resetTimer(for mission: MissionInstance) {
+        timerCancellable?.cancel()
+        timerCancellable = nil
+        timerIsRunning = false
+        timerEndDate = nil
+        timerFinishedMissionID = nil
+        activeTimerMissionID = mission.id
+        timerTotalSeconds = max(0, mission.durationMinutes * 60)
+        timerRemainingSeconds = timerTotalSeconds
+        SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
+    }
+
+    func adjustMissionDuration(missionID: UUID, deltaMinutes: Int) {
+        guard let idx = todayInstances.firstIndex(where: { $0.id == missionID }) else { return }
+        let updated = min(180, max(5, todayInstances[idx].durationMinutes + deltaMinutes))
+        todayInstances[idx].durationMinutes = updated
+        if activeTimerMissionID == missionID && !timerIsRunning {
+            timerTotalSeconds = updated * 60
+            timerRemainingSeconds = updated * 60
+            timerFinishedMissionID = nil
+        }
+        SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
+        save()
+    }
+
+    func setMissionDuration(missionID: UUID, minutes: Int) {
+        guard let idx = todayInstances.firstIndex(where: { $0.id == missionID }) else { return }
+        let clamped = min(180, max(0, minutes))
+        todayInstances[idx].durationMinutes = clamped
+        if activeTimerMissionID == missionID {
+            stopAndClearTimer()
+        }
+        if clamped > 0 {
+            activeTimerMissionID = missionID
+            timerTotalSeconds = clamped * 60
+            timerRemainingSeconds = clamped * 60
+        }
+        SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
+        save()
+    }
+
+    func syncTimerAfterForeground() {
+        guard timerIsRunning else { return }
+        syncTimerRemaining()
+    }
+
+    private func startTimerTicker() {
+        timerCancellable?.cancel()
+        timerCancellable = Timer.publish(every: 0.5, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                self?.syncTimerRemaining()
+            }
+    }
+
+    private func syncTimerRemaining() {
+        guard let endDate = timerEndDate else { return }
+        let remain = Int(ceil(endDate.timeIntervalSinceNow))
+        if remain <= 0 {
+            timerRemainingSeconds = 0
+            timerIsRunning = false
+            timerEndDate = nil
+            timerCancellable?.cancel()
+            timerCancellable = nil
+            timerFinishedMissionID = activeTimerMissionID
+            SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
+            SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
+            postMessage("叮——专注倒计时归零！宿主可点击确认提交本次协议。")
+            SensoryEngine.shared.speak("计时结束，宿主可以提交本次协议了。", persona: effectiveVoicePersona, enabled: profile.enableVoice)
+        } else {
+            timerRemainingSeconds = remain
+        }
+    }
+
+    private func stopAndClearTimer() {
+        timerCancellable?.cancel()
+        timerCancellable = nil
+        timerIsRunning = false
+        timerEndDate = nil
+        activeTimerMissionID = nil
+        timerTotalSeconds = 0
+        timerRemainingSeconds = 0
+        timerFinishedMissionID = nil
     }
 
     // MARK: - Rewards, Leveling, Main Quests, Achievements
@@ -578,6 +725,7 @@ final class AwakeningStore: ObservableObject {
                 dateKey: logicalDateKey(), templateID: template.id, title: template.title,
                 shortCode: template.shortCode, detail: template.detail, objectiveHint: template.objectiveHint,
                 category: .daily, attribute: template.attribute, difficulty: template.difficulty,
+                durationMinutes: template.durationMinutes,
                 expReward: template.difficulty.expReward, coinReward: template.difficulty.coinReward,
                 attrReward: template.difficulty.attrReward,
                 status: existingIndex.map { todayInstances[$0].status } ?? .pending
