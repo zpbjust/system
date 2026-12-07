@@ -1,0 +1,19 @@
+{
+  "container": "iCloud.com.zpbjust.system",
+  "source": "System/Core/CloudPersistence.swift buildModel",
+  "baseline": "CloudKit Console export: Users record only, retained unchanged",
+  "record": "CD_HostStateRecord",
+  "fields": {
+    "CD_entityName": "STRING",
+    "CD_recordId": "STRING",
+    "CD_recordId_ckAsset": "ASSET",
+    "CD_payloadData": "BYTES",
+    "CD_payloadData_ckAsset": "ASSET",
+    "CD_updatedAt": "TIMESTAMP"
+  },
+  "database": "PRIVATE; new record type has no public grants",
+  "mapping_reference": "https://developer.apple.com/documentation/coredata/reading-cloudkit-records-for-core-data",
+  "schema_reference": "https://developer.apple.com/documentation/cloudkit/integrating-a-text-based-schema-into-your-workflow",
+  "status": "validated and imported in CloudKit Console, deployed to Production, field types/indexes read back",
+  "limitations": "Unsigned CLI schema dry run cannot access CloudKit identity; actual device synchronization not tested"
+}

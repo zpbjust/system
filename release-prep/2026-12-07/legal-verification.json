@@ -1,0 +1,23 @@
+{
+  "verified_at": "2026-12-07T09:51:59.539740+08:00",
+  "pages": [
+    {
+      "url": "https://www.doudousoftware.com/awakening_privacy_policy_chinese.html",
+      "status": 200,
+      "sha256": "12fb3c8f8a5b118a554c47412ab360cbe04fd37d7ad009dcbe65f637b3bb62cc",
+      "matches_local": true
+    },
+    {
+      "url": "https://www.doudousoftware.com/awakening_privacy_policy_english.html",
+      "status": 200,
+      "sha256": "1f898635738e69d9f1bab7f4ef7a8eadea4f47869e0a4e918b0d0c4de704979b",
+      "matches_local": true
+    },
+    {
+      "url": "https://www.doudousoftware.com/awakening_support.html",
+      "status": 200,
+      "sha256": "8bc3036cd4169ad8da49db1f121e9b067f91235d19e30b597c13f1724543a1f4",
+      "matches_local": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+DEFINE SCHEMA
+
+    RECORD TYPE Users (
+        "___createTime" TIMESTAMP,
+        "___createdBy" REFERENCE,
+        "___etag" STRING,
+        "___modTime" TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID" REFERENCE,
+        roles LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE CD_HostStateRecord (
+        "___createTime" TIMESTAMP,
+        "___createdBy" REFERENCE,
+        "___etag" STRING,
+        "___modTime" TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID" REFERENCE QUERYABLE,
+        CD_entityName STRING QUERYABLE,
+        CD_recordId STRING QUERYABLE,
+        CD_recordId_ckAsset ASSET,
+        CD_payloadData BYTES,
+        CD_payloadData_ckAsset ASSET,
+        CD_updatedAt TIMESTAMP QUERYABLE SORTABLE
+    );

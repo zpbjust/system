@@ -1,0 +1,142 @@
+{
+  "app_store_connect": {
+    "app_id": "6843556416",
+    "team_id": "R72V2RG2KJ",
+    "subscription_group_id": "22668036",
+    "products": [
+      {
+        "id": "system_month",
+        "apple_id": "6843556850",
+        "type": "auto-renewable",
+        "duration": "P1M",
+        "base_price_cny": 5
+      },
+      {
+        "id": "system_year",
+        "apple_id": "6843557157",
+        "type": "auto-renewable",
+        "duration": "P1Y",
+        "base_price_cny": 12
+      },
+      {
+        "id": "system_lifecycle",
+        "apple_id": "6843557699",
+        "type": "non-consumable",
+        "base_price_cny": 18
+      }
+    ],
+    "observed_state": "all 3 products localized in zh-Hans/en-US, review screenshots processed and notes saved; all in same draft submission",
+    "metadata": "zh-Hans/en-US version metadata and app name/subtitle saved; keywords both 100 chars, Apple remaining 0",
+    "review_contact": "user-provided contact saved; private phone excluded from this report",
+    "login_required": false,
+    "category": "Productivity",
+    "age_rating": "9+ on OS26+, 4+ on older OS with regional exceptions; wellness themes present",
+    "content_rights": "no third-party content",
+    "privacy_answers": "published on 2026-12-07 after explicit user confirmation; purchase history, analytics + app functionality, not linked, not tracking",
+    "screenshots": {
+      "zh-Hans": {
+        "iphone": 4,
+        "ipad": 4
+      },
+      "en-US": {
+        "iphone": 4,
+        "ipad": 4
+      }
+    },
+    "app_price": 0,
+    "price_base": "USD (free across all 175 pricing territories)",
+    "availability": {
+      "count": 174,
+      "excluded": [
+        "China mainland"
+      ],
+      "future_territories_automatic": false,
+      "mac_compatible_distribution": false,
+      "vision_compatible_distribution": false
+    },
+    "subscription_levels": {
+      "system_month": 1,
+      "system_year": 2
+    },
+    "submission_draft": {
+      "count": 1,
+      "items": [
+        "system_month",
+        "system_year",
+        "system_lifecycle",
+        "subscription group 22668036"
+      ],
+      "item_count": 4,
+      "state": "prepared, not submitted; version cannot join before build selected"
+    },
+    "preflight": {
+      "route": "iOS 1.0 Add for Review into existing draft",
+      "errors": [
+        "你必须选择一个构建版本。"
+      ],
+      "other_metadata_errors": []
+    },
+    "dsa": "existing non-trader declaration preserved; not changed by this run"
+  },
+  "revenuecat": {
+    "project_id": "46741bf4",
+    "app_id": "app7253c2689b",
+    "entitlement_id": "system_pro",
+    "entitlement_rest_id": "entl31f0ad6c5a",
+    "attached_products": 3,
+    "offering_id": "default",
+    "offering_rest_id": "ofrngdb05f43c89",
+    "current": true,
+    "packages": {
+      "$rc_monthly": "system_month",
+      "$rc_annual": "system_year",
+      "$rc_lifetime": "system_lifecycle"
+    },
+    "product_rest_ids": {
+      "system_month": "prodb84efff757",
+      "system_year": "prod12ad6dafb9",
+      "system_lifecycle": "prod26344928dd"
+    },
+    "apple_connection": "existing IAP and App Store Connect keys selected; both Valid credentials in dashboard",
+    "sdk_public_key": "configured in RCConfiguration.swift",
+    "server_notifications": "production and sandbox Apple URLs saved; both read back equal to current RevenueCat app URL; private URL path excluded",
+    "protocol_version": "not independently exposed/read back in current Apple URL-only UI",
+    "final_readback": "3 exact products attached to system_pro; current default has all 3 standard packages; both Apple credentials valid"
+  },
+  "submitted_for_review": false,
+  "build_uploaded": false,
+  "verified_by": "Dashboard UI read-back on 2026-12-07; current Apple metadata preflight only requires a build. Not live transaction verification.",
+  "legal": {
+    "state": "deployed and HTTPS hash verified",
+    "chinese": "https://www.doudousoftware.com/awakening_privacy_policy_chinese.html",
+    "english": "https://www.doudousoftware.com/awakening_privacy_policy_english.html",
+    "support": "https://www.doudousoftware.com/awakening_support.html",
+    "apple_urls_saved": true
+  },
+  "developer_identifiers": {
+    "main_app": "com.zpbjust.system",
+    "widget": "com.zpbjust.system.widget",
+    "app_group": "group.com.zpbjust.system",
+    "icloud_container": "iCloud.com.zpbjust.system",
+    "state": "main App Group + iCloud container + Push enabled; Widget App Group linked; both reopened with persisted counts 1 and disabled Save",
+    "cloudkit_production": {
+      "record_type": "CD_HostStateRecord",
+      "custom_fields": 6,
+      "total_fields_including_metadata": 12,
+      "indexes": 5,
+      "status": "Apple Validation Passed; import succeeded; Changes Deployed to Production; field types/indexes read back",
+      "private_database": true,
+      "public_grants_added": false
+    }
+  },
+  "remaining": [
+    "Upload and select final signed Build, then add iOS version to the existing four-item submission draft",
+    "Native drag/keyboard could not save equal-level monthly/annual sorting; current levels 1/2 retained. Nonblocking in current metadata preflight."
+  ],
+  "runtime_limitations": [
+    "Real Apple sandbox purchase/renewal/refund/cross-device restore not executed",
+    "CloudKit production schema deployed, actual signed-device sync not executed",
+    "No iOS16 runtime available; compilation evidence from prior run"
+  ],
+  "shipping_source_commit": "a1fb3e57ae454cbef36373071b1f0decc076d64e"
+}

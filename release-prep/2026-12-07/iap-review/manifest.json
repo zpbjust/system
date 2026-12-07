@@ -1,0 +1,23 @@
+[
+  {
+    "file": "iap-review/system_lifecycle.png",
+    "width": 2622,
+    "height": 1206,
+    "sha256": "c09501e97616dbc506bc0e84c2015cca72eb02e0210167533a79816e3d85fd87",
+    "purpose": "Apple IAP review only; native fixture, configured sample price, not live receipt verification"
+  },
+  {
+    "file": "iap-review/system_month.png",
+    "width": 2622,
+    "height": 1206,
+    "sha256": "2939c6f221cb2715ebe7695cb55dcbd1ed3ab53d0826e675db4a071993a49685",
+    "purpose": "Apple IAP review only; native fixture, configured sample price, not live receipt verification"
+  },
+  {
+    "file": "iap-review/system_year.png",
+    "width": 2622,
+    "height": 1206,
+    "sha256": "5c8dbb0d4b7e4ba647faf480ab2c12cda3fb3c382d6bd13c9a9249275dad9cdf",
+    "purpose": "Apple IAP review only; native fixture, configured sample price, not live receipt verification"
+  }
+]

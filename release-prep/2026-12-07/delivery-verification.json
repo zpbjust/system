@@ -1,0 +1,8 @@
+{
+  "report_date": "2026-12-07",
+  "local_report_links": "all exist",
+  "review_pngs": "3 decoded; dimensions in iap-review/manifest.json",
+  "production_swift_changes": false,
+  "prior_tests_rerun": false,
+  "private_credentials_included": false
+}

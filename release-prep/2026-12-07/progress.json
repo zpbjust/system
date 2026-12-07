@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-07",
+  "app_id": "6843556416",
+  "screenshots": {
+    "zh-Hans": {
+      "iphone": 4,
+      "ipad": 4
+    },
+    "en-US": {
+      "iphone": 4,
+      "ipad": 4
+    }
+  },
+  "support_marketing_urls": "saved both locales",
+  "privacy_policy_urls": "saved both locales",
+  "privacy_answers": "published after explicit user confirmation; UI says published seconds ago",
+  "app_pricing": "free in 175 price territories",
+  "availability": "174 territories, China mainland excluded; future territories auto availability off",
+  "mac_compatibility": false,
+  "vision_compatibility": false,
+  "main_app_capabilities": "reopened and verified: App Groups 1, iCloud containers 1, Push Notifications enabled, Save disabled",
+  "widget_capabilities": "reopened and verified: App Groups 1, Save disabled",
+  "subscription_levels": "monthly=1 annual=2, unchanged; same-level optimization not completed because native drag/keyboard controls did not respond; does not appear in current Apple metadata preflight errors",
+  "cloudkit": "schema validated/imported; Changes Deployed / deployed to Production; reopened PRODUCTION CD_HostStateRecord, six model fields and 5 indexes verified",
+  "server_notifications": "production and sandbox URLs saved; both read-back values match current RevenueCat app URL; private path not recorded",
+  "product_localizations": "zh-Hans/en-US on monthly, annual, lifetime; group zh-Hans/en-US also saved",
+  "iap_review": "3 SKU-specific native screenshots processed as SOURCE; all 3 review notes saved",
+  "submission_draft": "one existing iOS draft, all 4 items restored and verified; version cannot join until Build selected; no final review submission",
+  "apple_version_preflight": [
+    "你必须选择一个构建版本。"
+  ],
+  "dsa": "existing app declaration: non-trader; preserved",
+  "verified_at": "2026-12-07T09:50:56.732238+08:00",
+  "blocking_metadata_errors": [],
+  "final_submission_items": [
+    "system_month",
+    "system_year",
+    "system_lifecycle",
+    "subscription group 22668036"
+  ],
+  "revenuecat_final_readback": {
+    "app_credentials": "both Valid credentials",
+    "entitlement": "system_pro with all 3 exact stable product IDs",
+    "offering": "default (current) with $rc_monthly/system_month, $rc_annual/system_year, $rc_lifetime/system_lifecycle"
+  },
+  "notification_protocol_version": "URL inputs exposed; no independent version selector or version readback shown in current Apple UI. Do not claim a separately verified V2 setting.",
+  "runtime_limitations": [
+    "Real Apple sandbox purchase/renewal/refund/cross-device restore not executed",
+    "CloudKit production schema deployed, actual signed-device sync not executed",
+    "No iOS16 runtime available; compilation evidence from prior run"
+  ],
+  "shipping_swift_source_changed": false
+}

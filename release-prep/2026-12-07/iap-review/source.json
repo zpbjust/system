@@ -1,0 +1,6 @@
+{
+  "type": "native isolated sample fixture",
+  "prices": "configured CNY base prices, not live StoreKit verification",
+  "state": "free paywall; SKU selected per filename",
+  "shipping_code_modified": false
+}
