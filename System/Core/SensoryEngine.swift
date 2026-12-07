@@ -7,6 +7,7 @@ final class SensoryEngine {
     static let shared = SensoryEngine()
 
     private let synthesizer = AVSpeechSynthesizer()
+    private var voicePlayer: AVAudioPlayer?
     private var hapticEngine: CHHapticEngine?
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
@@ -87,13 +88,28 @@ final class SensoryEngine {
         playerNode.play()
     }
 
-    // MARK: - System Voice Narration
+    // MARK: - System Voice Narration (Bundled AI Voice Pack -> AVSpeechSynthesizer Fallback)
 
-    func speak(_ text: String, persona: VoicePersona, enabled: Bool) {
-        guard enabled, !text.isEmpty else { return }
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
+    func speak(_ text: String, persona: VoicePersona, enabled: Bool, clipKey: String? = nil) {
+        guard enabled else { return }
+        stopSpeaking()
+
+        // 1. Prefer bundled pre-generated AI voice clip: e.g. `royal_levelup.m4a` or `calm_complete.mp3`
+        if let key = clipKey {
+            let baseName = "\(persona.rawValue)_\(key)"
+            for ext in ["m4a", "mp3", "caf", "wav"] {
+                if let url = Bundle.main.url(forResource: baseName, withExtension: ext),
+                   let player = try? AVAudioPlayer(contentsOf: url) {
+                    voicePlayer = player
+                    player.volume = 0.95
+                    player.play()
+                    return
+                }
+            }
         }
+
+        // 2. Fallback to iOS offline AVSpeechSynthesizer
+        guard !text.isEmpty else { return }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
         utterance.rate = persona.rate
@@ -103,6 +119,8 @@ final class SensoryEngine {
     }
 
     func stopSpeaking() {
+        voicePlayer?.stop()
+        voicePlayer = nil
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }

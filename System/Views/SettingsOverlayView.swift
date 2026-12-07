@@ -4,10 +4,6 @@ struct SettingsOverlayView: View {
     @EnvironmentObject var store: AwakeningStore
     @EnvironmentObject var purchaseManager: RCPurchaseManager
 
-    @State private var backupMessage: String?
-    @State private var showImportSheet: Bool = false
-    @State private var importJSONText: String = ""
-
     @State private var iconMessage: String?
 
     private var palette: CyberPalette { store.palette }
@@ -167,7 +163,7 @@ struct SettingsOverlayView: View {
                                 }
                             }
 
-                            sectionCard("REMINDERS & BACKUP // 提醒与档案备份") {
+                            sectionCard("REMINDERS & PROLOGUE // 提醒与序幕") {
                                 Toggle("系统口吻每日推送提醒", isOn: Binding(
                                     get: { store.profile.reminderEnabled },
                                     set: { newVal in
@@ -223,29 +219,11 @@ struct SettingsOverlayView: View {
                                 }
 
                                 HStack(spacing: 8) {
-                                    Button("复制 JSON 备份") {
-                                        if let json = store.exportBackupJSON() {
-                                            UIPasteboard.general.string = json
-                                            backupMessage = "完整档案 JSON 已复制到剪贴板。"
-                                        }
-                                    }
-                                    .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
-
-                                    Button("导入 JSON") {
-                                        showImportSheet = true
-                                    }
-                                    .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
-
                                     Button("重播觉醒序幕 ↗") {
                                         store.activeOverlay = .onboarding
                                     }
                                     .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.pulse))
-                                }
-
-                                if let msg = backupMessage {
-                                    Text(msg)
-                                        .font(.system(size: 10))
-                                        .foregroundColor(palette.aura)
+                                    Spacer()
                                 }
                             }
                         }
@@ -254,30 +232,6 @@ struct SettingsOverlayView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
-        }
-        .sheet(isPresented: $showImportSheet) {
-            VStack(spacing: 12) {
-                Text("粘贴档案 JSON 备份")
-                    .font(.headline)
-                TextEditor(text: $importJSONText)
-                    .font(.system(size: 11, design: .monospaced))
-                    .frame(minHeight: 160)
-                    .border(Color.gray.opacity(0.3))
-                HStack {
-                    Button("取消") { showImportSheet = false }
-                    Spacer()
-                    Button("确认恢复") {
-                        if store.importBackupJSON(importJSONText) {
-                            backupMessage = "档案已成功恢复。"
-                            showImportSheet = false
-                        } else {
-                            backupMessage = "JSON 格式无效，恢复失败。"
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            }
-            .padding()
         }
     }
 
