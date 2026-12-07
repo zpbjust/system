@@ -37,7 +37,19 @@ final class RCPurchaseManager: NSObject, ObservableObject {
     static let shared = RCPurchaseManager()
 
     @Published private(set) var hasPremium: Bool = false
+    @Published private(set) var premiumExpirationDate: Date?
     @Published private(set) var isPurchasing: Bool = false
+
+    var premiumExpiryText: String {
+        guard hasPremium else { return "" }
+        if let exp = premiumExpirationDate {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "zh_CN")
+            f.dateFormat = "yyyy年MM月dd日"
+            return "有效期至 \(f.string(from: exp))"
+        }
+        return "终身买断 · 永久生效"
+    }
     @Published private(set) var isRestoring: Bool = false
     @Published private(set) var plans: [RCPlanOption] = [
         RCPlanOption(id: RCConfiguration.ProductIDs.monthly, title: "连续包月", badge: nil, priceDisplay: "加载价格…", subtitle: "每月自动续期，可随时取消"),
@@ -84,7 +96,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         guard Purchases.isConfigured else { return }
         do {
             let info = try await Purchases.shared.customerInfo()
-            hasPremium = info.entitlements[RCConfiguration.entitlementID]?.isActive == true
+            applyCustomerInfo(info)
         } catch {
             lastErrorMessage = error.localizedDescription
         }
@@ -134,7 +146,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
                 if result.userCancelled {
                     throw PurchaseError.userCancelled
                 }
-                hasPremium = result.customerInfo.entitlements[RCConfiguration.entitlementID]?.isActive == true
+                applyCustomerInfo(result.customerInfo)
                 guard hasPremium else { throw PurchaseError.purchaseFailed("交易已完成，权益尚未同步。请点击恢复购买。") }
                 return
             } catch let err as PurchaseError {
@@ -164,7 +176,7 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         if Purchases.isConfigured {
             do {
                 let info = try await Purchases.shared.restorePurchases()
-                hasPremium = info.entitlements[RCConfiguration.entitlementID]?.isActive == true
+                applyCustomerInfo(info)
                 return
             } catch {
                 throw PurchaseError.restoreFailed(error.localizedDescription)
@@ -178,14 +190,24 @@ final class RCPurchaseManager: NSObject, ObservableObject {
         throw PurchaseError.restoreFailed("购买服务暂时不可用，请稍后重试")
         #endif
     }
+    #if canImport(RevenueCat)
+    private func applyCustomerInfo(_ info: CustomerInfo) {
+        let entitlement = info.entitlements[RCConfiguration.entitlementID]
+        hasPremium = entitlement?.isActive == true
+        premiumExpirationDate = entitlement?.expirationDate
+    }
+    #endif
 }
 
 #if canImport(RevenueCat)
 extension RCPurchaseManager: PurchasesDelegate {
     nonisolated func purchases(_ purchases: Purchases, receivedUpdated customerInfo: CustomerInfo) {
-        let active = customerInfo.entitlements[RCConfiguration.entitlementID]?.isActive == true
+        let entitlement = customerInfo.entitlements[RCConfiguration.entitlementID]
+        let active = entitlement?.isActive == true
+        let expDate = entitlement?.expirationDate
         Task { @MainActor in
             self.hasPremium = active
+            self.premiumExpirationDate = expDate
         }
     }
 }

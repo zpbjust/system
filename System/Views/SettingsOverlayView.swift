@@ -51,7 +51,10 @@ struct SettingsOverlayView: View {
                 }
 
                 ScrollView {
-                    HStack(alignment: .top, spacing: 14) {
+                    VStack(spacing: 10) {
+                        vipStatusCard
+
+                        HStack(alignment: .top, spacing: 14) {
                         // Left Column: Rules & Appearance
                         VStack(spacing: 10) {
                             sectionCard("SYSTEM RULES // 终端规则") {
@@ -253,6 +256,7 @@ struct SettingsOverlayView: View {
                             }
                         }
                     }
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -283,6 +287,80 @@ struct SettingsOverlayView: View {
                     }
                 )
             }
+        }
+    }
+
+    @ViewBuilder
+    private var vipStatusCard: some View {
+        if purchaseManager.hasPremium {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(palette.aura)
+                    .frame(width: 32, height: 32)
+                    .background(palette.aura.opacity(0.14))
+                    .overlay(Rectangle().stroke(palette.aura.opacity(0.5), lineWidth: 1))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("高阶觉醒 · AWAKENING PRO 已激活")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(palette.text)
+                    Text(purchaseManager.premiumExpiryText)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(palette.aura)
+                }
+
+                Spacer()
+
+                Text("PRO ACTIVE")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundColor(palette.buttonInk)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(palette.aura)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(LinearGradient(colors: [palette.panelHigh.opacity(0.9), palette.panel], startPoint: .leading, endPoint: .trailing))
+            .overlay(Rectangle().stroke(palette.aura.opacity(0.5), lineWidth: 1))
+            .allowsHitTesting(false)
+        } else {
+            Button {
+                SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                store.openPaywall()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(palette.pulse)
+                        .frame(width: 32, height: 32)
+                        .background(palette.pulse.opacity(0.16))
+                        .overlay(Rectangle().stroke(palette.pulse.opacity(0.55), lineWidth: 1))
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("升级高阶觉醒 · AWAKENING PRO")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(palette.text)
+                        Text("解锁 4 大世界观皮肤、全屏白噪音专注、无限协议与 iCloud 同步")
+                            .font(.system(size: 10))
+                            .foregroundColor(palette.quiet)
+                    }
+
+                    Spacer()
+
+                    Text("立即升级 ↗")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(Color(hex: 0x14031C))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(palette.pulse)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(LinearGradient(colors: [palette.pulse.opacity(0.16), palette.panel], startPoint: .leading, endPoint: .trailing))
+                .overlay(Rectangle().stroke(palette.pulse.opacity(0.55), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
         }
     }
 
