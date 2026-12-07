@@ -171,6 +171,10 @@ struct MissionTemplate: Identifiable, Codable, Equatable {
     var difficulty: MissionDifficulty
     /// Optional duration in minutes (0 = untimed / self-paced; >0 enables countdown HUD)
     var durationMinutes: Int = 0
+    /// Per-mission local reminder schedule
+    var reminderEnabled: Bool = false
+    var reminderHour: Int = 9
+    var reminderMinute: Int = 0
     /// 1 = Sunday ... 7 = Saturday (Calendar weekday convention). Empty means every day.
     var repeatWeekdays: [Int] = [1, 2, 3, 4, 5, 6, 7]
     var isActive: Bool = true

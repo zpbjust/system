@@ -207,7 +207,7 @@ struct SettingsOverlayView: View {
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                             }
 
-                            sectionCard("REMINDERS // 每日定时打卡提醒") {
+                            sectionCard("REMINDERS // 推送通知总控") {
                                 Toggle(isOn: Binding(
                                     get: { store.profile.reminderEnabled },
                                     set: { newVal in
@@ -220,10 +220,10 @@ struct SettingsOverlayView: View {
                                     }
                                 )) {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text("开启每日推送通知")
+                                        Text("允许任务推送通知")
                                             .font(.system(size: 12))
                                             .foregroundColor(palette.text)
-                                        Text("开启后可自选早间下达与晚间防断连提醒时间")
+                                        Text("每条协议可在「协议管理」单独设提醒时间")
                                             .font(.system(size: 9))
                                             .foregroundColor(palette.quiet)
                                     }
@@ -231,35 +231,18 @@ struct SettingsOverlayView: View {
                                 .tint(palette.aura)
 
                                 if store.profile.reminderEnabled {
-                                    VStack(spacing: 7) {
-                                        HStack {
-                                            Text("早间下达提醒")
-                                                .font(.system(size: 11))
-                                                .foregroundColor(palette.quiet)
-                                            Spacer()
-                                            cyberHourStepper(
-                                                hour: store.profile.morningReminderHour,
-                                                range: 6...12
-                                            ) { h in
-                                                store.profile.morningReminderHour = h
-                                                store.syncNotifications()
-                                                store.save()
-                                            }
-                                        }
-
-                                        HStack {
-                                            Text("晚间断连预警")
-                                                .font(.system(size: 11))
-                                                .foregroundColor(palette.quiet)
-                                            Spacer()
-                                            cyberHourStepper(
-                                                hour: store.profile.eveningReminderHour,
-                                                range: 17...23
-                                            ) { h in
-                                                store.profile.eveningReminderHour = h
-                                                store.syncNotifications()
-                                                store.save()
-                                            }
+                                    HStack {
+                                        Text("晚间防断连兜底预警")
+                                            .font(.system(size: 11))
+                                            .foregroundColor(palette.quiet)
+                                        Spacer()
+                                        cyberHourStepper(
+                                            hour: store.profile.eveningReminderHour,
+                                            range: 17...23
+                                        ) { h in
+                                            store.profile.eveningReminderHour = h
+                                            store.syncNotifications()
+                                            store.save()
                                         }
                                     }
                                     .padding(.top, 2)

@@ -715,6 +715,15 @@ final class AwakeningStore: ObservableObject {
         }
         syncTemplateInstance(value)
         syncTodayRecord()
+        if value.reminderEnabled {
+            profile.reminderEnabled = true
+            Task {
+                _ = await NotificationManager.shared.requestPermission()
+                syncNotifications()
+            }
+        } else {
+            syncNotifications()
+        }
         postMessage("协议「\(value.title)」已\(isNew ? "录入" : "更新")。")
         save()
         return true
@@ -756,6 +765,7 @@ final class AwakeningStore: ObservableObject {
     func deleteTemplate(_ template: MissionTemplate) {
         templates.removeAll { $0.id == template.id }
         todayInstances.removeAll { $0.templateID == template.id && $0.status != .completed }
+        syncNotifications()
         save()
     }
 
@@ -878,10 +888,10 @@ final class AwakeningStore: ObservableObject {
 
     func syncNotifications() {
         NotificationManager.shared.syncReminders(
-            enabled: profile.reminderEnabled,
-            morningHour: profile.morningReminderHour,
+            globalEnabled: profile.reminderEnabled,
             eveningHour: profile.eveningReminderHour,
-            codename: profile.codename
+            codename: profile.codename,
+            templates: templates
         )
     }
 

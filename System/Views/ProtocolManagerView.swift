@@ -14,6 +14,9 @@ struct ProtocolManagerView: View {
     @State private var draftAttribute: AttributeType = .knowledge
     @State private var draftDifficulty: MissionDifficulty = .standard
     @State private var draftDurationMinutes: Int = 20
+    @State private var draftReminderEnabled: Bool = false
+    @State private var draftReminderHour: Int = 9
+    @State private var draftReminderMinute: Int = 0
     @State private var draftWeekdays: Set<Int> = [1, 2, 3, 4, 5, 6, 7]
     @State private var showProLimitAlert: Bool = false
 
@@ -113,7 +116,7 @@ struct ProtocolManagerView: View {
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundColor(palette.text)
                                         .lineLimit(1)
-                                    Text("\(tpl.shortCode) · \(tpl.attribute.rawValue) · \(tpl.difficulty.displayName) (+\(tpl.difficulty.expReward) EXP)")
+                                    Text("\(tpl.shortCode) · \(tpl.attribute.rawValue) · \(tpl.difficulty.displayName)\(tpl.reminderEnabled ? String(format: " · 🔔 %02d:%02d", tpl.reminderHour, tpl.reminderMinute) : "")")
                                         .font(.system(size: 9, design: .monospaced))
                                         .foregroundColor(palette.quiet)
                                 }
@@ -219,28 +222,85 @@ struct ProtocolManagerView: View {
                         }
                     }
 
-                    // Repeat Weekdays
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("执行周期")
-                            .font(.system(size: 10))
-                            .foregroundColor(palette.quiet)
-                        HStack(spacing: 6) {
-                            ForEach(weekdayLabels, id: \.0) { day, label in
-                                let on = draftWeekdays.contains(day)
-                                Button(label) {
-                                    if on && draftWeekdays.count > 1 {
-                                        draftWeekdays.remove(day)
-                                    } else {
-                                        draftWeekdays.insert(day)
+                    // Repeat Weekdays + Per-Mission Reminder Time
+                    HStack(alignment: .center, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("执行周期")
+                                .font(.system(size: 10))
+                                .foregroundColor(palette.quiet)
+                            HStack(spacing: 5) {
+                                ForEach(weekdayLabels, id: \.0) { day, label in
+                                    let on = draftWeekdays.contains(day)
+                                    Button(label) {
+                                        if on && draftWeekdays.count > 1 {
+                                            draftWeekdays.remove(day)
+                                        } else {
+                                            draftWeekdays.insert(day)
+                                        }
                                     }
+                                    .font(.system(size: 10, weight: on ? .bold : .regular))
+                                    .foregroundColor(on ? palette.buttonInk : palette.quiet)
+                                    .frame(width: 24, height: 24)
+                                    .background(on ? palette.aura : palette.void)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
                                 }
-                                .font(.system(size: 10, weight: on ? .bold : .regular))
-                                .foregroundColor(on ? palette.buttonInk : palette.quiet)
-                                .frame(width: 26, height: 24)
-                                .background(on ? palette.aura : palette.void)
-                                .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
                             }
-                            Spacer()
+                        }
+
+                        Spacer(minLength: 4)
+
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("单独提醒时间")
+                                .font(.system(size: 10))
+                                .foregroundColor(palette.quiet)
+                            HStack(spacing: 8) {
+                                Button {
+                                    draftReminderEnabled.toggle()
+                                    SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                                } label: {
+                                    Text(draftReminderEnabled ? "🔔 开启" : "🔕 关闭")
+                                        .font(.system(size: 10, weight: draftReminderEnabled ? .bold : .regular))
+                                        .foregroundColor(draftReminderEnabled ? palette.buttonInk : palette.quiet)
+                                        .padding(.horizontal, 8)
+                                        .frame(height: 24)
+                                        .background(draftReminderEnabled ? palette.aura : palette.void)
+                                        .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
+                                }
+                                .buttonStyle(.plain)
+
+                                if draftReminderEnabled {
+                                    HStack(spacing: 0) {
+                                        Button {
+                                            stepDraftReminder(byMinutes: -15)
+                                        } label: {
+                                            Image(systemName: "chevron.left")
+                                                .font(.system(size: 9, weight: .bold))
+                                                .foregroundColor(palette.aura)
+                                                .frame(width: 22, height: 24)
+                                        }
+                                        .buttonStyle(.plain)
+
+                                        Text(String(format: "%02d:%02d", draftReminderHour, draftReminderMinute))
+                                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                            .foregroundColor(palette.text)
+                                            .lineLimit(1)
+                                            .fixedSize()
+                                            .frame(width: 44)
+
+                                        Button {
+                                            stepDraftReminder(byMinutes: 15)
+                                        } label: {
+                                            Image(systemName: "chevron.right")
+                                                .font(.system(size: 9, weight: .bold))
+                                                .foregroundColor(palette.aura)
+                                                .frame(width: 22, height: 24)
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    .background(palette.void)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
+                                }
+                            }
                         }
                     }
 
@@ -359,6 +419,9 @@ struct ProtocolManagerView: View {
         draftAttribute = tpl.attribute
         draftDifficulty = tpl.difficulty
         draftDurationMinutes = tpl.durationMinutes
+        draftReminderEnabled = tpl.reminderEnabled
+        draftReminderHour = tpl.reminderHour
+        draftReminderMinute = tpl.reminderMinute
         draftWeekdays = Set(tpl.repeatWeekdays.isEmpty ? [1, 2, 3, 4, 5, 6, 7] : tpl.repeatWeekdays)
     }
 
@@ -371,7 +434,17 @@ struct ProtocolManagerView: View {
         draftAttribute = .knowledge
         draftDifficulty = .standard
         draftDurationMinutes = 20
+        draftReminderEnabled = false
+        draftReminderHour = 9
+        draftReminderMinute = 0
         draftWeekdays = [1, 2, 3, 4, 5, 6, 7]
+    }
+
+    private func stepDraftReminder(byMinutes delta: Int) {
+        let total = (draftReminderHour * 60 + draftReminderMinute + delta + 1440) % 1440
+        draftReminderHour = total / 60
+        draftReminderMinute = total % 60
+        SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
     }
 
     private func saveDraft() {
@@ -391,6 +464,9 @@ struct ProtocolManagerView: View {
                 attribute: draftAttribute,
                 difficulty: draftDifficulty,
                 durationMinutes: draftDurationMinutes,
+                reminderEnabled: draftReminderEnabled,
+                reminderHour: draftReminderHour,
+                reminderMinute: draftReminderMinute,
                 repeatWeekdays: Array(draftWeekdays).sorted()
             )
             store.saveTemplate(newTpl, isNew: true, isPro: purchaseManager.hasPremium)
@@ -402,6 +478,9 @@ struct ProtocolManagerView: View {
             existing.attribute = draftAttribute
             existing.difficulty = draftDifficulty
             existing.durationMinutes = draftDurationMinutes
+            existing.reminderEnabled = draftReminderEnabled
+            existing.reminderHour = draftReminderHour
+            existing.reminderMinute = draftReminderMinute
             existing.repeatWeekdays = Array(draftWeekdays).sorted()
             store.saveTemplate(existing, isNew: false, isPro: purchaseManager.hasPremium)
         }
