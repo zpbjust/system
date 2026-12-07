@@ -93,6 +93,24 @@ struct HostArchiveAndStoreView: View {
         }
         .overlay {
             if pendingRedemption != nil || confirmShield { redemptionConfirmation }
+            if showProRewardLimit {
+                CyberAlertOverlay(
+                    badge: "REWARD LIMIT // 权限限制",
+                    title: "免费版最多配置 4 项现实犒劳",
+                    message: "升级高阶觉醒（PRO）可无限添加现实犒劳，打造专属正反馈商城。",
+                    primaryTitle: "解锁 AWAKENING PRO ↗",
+                    cancelTitle: "取消",
+                    palette: palette,
+                    accent: palette.pulse,
+                    onPrimary: {
+                        showProRewardLimit = false
+                        store.openPaywall(from: currentTab == .store ? .store : .hostArchive)
+                    },
+                    onCancel: {
+                        showProRewardLimit = false
+                    }
+                )
+            }
         }
         .onAppear {
             radarProgress = 0.05
@@ -102,12 +120,6 @@ struct HostArchiveAndStoreView: View {
         }
         .sheet(item: $shareImageItem) { wrapper in
             ActivityShareSheet(items: [wrapper.image])
-        }
-        .alert("免费版最多配置 4 项现实犒劳", isPresented: $showProRewardLimit) {
-            Button("解锁 AWAKENING PRO") { store.openPaywall(from: currentTab == .store ? .store : .hostArchive) }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("升级 PRO 可无限添加现实犒劳，打造专属正反馈商城。")
         }
     }
 

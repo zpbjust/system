@@ -65,7 +65,7 @@ struct PaywallOverlayView: View {
                             )
                             perkCard(
                                 title: "♾️ 无限协议、试炼与犒劳",
-                                desc: "解除 4 条上限，开启阶段主线试炼与无限现实奖励商城。",
+                                desc: "解除每日 3 条协议上限，开启阶段主线试炼与无限现实奖励商城。",
                                 highlight: false
                             )
                             perkCard(

@@ -690,7 +690,7 @@ final class AwakeningStore: ObservableObject {
     // MARK: - Protocol Management (Add / Edit / Pause / Delete)
 
     func canAddMoreProtocols(isPro: Bool) -> Bool {
-        isPro || templates.filter(\.isActive).count < 4
+        isPro || templates.filter(\.isActive).count < 3
     }
 
     @discardableResult

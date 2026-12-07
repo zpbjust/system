@@ -291,6 +291,73 @@ struct CyberTimePickerOverlay: View {
     }
 }
 
+struct CyberAlertOverlay: View {
+    let badge: String
+    let title: String
+    let message: String
+    let primaryTitle: String
+    let cancelTitle: String
+    let palette: CyberPalette
+    var accent: Color? = nil
+    let onPrimary: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        let highlight = accent ?? palette.pulse
+        ZStack {
+            Color.black.opacity(0.74)
+                .ignoresSafeArea()
+                .onTapGesture { onCancel() }
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) {
+                    Text(badge)
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .tracking(1.6)
+                        .foregroundColor(highlight)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(highlight.opacity(0.14))
+                        .overlay(Rectangle().stroke(highlight.opacity(0.55), lineWidth: 1))
+                    Spacer()
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .tracking(1.2)
+                        .foregroundColor(palette.text)
+
+                    Text(message)
+                        .font(.system(size: 11))
+                        .foregroundColor(palette.text.opacity(0.78))
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Rectangle()
+                    .fill(palette.aura.opacity(0.2))
+                    .frame(height: 1)
+
+                HStack(spacing: 10) {
+                    Button(cancelTitle) { onCancel() }
+                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                    Spacer()
+                    Button(primaryTitle) { onPrimary() }
+                        .buttonStyle(CyberPrimaryButtonStyle(fill: highlight, ink: palette.buttonInk))
+                }
+            }
+            .padding(18)
+            .frame(width: 340)
+            .background(palette.panel)
+            .overlay(CornerBrackets(aura: palette.aura, pulse: highlight))
+            .overlay(Rectangle().stroke(highlight.opacity(0.42), lineWidth: 1))
+            .shadow(color: highlight.opacity(0.28), radius: 24)
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
 struct CornerBrackets: View {
     var aura: Color
     var pulse: Color

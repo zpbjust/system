@@ -96,6 +96,25 @@ struct ProtocolManagerView: View {
                     onCancel: { showReminderPicker = false }
                 )
             }
+
+            if showProLimitAlert {
+                CyberAlertOverlay(
+                    badge: "PROTOCOL LIMIT // 权限限制",
+                    title: "免费版最多同时启用 3 条每日协议",
+                    message: "升级高阶觉醒（PRO）可解除每日协议数量上限，或先暂停 / 删除一条旧协议。",
+                    primaryTitle: "解锁 AWAKENING PRO ↗",
+                    cancelTitle: "取消",
+                    palette: palette,
+                    accent: palette.pulse,
+                    onPrimary: {
+                        showProLimitAlert = false
+                        store.openPaywall(from: .protocols)
+                    },
+                    onCancel: {
+                        showProLimitAlert = false
+                    }
+                )
+            }
         }
         .onAppear {
             if let first = store.templates.first {
@@ -103,14 +122,6 @@ struct ProtocolManagerView: View {
             } else {
                 startNewDraft()
             }
-        }
-        .alert("免费版最多同时启用 4 条每日协议", isPresented: $showProLimitAlert) {
-            Button("解锁 AWAKENING PRO") {
-                store.openPaywall()
-            }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("升级高阶觉醒（PRO）可解除协议数量上限，或先暂停/删除一条旧协议。")
         }
     }
 
