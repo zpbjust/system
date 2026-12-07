@@ -145,6 +145,12 @@ struct SettingsOverlayView: View {
                                 HStack(spacing: 6) {
                                     ForEach(CyberThemeID.allCases) { theme in
                                         let icons: [CyberThemeID: String] = [.violet: "IconViolet", .amber: "IconAmber", .emerald: "IconEmerald"]
+                                        let previewAssets: [CyberThemeID: String] = [
+                                            .cyan: "IconPreviewCyan",
+                                            .violet: "IconPreviewViolet",
+                                            .amber: "IconPreviewAmber",
+                                            .emerald: "IconPreviewEmerald"
+                                        ]
                                         let targetIcon = icons[theme]
                                         let locked = theme.isProOnly && !purchaseManager.hasPremium
                                         let active = currentAlternateIconName == targetIcon
@@ -162,18 +168,15 @@ struct SettingsOverlayView: View {
                                                 }
                                             }
                                         } label: {
-                                            VStack(spacing: 4) {
-                                                RoundedRectangle(cornerRadius: 5)
-                                                    .fill(theme.palette.void)
-                                                    .frame(width: 22, height: 22)
+                                            VStack(spacing: 5) {
+                                                Image(previewAssets[theme] ?? "IconPreviewCyan")
+                                                    .resizable()
+                                                    .scaledToFit()
+                                                    .frame(width: 30, height: 30)
+                                                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                                                     .overlay(
-                                                        RoundedRectangle(cornerRadius: 5)
-                                                            .stroke(theme.palette.aura, lineWidth: 1.4)
-                                                    )
-                                                    .overlay(
-                                                        Text("觉")
-                                                            .font(.system(size: 10, weight: .bold))
-                                                            .foregroundColor(theme.palette.aura)
+                                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                                            .stroke(active ? palette.aura : palette.aura.opacity(0.3), lineWidth: active ? 1.5 : 0.8)
                                                     )
                                                 Text(locked ? "\(theme.displayName) 🔒" : theme.displayName)
                                                     .font(.system(size: 9))
@@ -204,8 +207,8 @@ struct SettingsOverlayView: View {
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                             }
 
-                            sectionCard("REMINDERS // 每日推送提醒") {
-                                Toggle("系统口吻每日推送提醒", isOn: Binding(
+                            sectionCard("REMINDERS // 每日定时打卡提醒") {
+                                Toggle(isOn: Binding(
                                     get: { store.profile.reminderEnabled },
                                     set: { newVal in
                                         store.profile.reminderEnabled = newVal
@@ -215,8 +218,17 @@ struct SettingsOverlayView: View {
                                             store.save()
                                         }
                                     }
-                                ))
-                                .font(.system(size: 11)).foregroundColor(palette.text).tint(palette.aura)
+                                )) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("开启每日推送通知")
+                                            .font(.system(size: 12))
+                                            .foregroundColor(palette.text)
+                                        Text("开启后可自选早间下达与晚间防断连提醒时间")
+                                            .font(.system(size: 9))
+                                            .foregroundColor(palette.quiet)
+                                    }
+                                }
+                                .tint(palette.aura)
 
                                 if store.profile.reminderEnabled {
                                     HStack(spacing: 12) {
