@@ -41,6 +41,7 @@ final class AwakeningStore: ObservableObject {
     @Published var selectedIndex: Int = 0
     @Published var phase: MissionPhase = .brief
     @Published var activeOverlay: ActiveOverlay = .none
+    @Published var paywallReturnOverlay: ActiveOverlay = .none
     @Published var transmissionMessage: String = "叮——新任务已下达。等待宿主接取。"
     @Published var transmissionID: UUID = UUID()
     @Published var particleBurst: ParticleBurstEvent?
@@ -881,5 +882,16 @@ final class AwakeningStore: ObservableObject {
     func postMessage(_ text: String) {
         transmissionMessage = text
         transmissionID = UUID()
+    }
+
+    func openPaywall(from source: ActiveOverlay? = nil) {
+        paywallReturnOverlay = source ?? (activeOverlay == .vip ? .none : activeOverlay)
+        activeOverlay = .vip
+    }
+
+    func closePaywall() {
+        let target = paywallReturnOverlay
+        paywallReturnOverlay = .none
+        activeOverlay = target
     }
 }

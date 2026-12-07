@@ -370,7 +370,7 @@ struct HistoryMatrixView: View {
         let on = daySpan == days
         return Button(proOnly && !purchaseManager.hasPremium ? "\(label) PRO" : label) {
             if proOnly && !purchaseManager.hasPremium {
-                store.activeOverlay = .vip
+                store.openPaywall()
             } else {
                 daySpan = days
             }

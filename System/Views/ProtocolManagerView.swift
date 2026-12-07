@@ -87,7 +87,7 @@ struct ProtocolManagerView: View {
         }
         .alert("免费版最多同时启用 4 条每日协议", isPresented: $showProLimitAlert) {
             Button("解锁 AWAKENING PRO") {
-                store.activeOverlay = .vip
+                store.openPaywall()
             }
             Button("取消", role: .cancel) {}
         } message: {

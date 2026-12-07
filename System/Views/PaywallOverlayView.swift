@@ -39,8 +39,8 @@ struct PaywallOverlayView: View {
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
 
-                    Button("返回终端 ✕") {
-                        store.activeOverlay = .none
+                    Button(returnButtonLabel) {
+                        store.closePaywall()
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                 }
@@ -150,7 +150,7 @@ struct PaywallOverlayView: View {
                                     SensoryEngine.shared.triggerLevelUpHaptic(enabled: store.profile.enableHaptics)
                                     SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: store.profile.enableSFX)
                                     store.postMessage("叮——高阶觉醒（AWAKENING PRO）权限已激活。")
-                                    store.activeOverlay = .none
+                                    store.closePaywall()
                                 } catch {
                                     statusBanner = error.localizedDescription
                                 }
@@ -175,6 +175,17 @@ struct PaywallOverlayView: View {
             if showingPrivacy {
                 PrivacyPolicyOverlay(palette: palette) { showingPrivacy = false }
             }
+        }
+    }
+
+    private var returnButtonLabel: String {
+        switch store.paywallReturnOverlay {
+        case .settings: return "返回设置 ✕"
+        case .protocols: return "返回协议管理 ✕"
+        case .hostArchive: return "返回档案 ✕"
+        case .store: return "返回商城 ✕"
+        case .history: return "返回日历 ✕"
+        default: return "返回终端 ✕"
         }
     }
 

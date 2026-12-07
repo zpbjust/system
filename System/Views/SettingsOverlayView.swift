@@ -89,7 +89,7 @@ struct SettingsOverlayView: View {
                                         let active = store.profile.themeID == theme
                                         Button {
                                             if locked {
-                                                store.activeOverlay = .vip
+                                                store.openPaywall()
                                             } else {
                                                 store.profile.themeID = theme
                                                 store.save()
@@ -116,7 +116,7 @@ struct SettingsOverlayView: View {
                                 Menu("切换终端图标 ▾") {
                                     ForEach(CyberThemeID.allCases) { theme in
                                         Button(theme.displayName + (theme.isProOnly ? " · PRO" : "")) {
-                                            guard !theme.isProOnly || purchaseManager.hasPremium else { store.activeOverlay = .vip; return }
+                                            guard !theme.isProOnly || purchaseManager.hasPremium else { store.openPaywall(); return }
                                             let icons: [CyberThemeID: String] = [.violet:"IconViolet", .amber:"IconAmber", .emerald:"IconEmerald"]
                                             UIApplication.shared.setAlternateIconName(icons[theme]) { error in
                                                 DispatchQueue.main.async { iconMessage = error == nil ? "终端图标已切换。" : "图标切换失败，请稍后重试。" }

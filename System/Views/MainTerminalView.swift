@@ -120,7 +120,7 @@ struct MainTerminalView: View {
 
             Button {
                 SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                store.activeOverlay = .vip
+                store.openPaywall(from: .none)
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: purchaseManager.hasPremium ? "sparkles" : "bolt.fill")

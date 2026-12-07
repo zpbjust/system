@@ -52,7 +52,7 @@ struct HostArchiveAndStoreView: View {
                             let on = currentTab == tab
                             Button(tab.rawValue) {
                                 SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                                if tab == .quests && !purchaseManager.hasPremium { store.activeOverlay = .vip }
+                                if tab == .quests && !purchaseManager.hasPremium { store.openPaywall(from: currentTab == .store ? .store : .hostArchive) }
                                 else { currentTab = tab }
                             }
                             .font(.system(size: 11, weight: on ? .bold : .medium))
@@ -104,7 +104,7 @@ struct HostArchiveAndStoreView: View {
             ActivityShareSheet(items: [wrapper.image])
         }
         .alert("免费版最多配置 4 项现实犒劳", isPresented: $showProRewardLimit) {
-            Button("解锁 AWAKENING PRO") { store.activeOverlay = .vip }
+            Button("解锁 AWAKENING PRO") { store.openPaywall(from: currentTab == .store ? .store : .hostArchive) }
             Button("取消", role: .cancel) {}
         } message: {
             Text("升级 PRO 可无限添加现实犒劳，打造专属正反馈商城。")
@@ -556,7 +556,7 @@ struct HostArchiveAndStoreView: View {
     }
 
     private func exportCyberReportImage() {
-        guard purchaseManager.hasPremium else { store.activeOverlay = .vip; return }
+        guard purchaseManager.hasPremium else { store.openPaywall(from: currentTab == .store ? .store : .hostArchive); return }
         let first = Calendar.current.date(byAdding: .day, value: -(reportDays - 1), to: Date()) ?? Date()
         let firstKey = store.logicalDateKey(for: first)
         let todayKey = store.logicalDateKey()
