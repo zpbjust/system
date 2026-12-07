@@ -5,6 +5,7 @@ struct SettingsOverlayView: View {
     @EnvironmentObject var purchaseManager: RCPurchaseManager
 
     @State private var iconMessage: String?
+    @State private var currentAlternateIconName: String? = UIApplication.shared.alternateIconName
 
     private var palette: CyberPalette { store.palette }
 
@@ -112,18 +113,52 @@ struct SettingsOverlayView: View {
                                     }
                                 }
                             }
-                            sectionCard("TERMINAL ICON // 终端图标") {
-                                Menu("切换终端图标 ▾") {
+                            sectionCard("TERMINAL ICON // 桌面图标") {
+                                HStack(spacing: 6) {
                                     ForEach(CyberThemeID.allCases) { theme in
-                                        Button(theme.displayName + (theme.isProOnly ? " · PRO" : "")) {
-                                            guard !theme.isProOnly || purchaseManager.hasPremium else { store.openPaywall(); return }
-                                            let icons: [CyberThemeID: String] = [.violet:"IconViolet", .amber:"IconAmber", .emerald:"IconEmerald"]
-                                            UIApplication.shared.setAlternateIconName(icons[theme]) { error in
-                                                DispatchQueue.main.async { iconMessage = error == nil ? "终端图标已切换。" : "图标切换失败，请稍后重试。" }
+                                        let icons: [CyberThemeID: String] = [.violet: "IconViolet", .amber: "IconAmber", .emerald: "IconEmerald"]
+                                        let targetIcon = icons[theme]
+                                        let locked = theme.isProOnly && !purchaseManager.hasPremium
+                                        let active = currentAlternateIconName == targetIcon
+                                        Button {
+                                            guard !locked else { store.openPaywall(); return }
+                                            SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                                            UIApplication.shared.setAlternateIconName(targetIcon) { error in
+                                                DispatchQueue.main.async {
+                                                    if error == nil {
+                                                        currentAlternateIconName = targetIcon
+                                                        iconMessage = "桌面图标已切换为「\(theme.displayName)」。"
+                                                    } else {
+                                                        iconMessage = "图标切换失败，请稍后重试。"
+                                                    }
+                                                }
                                             }
+                                        } label: {
+                                            VStack(spacing: 4) {
+                                                RoundedRectangle(cornerRadius: 5)
+                                                    .fill(theme.palette.void)
+                                                    .frame(width: 22, height: 22)
+                                                    .overlay(
+                                                        RoundedRectangle(cornerRadius: 5)
+                                                            .stroke(theme.palette.aura, lineWidth: 1.4)
+                                                    )
+                                                    .overlay(
+                                                        Text("觉")
+                                                            .font(.system(size: 10, weight: .bold))
+                                                            .foregroundColor(theme.palette.aura)
+                                                    )
+                                                Text(locked ? "\(theme.displayName) 🔒" : theme.displayName)
+                                                    .font(.system(size: 9))
+                                                    .foregroundColor(active ? palette.aura : palette.quiet)
+                                            }
+                                            .padding(.vertical, 6)
+                                            .frame(maxWidth: .infinity)
+                                            .background(active ? palette.panelHigh : palette.void)
+                                            .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.25), lineWidth: 1))
                                         }
+                                        .buttonStyle(.plain)
                                     }
-                                }.font(.system(size: 11)).foregroundColor(palette.aura)
+                                }
                                 if let iconMessage { Text(iconMessage).font(.system(size: 10)).foregroundColor(palette.quiet) }
                             }
                         }
