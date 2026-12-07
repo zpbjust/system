@@ -322,7 +322,7 @@ final class AwakeningStore: ObservableObject {
         SensoryEngine.shared.playSciFiDing(frequency: 988, enabled: profile.enableSFX)
         SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
         postMessage("叮——系统绑定完成，已载入「\(pack.name)」协议包。等待宿主接取。")
-        SensoryEngine.shared.speak("神经连接稳定。首批每日协议已下达，等待宿主接取。", persona: effectiveVoicePersona, enabled: profile.enableVoice)
+        SensoryEngine.shared.speak(clip: .bindDone, persona: effectiveVoicePersona, enabled: profile.enableVoice)
         save()
     }
 
@@ -353,6 +353,7 @@ final class AwakeningStore: ObservableObject {
         acceptPulseID = UUID()
         SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 660, enabled: profile.enableSFX)
+        SensoryEngine.shared.speak(clip: .accept, persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
         postMessage("任务已接取。去现实世界完成目标，系统等待你的归来。")
         save()
     }
@@ -415,17 +416,17 @@ final class AwakeningStore: ObservableObject {
             SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
             SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
             postMessage("叮——等级突破！晋升 Lv.\(String(format: "%02d", profile.level))（\(profile.rankTitle)）。")
-            SensoryEngine.shared.speak("检测到能量突破。恭喜宿主，晋升为\(profile.rankTitle)。", persona: effectiveVoicePersona, enabled: profile.enableVoice)
+            SensoryEngine.shared.speak(clip: .levelUp, persona: effectiveVoicePersona, enabled: profile.enableVoice)
         } else if allClearBonus {
             SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
             SensoryEngine.shared.playSciFiDing(frequency: 988, enabled: profile.enableSFX)
             postMessage("叮——今日每日协议全部达成！全勤额外加成已汇入宿主档案。")
-            SensoryEngine.shared.speak("今日协议全部达成，全勤奖励已到账。", persona: effectiveVoicePersona, enabled: profile.enableVoice)
+            SensoryEngine.shared.speak(clip: .allClear, persona: effectiveVoicePersona, enabled: profile.enableVoice)
         } else {
             SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
             SensoryEngine.shared.playSciFiDing(frequency: 880, enabled: profile.enableSFX)
             postMessage("叮——任务完成。\(mission.attribute.rawValue) +\(mission.attrReward)，奖励已到账。")
-            SensoryEngine.shared.speak("任务完成，奖励已到账。", persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
+            SensoryEngine.shared.speak(clip: .complete, persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
         }
 
         save()
@@ -583,7 +584,7 @@ final class AwakeningStore: ObservableObject {
             SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
             SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
             postMessage("叮——专注倒计时归零！宿主可点击确认提交本次协议。")
-            SensoryEngine.shared.speak("计时结束，宿主可以提交本次协议了。", persona: effectiveVoicePersona, enabled: profile.enableVoice)
+            SensoryEngine.shared.speak(clip: .timerDone, persona: effectiveVoicePersona, enabled: profile.enableVoice)
         } else {
             timerRemainingSeconds = remain
         }
@@ -795,7 +796,7 @@ final class AwakeningStore: ObservableObject {
         SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 784, enabled: profile.enableSFX)
         postMessage("积分已扣除，现实奖励「\(item.title)」已核发。宿主请安心享用。")
-        SensoryEngine.shared.speak("现实奖励核发成功，宿主请安心享用。", persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
+        SensoryEngine.shared.speak(clip: .redeem, persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
         save()
         return true
     }

@@ -341,7 +341,12 @@ struct OnboardingPrologueView: View {
                     }
                 }
                 if !line.spoken.isEmpty {
-                    SensoryEngine.shared.speak(line.spoken, persona: store.profile.voicePersona, enabled: store.profile.enableVoice)
+                    let clipMap: [Int: VoiceClipKey] = [0: .prologue0, 1: .prologue1, 3: .prologue3, 4: .prologue4]
+                    if let clip = clipMap[line.id] {
+                        SensoryEngine.shared.speak(clip: clip, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
+                    } else {
+                        SensoryEngine.shared.speak(line.spoken, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
+                    }
                 }
             }
             try? await Task.sleep(nanoseconds: 2_600_000_000)

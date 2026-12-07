@@ -150,7 +150,7 @@ struct SettingsOverlayView: View {
                                                     store.activeOverlay = .vip
                                                 } else {
                                                     store.profile.voicePersona = p
-                                                    SensoryEngine.shared.speak("语音人格已切换。", persona: p, enabled: true)
+                                                    SensoryEngine.shared.speak(clip: .proPreview, persona: p, enabled: true)
                                                     store.save()
                                                 }
                                             }

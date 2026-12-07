@@ -78,7 +78,7 @@ struct PaywallOverlayView: View {
                         HStack(spacing: 10) {
                             Button("▶ 试听 PRO 系统语音") {
                                 SensoryEngine.shared.playSciFiDing(frequency: 988, enabled: store.profile.enableSFX)
-                                SensoryEngine.shared.speak("叮——检测到高阶权限信号。欢迎接入觉醒系统专业版，宿主。", persona: .royal, enabled: true)
+                                SensoryEngine.shared.speak(clip: .proPreview, persona: .royal, enabled: true)
                             }
                             .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.text))
 
