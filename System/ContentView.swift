@@ -59,6 +59,7 @@ struct ContentView: View {
         }
         .frame(width: geometry.size.width / displayScale, height: geometry.size.height / displayScale)
         .scaleEffect(displayScale, anchor: .topLeading)
+        .buttonStyle(CyberSoundButtonStyle())
         .animation(.easeOut(duration: 0.22), value: store.activeOverlay)
         .preferredColorScheme(.dark)
         .statusBarHidden(true)

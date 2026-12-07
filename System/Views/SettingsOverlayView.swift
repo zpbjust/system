@@ -125,7 +125,7 @@ struct SettingsOverlayView: View {
                                             .background(active ? palette.panelHigh : palette.void)
                                             .overlay(Rectangle().stroke(isPreviewing ? palette.pulse : (active ? palette.aura : palette.aura.opacity(0.25)), lineWidth: active ? 1.4 : 1))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(CyberSoundButtonStyle())
                                     }
                                 }
 
@@ -196,7 +196,7 @@ struct SettingsOverlayView: View {
                                             .background(active ? palette.panelHigh : palette.void)
                                             .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.25), lineWidth: 1))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(CyberSoundButtonStyle())
                                     }
                                 }
                                 if let iconMessage { Text(iconMessage).font(.system(size: 10)).foregroundColor(palette.quiet) }
@@ -210,6 +210,16 @@ struct SettingsOverlayView: View {
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                                 Toggle("科幻提示音效", isOn: $store.profile.enableSFX)
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
+                                Toggle("按钮点击音效", isOn: Binding(
+                                    get: { store.profile.enableButtonSound },
+                                    set: { newVal in
+                                        store.profile.enableButtonSound = newVal
+                                        SensoryEngine.shared.isButtonSoundEnabled = newVal
+                                        if newVal { SensoryEngine.shared.playButtonClick() }
+                                        store.save()
+                                    }
+                                ))
+                                .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                                 Toggle("触感反馈 (CoreHaptics)", isOn: $store.profile.enableHaptics)
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                                 Toggle("减少动态效果", isOn: $store.profile.reducedMotion)
@@ -360,7 +370,7 @@ struct SettingsOverlayView: View {
                 .background(LinearGradient(colors: [palette.pulse.opacity(0.16), palette.panel], startPoint: .leading, endPoint: .trailing))
                 .overlay(Rectangle().stroke(palette.pulse.opacity(0.55), lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(CyberSoundButtonStyle())
         }
     }
 
@@ -387,7 +397,7 @@ struct SettingsOverlayView: View {
             .background(palette.void)
             .overlay(Rectangle().stroke(palette.aura.opacity(0.42), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CyberSoundButtonStyle())
     }
 
     private func sectionCard<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

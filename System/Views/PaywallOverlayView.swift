@@ -135,7 +135,7 @@ struct PaywallOverlayView: View {
                                 .background(selected ? palette.pulse.opacity(0.18) : palette.panel)
                                 .overlay(Rectangle().stroke(selected ? palette.pulse : palette.aura.opacity(0.28), lineWidth: selected ? 1.5 : 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(CyberSoundButtonStyle())
                         }
 
                         Text(selectedProductID == RCConfiguration.ProductIDs.lifetime ? "终身方案为一次性购买，不自动续费。" : "订阅将自动续期；可在 Apple 订阅设置中取消。价格以 App Store 确认页为准。")

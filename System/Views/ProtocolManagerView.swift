@@ -157,7 +157,7 @@ struct ProtocolManagerView: View {
                             .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.2), lineWidth: 1))
                             .opacity(tpl.isActive ? 1.0 : 0.55)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(CyberSoundButtonStyle())
                     }
                 }
             }
@@ -293,7 +293,7 @@ struct ProtocolManagerView: View {
                                         .background(draftReminderEnabled ? palette.aura : palette.void)
                                         .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(CyberSoundButtonStyle())
 
                                 if draftReminderEnabled {
                                     Button {
@@ -318,7 +318,7 @@ struct ProtocolManagerView: View {
                                         .background(palette.void)
                                         .overlay(Rectangle().stroke(palette.aura.opacity(0.42), lineWidth: 1))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(CyberSoundButtonStyle())
                                 }
                             }
                         }

@@ -299,7 +299,7 @@ struct OnboardingPrologueView: View {
                             .background(selected ? palette.panelHigh : palette.panel)
                             .overlay(Rectangle().stroke(selected ? palette.aura : palette.aura.opacity(0.24), lineWidth: selected ? 1.6 : 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(CyberSoundButtonStyle())
                     }
                 }
                 .padding(.vertical, 6)

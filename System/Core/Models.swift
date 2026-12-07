@@ -136,6 +136,7 @@ struct HostProfile: Codable, Equatable {
     var autoUseShield: Bool = true
     var enableHaptics: Bool = true
     var enableSFX: Bool = true
+    var enableButtonSound: Bool = true
     var enableVoice: Bool = true
     var reducedMotion: Bool = false
     var reminderEnabled: Bool = false
@@ -144,6 +145,42 @@ struct HostProfile: Codable, Equatable {
     var hasCompletedOnboarding: Bool = false
     var lastActiveDateKey: String = ""
     var createdAt: Date = Date()
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = HostProfile()
+        codename = try c.decodeIfPresent(String.self, forKey: .codename) ?? d.codename
+        activeTitle = try c.decodeIfPresent(String.self, forKey: .activeTitle) ?? d.activeTitle
+        level = try c.decodeIfPresent(Int.self, forKey: .level) ?? d.level
+        currentExp = try c.decodeIfPresent(Int.self, forKey: .currentExp) ?? d.currentExp
+        totalExp = try c.decodeIfPresent(Int.self, forKey: .totalExp) ?? d.totalExp
+        coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? d.coins
+        streakDays = try c.decodeIfPresent(Int.self, forKey: .streakDays) ?? d.streakDays
+        maxStreakDays = try c.decodeIfPresent(Int.self, forKey: .maxStreakDays) ?? d.maxStreakDays
+        totalActiveDays = try c.decodeIfPresent(Int.self, forKey: .totalActiveDays) ?? d.totalActiveDays
+        totalCompletedCount = try c.decodeIfPresent(Int.self, forKey: .totalCompletedCount) ?? d.totalCompletedCount
+        shieldCount = try c.decodeIfPresent(Int.self, forKey: .shieldCount) ?? d.shieldCount
+        lastProGiftMonth = try c.decodeIfPresent(String.self, forKey: .lastProGiftMonth)
+        attributes = try c.decodeIfPresent([AttributeType: Int].self, forKey: .attributes) ?? d.attributes
+        themeID = try c.decodeIfPresent(CyberThemeID.self, forKey: .themeID) ?? d.themeID
+        voicePersona = try c.decodeIfPresent(VoicePersona.self, forKey: .voicePersona) ?? d.voicePersona
+        dayResetHour = try c.decodeIfPresent(Int.self, forKey: .dayResetHour) ?? d.dayResetHour
+        enableRandomQuest = try c.decodeIfPresent(Bool.self, forKey: .enableRandomQuest) ?? d.enableRandomQuest
+        autoUseShield = try c.decodeIfPresent(Bool.self, forKey: .autoUseShield) ?? d.autoUseShield
+        enableHaptics = try c.decodeIfPresent(Bool.self, forKey: .enableHaptics) ?? d.enableHaptics
+        enableSFX = try c.decodeIfPresent(Bool.self, forKey: .enableSFX) ?? d.enableSFX
+        enableButtonSound = try c.decodeIfPresent(Bool.self, forKey: .enableButtonSound) ?? d.enableButtonSound
+        enableVoice = try c.decodeIfPresent(Bool.self, forKey: .enableVoice) ?? d.enableVoice
+        reducedMotion = try c.decodeIfPresent(Bool.self, forKey: .reducedMotion) ?? d.reducedMotion
+        reminderEnabled = try c.decodeIfPresent(Bool.self, forKey: .reminderEnabled) ?? d.reminderEnabled
+        morningReminderHour = try c.decodeIfPresent(Int.self, forKey: .morningReminderHour) ?? d.morningReminderHour
+        eveningReminderHour = try c.decodeIfPresent(Int.self, forKey: .eveningReminderHour) ?? d.eveningReminderHour
+        hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? d.hasCompletedOnboarding
+        lastActiveDateKey = try c.decodeIfPresent(String.self, forKey: .lastActiveDateKey) ?? d.lastActiveDateKey
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? d.createdAt
+    }
 
     func expNeededForNextLevel() -> Int {
         100 + max(0, level - 1) * 25

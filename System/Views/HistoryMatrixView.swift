@@ -170,7 +170,7 @@ struct HistoryMatrixView: View {
                         .background(palette.aura.opacity(0.1))
                         .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CyberSoundButtonStyle())
 
                 Text(monthTitle)
                     .font(.system(size: 13, weight: .semibold, design: .monospaced))
@@ -187,7 +187,7 @@ struct HistoryMatrixView: View {
                         .background(palette.aura.opacity(0.1))
                         .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(CyberSoundButtonStyle())
 
                 Spacer()
 
@@ -201,7 +201,7 @@ struct HistoryMatrixView: View {
                 .padding(.vertical, 3)
                 .background(palette.aura.opacity(0.08))
                 .overlay(Rectangle().stroke(palette.aura.opacity(0.3), lineWidth: 1))
-                .buttonStyle(.plain)
+                .buttonStyle(CyberSoundButtonStyle())
 
                 Text("全勤 \(store.dailyRecords.filter(\.isAllClear).count) 天")
                     .font(.system(size: 10, design: .monospaced))
@@ -256,7 +256,7 @@ struct HistoryMatrixView: View {
                                     )
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(CyberSoundButtonStyle())
                         } else {
                             Color.clear.frame(height: 30)
                         }
@@ -300,7 +300,7 @@ struct HistoryMatrixView: View {
                                     )
                                 )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(CyberSoundButtonStyle())
                     }
                 }
             }

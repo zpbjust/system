@@ -162,6 +162,9 @@ struct CyberPrimaryButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { pressed in
+                if pressed { SensoryEngine.shared.playButtonClick() }
+            }
     }
 }
 
@@ -179,6 +182,19 @@ struct CyberGhostButtonStyle: ButtonStyle {
             .background(border.opacity(configuration.isPressed ? 0.22 : 0.08))
             .overlay(Rectangle().stroke(border.opacity(0.45), lineWidth: 1))
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .onChange(of: configuration.isPressed) { pressed in
+                if pressed { SensoryEngine.shared.playButtonClick() }
+            }
+    }
+}
+
+struct CyberSoundButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.82 : 1.0)
+            .onChange(of: configuration.isPressed) { pressed in
+                if pressed { SensoryEngine.shared.playButtonClick() }
+            }
     }
 }
 

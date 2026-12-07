@@ -118,9 +118,12 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private var hapticEngine: CHHapticEngine?
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
+    private var clickPlayerNode = AVAudioPlayerNode()
     private var ambientPlayerNode = AVAudioPlayerNode()
+    private var clickBuffer: AVAudioPCMBuffer?
     private(set) var currentAmbientSound: AmbientSoundType = .off
     private var isAudioEngineReady = false
+    var isButtonSoundEnabled: Bool = true
 
     private override init() {
         super.init()
@@ -141,10 +144,13 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
 
     private func setupAudioEngine() {
         audioEngine.attach(playerNode)
+        audioEngine.attach(clickPlayerNode)
         audioEngine.attach(ambientPlayerNode)
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
         audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: format)
+        audioEngine.connect(clickPlayerNode, to: audioEngine.mainMixerNode, format: format)
         audioEngine.connect(ambientPlayerNode, to: audioEngine.mainMixerNode, format: format)
+        clickBuffer = makeButtonClickBuffer(format: format)
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try audioEngine.start()
@@ -152,6 +158,37 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         } catch {
             isAudioEngineReady = false
         }
+    }
+
+    private func makeButtonClickBuffer(format: AVAudioFormat?) -> AVAudioPCMBuffer? {
+        guard let format else { return nil }
+        let sampleRate = 44_100.0
+        let duration = 0.028
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let channel = buffer.floatChannelData?[0] else { return nil }
+        buffer.frameLength = frameCount
+
+        for i in 0..<Int(frameCount) {
+            let t = Double(i) / sampleRate
+            // Crisp holographic micro-click: rapid downward pitch chirp + soft transient
+            let freq = 1480.0 - 560.0 * min(1.0, t / 0.022)
+            let env = exp(-t * 145.0) * min(1.0, t / 0.0012)
+            let tone = sin(2.0 * .pi * freq * t) * 0.72 + sin(2.0 * .pi * freq * 1.98 * t) * 0.28
+            channel[i] = Float(tone * env * 0.16)
+        }
+        return buffer
+    }
+
+    func playButtonClick() {
+        guard isButtonSoundEnabled else { return }
+        if !audioEngine.isRunning {
+            try? audioEngine.start()
+        }
+        guard isAudioEngineReady, let buffer = clickBuffer else { return }
+        clickPlayerNode.stop()
+        clickPlayerNode.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        clickPlayerNode.play()
     }
 
     // MARK: - Haptics

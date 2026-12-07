@@ -146,6 +146,7 @@ final class AwakeningStore: ObservableObject {
             achievements = snap.achievements.isEmpty ? BuiltInCatalog.defaultAchievements : snap.achievements
             rewards = snap.rewards
             redemptions = snap.redemptions
+            SensoryEngine.shared.isButtonSoundEnabled = profile.enableButtonSound
             checkDayRolloverIfNeeded()
             if !profile.hasCompletedOnboarding {
                 activeOverlay = .onboarding
@@ -158,6 +159,7 @@ final class AwakeningStore: ObservableObject {
             mainQuests = BuiltInCatalog.defaultMainQuests
             achievements = BuiltInCatalog.defaultAchievements
             profile.lastActiveDateKey = logicalDateKey()
+            SensoryEngine.shared.isButtonSoundEnabled = profile.enableButtonSound
             regenerateTodayInstances()
             activeOverlay = .onboarding
             save()
@@ -764,8 +766,17 @@ final class AwakeningStore: ObservableObject {
 
     func deleteTemplate(_ template: MissionTemplate) {
         templates.removeAll { $0.id == template.id }
-        todayInstances.removeAll { $0.templateID == template.id && $0.status != .completed }
+        let removedIDs = Set(todayInstances.filter { $0.templateID == template.id }.map(\.id))
+        if let activeID = activeTimerMissionID, removedIDs.contains(activeID) {
+            stopAndClearTimer()
+        }
+        // Scheme A: hide immediately from today's home list while keeping already-earned EXP/coins & daily history.
+        todayInstances.removeAll { $0.templateID == template.id }
+        selectedIndex = min(max(0, selectedIndex), max(0, visibleMissions.count - 1))
+        phase = .brief
+        syncTodayRecord()
         syncNotifications()
+        postMessage("协议「\(template.title)」已删除。")
         save()
     }
 
@@ -834,21 +845,36 @@ final class AwakeningStore: ObservableObject {
 
     private func syncTodayRecord() {
         let key = logicalDateKey()
+        let existing = dailyRecords.first(where: { $0.dateKey == key })
         let dailies = dailyMissions
         let doneDailies = dailies.filter { $0.status == .completed }
         let allCompleted = todayInstances.filter { $0.status == .completed }
-        let isAllClear = !dailies.isEmpty && doneDailies.count == dailies.count
+
+        var mergedTitles = existing?.completedTitles ?? []
+        for title in allCompleted.map(\.title) where !mergedTitles.contains(title) {
+            mergedTitles.append(title)
+        }
+        var mergedNotes = existing?.notes ?? []
+        for note in allCompleted.filter({ !$0.note.isEmpty }).map({ "\($0.title)：\($0.note)" }) where !mergedNotes.contains(note) {
+            mergedNotes.append(note)
+        }
+
+        let computedExp = allCompleted.reduce(0) { $0 + $1.expReward } + (allClearClaimedDateKey == key ? 20 : 0)
+        let computedCoins = allCompleted.reduce(0) { $0 + $1.coinReward } + (allClearClaimedDateKey == key ? 10 : 0)
+        let completedCount = max(existing?.completedCount ?? 0, doneDailies.count)
+        let totalDaily = max(dailies.count, completedCount)
+        let isAllClear = (existing?.isAllClear ?? false) || (!dailies.isEmpty && doneDailies.count == dailies.count)
 
         let rec = DailyRecord(
             dateKey: key,
-            completedCount: doneDailies.count,
-            totalDailyCount: dailies.count,
+            completedCount: completedCount,
+            totalDailyCount: totalDaily,
             isAllClear: isAllClear,
-            usedShield: false,
-            earnedExp: allCompleted.reduce(0) { $0 + $1.expReward } + (allClearClaimedDateKey == key ? 20 : 0),
-            earnedCoins: allCompleted.reduce(0) { $0 + $1.coinReward } + (allClearClaimedDateKey == key ? 10 : 0),
-            completedTitles: allCompleted.map(\.title),
-            notes: allCompleted.filter { !$0.note.isEmpty }.map { "\($0.title)：\($0.note)" }
+            usedShield: existing?.usedShield ?? false,
+            earnedExp: max(existing?.earnedExp ?? 0, computedExp),
+            earnedCoins: max(existing?.earnedCoins ?? 0, computedCoins),
+            completedTitles: mergedTitles,
+            notes: mergedNotes
         )
         upsertDailyRecord(rec)
     }

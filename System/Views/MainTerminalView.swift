@@ -254,7 +254,7 @@ struct MainTerminalView: View {
                                         : LinearGradient(colors: [.clear], startPoint: .leading, endPoint: .trailing)
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(CyberSoundButtonStyle())
                         }
                     }
                 }
@@ -273,7 +273,7 @@ struct MainTerminalView: View {
                     .background(palette.aura.opacity(0.08))
                     .overlay(Rectangle().stroke(palette.aura.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(CyberSoundButtonStyle())
         }
     }
 
@@ -598,7 +598,7 @@ struct MainTerminalView: View {
                             .background(palette.pulse.opacity(0.12))
                             .overlay(Rectangle().stroke(palette.pulse.opacity(0.5), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(CyberSoundButtonStyle())
                 }
 
                 GeometryReader { g in
@@ -745,7 +745,7 @@ struct MainTerminalView: View {
             .background(palette.aura.opacity(0.04))
             .overlay(Rectangle().stroke(palette.aura.opacity(0.18), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CyberSoundButtonStyle())
     }
 
     // MARK: - Footer
@@ -785,7 +785,7 @@ struct MainTerminalView: View {
                 .background(palette.aura.opacity(0.08))
                 .overlay(Rectangle().stroke(palette.aura.opacity(0.32), lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(CyberSoundButtonStyle())
         }
         .padding(.top, 8)
         .overlay(alignment: .topLeading) {

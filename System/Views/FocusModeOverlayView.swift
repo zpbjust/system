@@ -125,7 +125,7 @@ struct FocusModeOverlayView: View {
                                             .background(active ? palette.aura : palette.panel)
                                             .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.32), lineWidth: 1))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(CyberSoundButtonStyle())
                                     }
                                 }
                             }
