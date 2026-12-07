@@ -141,7 +141,7 @@ struct SettingsOverlayView: View {
                                     .font(.system(size: 12)).foregroundColor(palette.text).tint(palette.aura)
                             }
 
-                            sectionCard("REMINDERS & PROLOGUE // 提醒与序幕") {
+                            sectionCard("REMINDERS // 每日推送提醒") {
                                 Toggle("系统口吻每日推送提醒", isOn: Binding(
                                     get: { store.profile.reminderEnabled },
                                     set: { newVal in
@@ -194,14 +194,6 @@ struct SettingsOverlayView: View {
                                         }
                                         Spacer()
                                     }
-                                }
-
-                                HStack(spacing: 8) {
-                                    Button("重播觉醒序幕 ↗") {
-                                        store.activeOverlay = .onboarding
-                                    }
-                                    .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.pulse))
-                                    Spacer()
                                 }
                             }
                         }
