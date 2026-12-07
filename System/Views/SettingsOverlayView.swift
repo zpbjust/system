@@ -168,7 +168,7 @@ struct SettingsOverlayView: View {
                             }
 
                             sectionCard("REMINDERS & BACKUP // 提醒与档案备份") {
-                                Toggle("系统口吻每日推送提醒 (09:00 / 21:00)", isOn: Binding(
+                                Toggle("系统口吻每日推送提醒", isOn: Binding(
                                     get: { store.profile.reminderEnabled },
                                     set: { newVal in
                                         store.profile.reminderEnabled = newVal
@@ -180,6 +180,47 @@ struct SettingsOverlayView: View {
                                     }
                                 ))
                                 .font(.system(size: 11)).foregroundColor(palette.text).tint(palette.aura)
+
+                                if store.profile.reminderEnabled {
+                                    HStack(spacing: 12) {
+                                        HStack(spacing: 4) {
+                                            Text("早间下达").font(.system(size: 10)).foregroundColor(palette.quiet)
+                                            Picker("早间", selection: Binding(
+                                                get: { store.profile.morningReminderHour },
+                                                set: { h in
+                                                    store.profile.morningReminderHour = h
+                                                    store.syncNotifications()
+                                                    store.save()
+                                                }
+                                            )) {
+                                                ForEach(6...12, id: \.self) { h in
+                                                    Text(String(format: "%02d:00", h)).tag(h)
+                                                }
+                                            }
+                                            .pickerStyle(.menu)
+                                            .tint(palette.aura)
+                                        }
+
+                                        HStack(spacing: 4) {
+                                            Text("晚间预警").font(.system(size: 10)).foregroundColor(palette.quiet)
+                                            Picker("晚间", selection: Binding(
+                                                get: { store.profile.eveningReminderHour },
+                                                set: { h in
+                                                    store.profile.eveningReminderHour = h
+                                                    store.syncNotifications()
+                                                    store.save()
+                                                }
+                                            )) {
+                                                ForEach(17...23, id: \.self) { h in
+                                                    Text(String(format: "%02d:00", h)).tag(h)
+                                                }
+                                            }
+                                            .pickerStyle(.menu)
+                                            .tint(palette.aura)
+                                        }
+                                        Spacer()
+                                    }
+                                }
 
                                 HStack(spacing: 8) {
                                     Button("复制 JSON 备份") {

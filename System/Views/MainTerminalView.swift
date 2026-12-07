@@ -759,13 +759,18 @@ struct MainTerminalView: View {
                 SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
                 store.activeOverlay = .history
             } label: {
-                Text("DAY \(String(format: "%03d", store.profile.totalActiveDays)) · \(store.completedDailyCount) / \(store.dailyMissions.count) ↗")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(palette.text)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(palette.aura.opacity(0.08))
-                    .overlay(Rectangle().stroke(palette.aura.opacity(0.32), lineWidth: 1))
+                HStack(spacing: 5) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 10))
+                        .foregroundColor(palette.aura)
+                    Text("日历 · DAY \(String(format: "%03d", store.profile.totalActiveDays)) · \(store.completedDailyCount) / \(store.dailyMissions.count) ↗")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundColor(palette.text)
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(palette.aura.opacity(0.08))
+                .overlay(Rectangle().stroke(palette.aura.opacity(0.32), lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
