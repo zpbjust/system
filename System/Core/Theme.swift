@@ -11,18 +11,37 @@ enum CyberThemeID: String, CaseIterable, Codable, Identifiable {
     var displayName: String {
         switch self {
         case .cyan: return "全息青蓝"
-        case .violet: return "暗紫脉冲"
-        case .amber: return "琥珀金核"
-        case .emerald: return "翡翠矩阵"
+        case .violet: return "暗影神谕"
+        case .amber: return "赤红战术"
+        case .emerald: return "矩阵终端"
+        }
+    }
+
+    var shortTag: String {
+        switch self {
+        case .cyan: return "透视网格"
+        case .violet: return "黑金星盘"
+        case .amber: return "机甲雷达"
+        case .emerald: return "数字雨"
         }
     }
 
     var isProOnly: Bool { self != .cyan }
 
+    var titleFontDesign: Font.Design {
+        switch self {
+        case .cyan: return .default
+        case .violet: return .serif
+        case .amber: return .default
+        case .emerald: return .monospaced
+        }
+    }
+
     var palette: CyberPalette {
         switch self {
         case .cyan:
             return CyberPalette(
+                id: .cyan,
                 void: Color(hex: 0x040A14),
                 panel: Color(hex: 0x071523),
                 panelHigh: Color(hex: 0x0B2638),
@@ -34,46 +53,53 @@ enum CyberThemeID: String, CaseIterable, Codable, Identifiable {
                 buttonInk: Color(hex: 0x021118)
             )
         case .violet:
+            // 暗影神谕：深黑曜石 + 鎏金神谕 + 暗紫星光
             return CyberPalette(
-                void: Color(hex: 0x090514),
-                panel: Color(hex: 0x130A26),
-                panelHigh: Color(hex: 0x211140),
-                text: Color(hex: 0xF5ECFF),
-                quiet: Color(hex: 0xA492BD),
-                aura: Color(hex: 0xD27BFF),
-                pulse: Color(hex: 0x50EAFF),
-                wire: Color(hex: 0x3A255C),
-                buttonInk: Color(hex: 0x13041C)
+                id: .violet,
+                void: Color(hex: 0x07050C),
+                panel: Color(hex: 0x120D1A),
+                panelHigh: Color(hex: 0x1F162D),
+                text: Color(hex: 0xFFF7E6),
+                quiet: Color(hex: 0xB3A0C2),
+                aura: Color(hex: 0xF5C451),
+                pulse: Color(hex: 0xC47AFF),
+                wire: Color(hex: 0x45355C),
+                buttonInk: Color(hex: 0x160E03)
             )
         case .amber:
+            // 赤红战术：EVA / 战损机甲高对比红黑 HUD
             return CyberPalette(
-                void: Color(hex: 0x100A04),
-                panel: Color(hex: 0x1D1307),
-                panelHigh: Color(hex: 0x2E1F0C),
-                text: Color(hex: 0xFFF6E4),
-                quiet: Color(hex: 0xBCA88A),
-                aura: Color(hex: 0xFFC857),
-                pulse: Color(hex: 0xFF7B54),
-                wire: Color(hex: 0x523B1D),
-                buttonInk: Color(hex: 0x1A1003)
+                id: .amber,
+                void: Color(hex: 0x0C0405),
+                panel: Color(hex: 0x19090B),
+                panelHigh: Color(hex: 0x2C1014),
+                text: Color(hex: 0xFFF0F0),
+                quiet: Color(hex: 0xBA8E92),
+                aura: Color(hex: 0xFF4757),
+                pulse: Color(hex: 0xFFA502),
+                wire: Color(hex: 0x572229),
+                buttonInk: Color(hex: 0x1C0305)
             )
         case .emerald:
+            // 矩阵终端：纯黑 OLED + 黑客帝国数字雨荧光绿
             return CyberPalette(
-                void: Color(hex: 0x04100D),
-                panel: Color(hex: 0x071D18),
-                panelHigh: Color(hex: 0x0D3229),
-                text: Color(hex: 0xE4FFF6),
-                quiet: Color(hex: 0x8BB5A8),
-                aura: Color(hex: 0x52F5B8),
+                id: .emerald,
+                void: Color(hex: 0x020804),
+                panel: Color(hex: 0x05140A),
+                panelHigh: Color(hex: 0x0A2614),
+                text: Color(hex: 0xDEFFE8),
+                quiet: Color(hex: 0x73B088),
+                aura: Color(hex: 0x39FF7E),
                 pulse: Color(hex: 0x50EAFF),
-                wire: Color(hex: 0x1F4D40),
-                buttonInk: Color(hex: 0x031710)
+                wire: Color(hex: 0x194A2A),
+                buttonInk: Color(hex: 0x021408)
             )
         }
     }
 }
 
 struct CyberPalette {
+    let id: CyberThemeID
     let void: Color
     let panel: Color
     let panelHigh: Color
@@ -193,49 +219,177 @@ struct CornerBrackets: View {
 
 struct CyberBackdrop: View {
     let palette: CyberPalette
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     var body: some View {
         ZStack {
             palette.void.ignoresSafeArea()
 
             RadialGradient(
-                colors: [palette.panelHigh.opacity(0.55), .clear],
-                center: UnitPoint(x: 0.58, y: 0.36),
+                colors: [palette.panelHigh.opacity(0.62), .clear],
+                center: UnitPoint(x: 0.56, y: 0.38),
                 startRadius: 20,
-                endRadius: 420
+                endRadius: 430
             )
             .ignoresSafeArea()
 
-            GeometryReader { geo in
-                Canvas { ctx, size in
-                    // Subtle vertical center axis & scanlines
-                    var axis = Path()
-                    axis.move(to: CGPoint(x: size.width * 0.5, y: 0))
-                    axis.addLine(to: CGPoint(x: size.width * 0.5, y: size.height))
-                    ctx.stroke(axis, with: .color(palette.aura.opacity(0.05)), lineWidth: 1)
+            if systemReduceMotion {
+                staticBackdrop(for: palette.id)
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 24.0)) { timeline in
+                    let t = timeline.date.timeIntervalSinceReferenceDate
+                    animatedBackdrop(for: palette.id, time: t)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
 
-                    // Perspective floor grid near bottom
-                    let horizonY = size.height * 0.72
-                    for i in 0...6 {
-                        let t = CGFloat(i) / 6.0
-                        let y = horizonY + t * t * (size.height - horizonY)
-                        var hLine = Path()
-                        hLine.move(to: CGPoint(x: 0, y: y))
-                        hLine.addLine(to: CGPoint(x: size.width, y: y))
-                        ctx.stroke(hLine, with: .color(palette.aura.opacity(0.14 * Double(t))), lineWidth: 0.7)
+    @ViewBuilder
+    private func staticBackdrop(for id: CyberThemeID) -> some View {
+        animatedBackdrop(for: id, time: 0)
+    }
+
+    @ViewBuilder
+    private func animatedBackdrop(for id: CyberThemeID, time: TimeInterval) -> some View {
+        switch id {
+        case .cyan:
+            // 1. 全息青蓝：经典赛博透视电子网格
+            Canvas { ctx, size in
+                var axis = Path()
+                axis.move(to: CGPoint(x: size.width * 0.5, y: 0))
+                axis.addLine(to: CGPoint(x: size.width * 0.5, y: size.height))
+                ctx.stroke(axis, with: .color(palette.aura.opacity(0.06)), lineWidth: 1)
+
+                let horizonY = size.height * 0.72
+                for i in 0...6 {
+                    let frac = CGFloat(i) / 6.0
+                    let y = horizonY + frac * frac * (size.height - horizonY)
+                    var hLine = Path()
+                    hLine.move(to: CGPoint(x: 0, y: y))
+                    hLine.addLine(to: CGPoint(x: size.width, y: y))
+                    ctx.stroke(hLine, with: .color(palette.aura.opacity(0.15 * Double(frac))), lineWidth: 0.75)
+                }
+                for j in -6...6 {
+                    var vLine = Path()
+                    let topX = size.width * 0.5 + CGFloat(j) * 48
+                    let botX = size.width * 0.5 + CGFloat(j) * 145
+                    vLine.move(to: CGPoint(x: topX, y: horizonY))
+                    vLine.addLine(to: CGPoint(x: botX, y: size.height))
+                    ctx.stroke(vLine, with: .color(palette.aura.opacity(0.11)), lineWidth: 0.75)
+                }
+            }
+
+        case .violet:
+            // 2. 暗影神谕（黑金星盘）：旋转双层魔法星盘 + 飘浮金色星尘
+            Canvas { ctx, size in
+                let center = CGPoint(x: size.width * 0.52, y: size.height * 0.5)
+                let r1 = min(size.width, size.height) * 0.44
+                let r2 = r1 * 0.72
+
+                let outer = Path(ellipseIn: CGRect(x: center.x - r1, y: center.y - r1, width: r1 * 2, height: r1 * 2))
+                ctx.stroke(outer, with: .color(palette.aura.opacity(0.16)), style: StrokeStyle(lineWidth: 1, dash: [6, 8]))
+
+                let inner = Path(ellipseIn: CGRect(x: center.x - r2, y: center.y - r2, width: r2 * 2, height: r2 * 2))
+                ctx.stroke(inner, with: .color(palette.pulse.opacity(0.18)), lineWidth: 1)
+
+                // Rotating hexagram / star geometry
+                let rot = time * 0.14
+                for tri in 0..<2 {
+                    var poly = Path()
+                    let baseOffset = Double(tri) * .pi / 3.0 + rot * (tri == 0 ? 1 : -1)
+                    for k in 0..<3 {
+                        let a = baseOffset + Double(k) * (2.0 * .pi / 3.0)
+                        let pt = CGPoint(x: center.x + CGFloat(cos(a)) * r2, y: center.y + CGFloat(sin(a)) * r2)
+                        if k == 0 { poly.move(to: pt) } else { poly.addLine(to: pt) }
                     }
-                    for j in -6...6 {
-                        var vLine = Path()
-                        let topX = size.width * 0.5 + CGFloat(j) * 48
-                        let botX = size.width * 0.5 + CGFloat(j) * 145
-                        vLine.move(to: CGPoint(x: topX, y: horizonY))
-                        vLine.addLine(to: CGPoint(x: botX, y: size.height))
-                        ctx.stroke(vLine, with: .color(palette.aura.opacity(0.10)), lineWidth: 0.7)
+                    poly.closeSubpath()
+                    ctx.stroke(poly, with: .color(palette.aura.opacity(0.14)), lineWidth: 1)
+                }
+
+                // Floating golden dust motes
+                for i in 0..<26 {
+                    let seed = Double(i) * 1.73
+                    let x = CGFloat((sin(seed * 2.1) * 0.48 + 0.5)) * size.width
+                    let drift = (time * (8.0 + Double(i % 5) * 3.0) + seed * 40.0).truncatingRemainder(dividingBy: Double(size.height + 20))
+                    let y = size.height - CGFloat(drift)
+                    let dotR: CGFloat = (i % 3 == 0) ? 2.2 : 1.3
+                    let dot = Path(ellipseIn: CGRect(x: x, y: y, width: dotR, height: dotR))
+                    ctx.fill(dot, with: .color((i % 4 == 0 ? palette.pulse : palette.aura).opacity(0.45)))
+                }
+            }
+
+        case .amber:
+            // 3. 赤红战术（EVA / 机甲终端）：雷达扇形扫描 + 顶部/底部警戒斜纹
+            Canvas { ctx, size in
+                let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
+                let maxR = min(size.width, size.height) * 0.46
+                for frac in [0.35, 0.68, 1.0] {
+                    let r = maxR * frac
+                    let circle = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+                    ctx.stroke(circle, with: .color(palette.aura.opacity(0.14)), lineWidth: 0.9)
+                }
+
+                // Crosshair
+                var cross = Path()
+                cross.move(to: CGPoint(x: center.x - maxR, y: center.y))
+                cross.addLine(to: CGPoint(x: center.x + maxR, y: center.y))
+                cross.move(to: CGPoint(x: center.x, y: center.y - maxR))
+                cross.addLine(to: CGPoint(x: center.x, y: center.y + maxR))
+                ctx.stroke(cross, with: .color(palette.aura.opacity(0.12)), lineWidth: 0.8)
+
+                // Radar sweep wedge
+                let sweepAngle = (time * 0.85).truncatingRemainder(dividingBy: .pi * 2)
+                var wedge = Path()
+                wedge.move(to: center)
+                wedge.addArc(
+                    center: center,
+                    radius: maxR,
+                    startAngle: .radians(sweepAngle - 0.45),
+                    endAngle: .radians(sweepAngle),
+                    clockwise: false
+                )
+                wedge.closeSubpath()
+                ctx.fill(wedge, with: .color(palette.aura.opacity(0.13)))
+
+                // Top & bottom tactical hazard stripes
+                let stripeW: CGFloat = 14
+                var x: CGFloat = -20
+                while x < size.width + 20 {
+                    var topS = Path()
+                    topS.move(to: CGPoint(x: x, y: 0))
+                    topS.addLine(to: CGPoint(x: x + 8, y: 0))
+                    topS.addLine(to: CGPoint(x: x + 2, y: 6))
+                    topS.addLine(to: CGPoint(x: x - 6, y: 6))
+                    topS.closeSubpath()
+                    ctx.fill(topS, with: .color(palette.pulse.opacity(0.28)))
+                    x += stripeW
+                }
+            }
+
+        case .emerald:
+            // 4. 矩阵终端（黑客帝国）：流动的荧光绿数字雨
+            Canvas { ctx, size in
+                let colCount = 28
+                let colWidth = size.width / CGFloat(colCount)
+                let glyphs = ["0", "1", "A", "W", "K", "7", "9", "X", "Z", "4"]
+                for col in 0..<colCount {
+                    let speed = 28.0 + Double((col * 17) % 34)
+                    let headY = CGFloat((time * speed + Double(col * 53)).truncatingRemainder(dividingBy: Double(size.height + 140))) - 60
+                    for trail in 0..<6 {
+                        let y = headY - CGFloat(trail) * 16
+                        if y < -10 || y > size.height + 10 { continue }
+                        let ch = glyphs[(col + trail + Int(time * 3)) % glyphs.count]
+                        let alpha = trail == 0 ? 0.55 : max(0.05, 0.28 - Double(trail) * 0.045)
+                        let resolved = ctx.resolve(
+                            Text(ch)
+                                .font(.system(size: 11, weight: trail == 0 ? .bold : .regular, design: .monospaced))
+                                .foregroundColor(palette.aura.opacity(alpha))
+                        )
+                        ctx.draw(resolved, at: CGPoint(x: CGFloat(col) * colWidth + colWidth * 0.5, y: y))
                     }
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
             }
-            .allowsHitTesting(false)
         }
     }
 }

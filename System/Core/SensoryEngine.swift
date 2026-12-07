@@ -2,6 +2,35 @@ import AVFoundation
 import CoreHaptics
 import UIKit
 
+enum AmbientSoundType: String, CaseIterable, Identifiable {
+    case off = "off"
+    case rain = "rain"
+    case starship = "starship"
+    case deepSea = "deep_sea"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .off: return "静音"
+        case .rain: return "细雨白噪"
+        case .starship: return "太空舱底噪"
+        case .deepSea: return "深海脉冲"
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .off: return "speaker.slash"
+        case .rain: return "cloud.rain"
+        case .starship: return "sparkles"
+        case .deepSea: return "water.waves"
+        }
+    }
+
+    var isProOnly: Bool { self != .off }
+}
+
 enum VoiceClipKey: String, CaseIterable {
     case prologue0 = "prologue_0"
     case prologue1 = "prologue_1"
@@ -89,6 +118,8 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private var hapticEngine: CHHapticEngine?
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
+    private var ambientPlayerNode = AVAudioPlayerNode()
+    private(set) var currentAmbientSound: AmbientSoundType = .off
     private var isAudioEngineReady = false
 
     private override init() {
@@ -110,8 +141,10 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
 
     private func setupAudioEngine() {
         audioEngine.attach(playerNode)
+        audioEngine.attach(ambientPlayerNode)
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
         audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: format)
+        audioEngine.connect(ambientPlayerNode, to: audioEngine.mainMixerNode, format: format)
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try audioEngine.start()
@@ -166,6 +199,66 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         playerNode.stop()
         playerNode.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
         playerNode.play()
+    }
+
+    // MARK: - Local Ambient White-Noise Synthesizer (Zero External Audio Files)
+
+    func setAmbientSound(_ type: AmbientSoundType) {
+        currentAmbientSound = type
+        ambientPlayerNode.stop()
+        guard type != .off else { return }
+
+        if !audioEngine.isRunning {
+            try? audioEngine.start()
+        }
+        guard isAudioEngineReady,
+              let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1) else { return }
+
+        let sampleRate = 44_100.0
+        let duration = 4.0
+        let count = Int(sampleRate * duration)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
+              let ch = buffer.floatChannelData?[0] else { return }
+        buffer.frameLength = AVAudioFrameCount(count)
+
+        var lastOut = 0.0
+        var lastOut2 = 0.0
+        for i in 0..<count {
+            let t = Double(i) / sampleRate
+            // Seamless crossfade envelope at loop edges
+            let edgeFade = min(1.0, min(t / 0.08, (duration - t) / 0.08))
+            let white = Double.random(in: -1.0...1.0)
+            var sample = 0.0
+
+            switch type {
+            case .off:
+                sample = 0
+            case .rain:
+                // Soft low-pass filtered rain patter
+                lastOut = 0.88 * lastOut + 0.12 * white
+                sample = lastOut * 0.18
+            case .starship:
+                // Warm sci-fi cabin low hum + gentle air circulation
+                lastOut = 0.965 * lastOut + 0.035 * white
+                let drone = sin(2.0 * .pi * 62.0 * t) * 0.055 + sin(2.0 * .pi * 93.0 * t) * 0.025
+                sample = lastOut * 0.14 + drone
+            case .deepSea:
+                // Slow breathing ocean swell
+                lastOut = 0.94 * lastOut + 0.06 * white
+                lastOut2 = 0.97 * lastOut2 + 0.03 * lastOut
+                let swell = 0.55 + 0.45 * sin(2.0 * .pi * 0.25 * t)
+                sample = lastOut2 * 0.28 * swell
+            }
+            ch[i] = Float(sample * edgeFade)
+        }
+
+        ambientPlayerNode.scheduleBuffer(buffer, at: nil, options: [.loops], completionHandler: nil)
+        ambientPlayerNode.play()
+    }
+
+    func stopAmbientSound() {
+        currentAmbientSound = .off
+        ambientPlayerNode.stop()
     }
 
     // MARK: - System Voice Narration (Bundled AI Voice Pack -> AVSpeechSynthesizer Fallback)

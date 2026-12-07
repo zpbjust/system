@@ -11,7 +11,8 @@ struct SettingsOverlayView: View {
 
     var body: some View {
         ZStack {
-            palette.void.opacity(0.96).ignoresSafeArea()
+            CyberBackdrop(palette: palette)
+            palette.void.opacity(0.62).ignoresSafeArea()
 
             VStack(spacing: 10) {
                 HStack {
@@ -83,34 +84,61 @@ struct SettingsOverlayView: View {
                                     .tint(palette.aura)
                             }
 
-                            sectionCard("HOLOGRAM THEME // 终端全息配色") {
+                            sectionCard("HOLOGRAM THEME // 世界观皮肤（点 PRO 可 5 秒预览）") {
                                 HStack(spacing: 6) {
                                     ForEach(CyberThemeID.allCases) { theme in
                                         let locked = theme.isProOnly && !purchaseManager.hasPremium
-                                        let active = store.profile.themeID == theme
+                                        let isPreviewing = store.previewThemeID == theme
+                                        let active = isPreviewing || (store.previewThemeID == nil && store.palette.id == theme)
                                         Button {
                                             if locked {
-                                                store.openPaywall()
+                                                store.startThemePreview(theme)
                                             } else {
+                                                store.cancelThemePreview()
                                                 store.profile.themeID = theme
                                                 store.save()
                                             }
                                         } label: {
-                                            VStack(spacing: 4) {
+                                            VStack(spacing: 3) {
                                                 Circle()
                                                     .fill(theme.palette.aura)
                                                     .frame(width: 14, height: 14)
+                                                    .shadow(color: theme.palette.aura.opacity(0.75), radius: 4)
                                                 Text(locked ? "\(theme.displayName) 🔒" : theme.displayName)
-                                                    .font(.system(size: 9))
-                                                    .foregroundColor(active ? palette.aura : palette.quiet)
+                                                    .font(.system(size: 9, weight: active ? .bold : .regular))
+                                                    .foregroundColor(active ? palette.aura : palette.text)
+                                                Text(theme.shortTag)
+                                                    .font(.system(size: 8, design: .monospaced))
+                                                    .foregroundColor(palette.quiet)
                                             }
                                             .padding(.vertical, 6)
                                             .frame(maxWidth: .infinity)
                                             .background(active ? palette.panelHigh : palette.void)
-                                            .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.25), lineWidth: 1))
+                                            .overlay(Rectangle().stroke(isPreviewing ? palette.pulse : (active ? palette.aura : palette.aura.opacity(0.25)), lineWidth: active ? 1.4 : 1))
                                         }
                                         .buttonStyle(.plain)
                                     }
+                                }
+
+                                if let preview = store.previewThemeID, !purchaseManager.hasPremium {
+                                    HStack(spacing: 8) {
+                                        Text("预览「\(preview.displayName) · \(preview.shortTag)」剩余 \(store.previewThemeSecondsLeft)s")
+                                            .font(.system(size: 10, design: .monospaced))
+                                            .foregroundColor(palette.aura)
+                                        Spacer()
+                                        Button("立即解锁 PRO ↗") {
+                                            store.openPaywall()
+                                        }
+                                        .font(.system(size: 10, weight: .bold))
+                                        .foregroundColor(palette.buttonInk)
+                                        .padding(.horizontal, 9)
+                                        .padding(.vertical, 4)
+                                        .background(palette.aura)
+                                    }
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 6)
+                                    .background(palette.aura.opacity(0.1))
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.45), lineWidth: 1))
                                 }
                             }
                             sectionCard("TERMINAL ICON // 桌面图标") {

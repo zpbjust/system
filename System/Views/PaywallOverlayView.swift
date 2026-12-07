@@ -54,23 +54,23 @@ struct PaywallOverlayView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
                             perkCard(
-                                title: "♾️ 无限协议与现实犒劳",
-                                desc: "解除免费版 4 条每日协议与 4 条现实犒劳上限，自由构建成长系统。",
+                                title: "🌌 4 大世界观动态终端皮肤",
+                                desc: "解锁黑金星盘、赤红机甲雷达、矩阵数字雨特效与对应桌面图标。",
                                 highlight: true
                             )
                             perkCard(
-                                title: "🎨 4 套全息配色与定制图标",
-                                desc: "解锁暗紫脉冲、琥珀金核、翡翠矩阵终端主题及专属桌面图标。",
+                                title: "🎧 全屏专注桌搭 + 白噪音",
+                                desc: "解锁细雨、太空舱底噪、深海脉冲实时环境音与沉浸倒计时时钟。",
                                 highlight: false
                             )
                             perkCard(
-                                title: "📅 半年与全年连接矩阵",
-                                desc: "突破 30 天查看限制，回顾长期打卡热力图并生成赛博成长战报。",
+                                title: "♾️ 无限协议、试炼与犒劳",
+                                desc: "解除 4 条上限，开启阶段主线试炼与无限现实奖励商城。",
                                 highlight: false
                             )
                             perkCard(
-                                title: "☁️ iCloud 同步与每月护盾",
-                                desc: "开启跨设备自动同步；每月自动赠 1 张「连接稳定器」（上限 3 张）。",
+                                title: "☁️ 全年矩阵、iCloud 与护盾",
+                                desc: "全年打卡热力图、战报分享、跨设备同步，每月赠 1 张稳定器。",
                                 highlight: false
                             )
                         }

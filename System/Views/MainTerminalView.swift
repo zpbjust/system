@@ -385,7 +385,7 @@ struct MainTerminalView: View {
         }
 
         Text(titleText)
-            .font(.system(size: 25, weight: .semibold))
+            .font(.system(size: 25, weight: .semibold, design: palette.id.titleFontDesign))
             .tracking(2)
             .foregroundColor(isSettlementPhase ? palette.aura : palette.text)
             .lineLimit(2)
@@ -586,6 +586,19 @@ struct MainTerminalView: View {
                         .padding(.vertical, 5)
                         .overlay(Rectangle().stroke(palette.wire, lineWidth: 1))
                     }
+
+                    Button {
+                        SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                        store.activeOverlay = .focusMode
+                    } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(palette.pulse)
+                            .padding(6)
+                            .background(palette.pulse.opacity(0.12))
+                            .overlay(Rectangle().stroke(palette.pulse.opacity(0.5), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 GeometryReader { g in

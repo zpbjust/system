@@ -16,6 +16,7 @@ enum ActiveOverlay: Equatable {
     case hostArchive
     case store
     case history
+    case focusMode
     case vip
     case settings
 }
@@ -42,6 +43,9 @@ final class AwakeningStore: ObservableObject {
     @Published var phase: MissionPhase = .brief
     @Published var activeOverlay: ActiveOverlay = .none
     @Published var paywallReturnOverlay: ActiveOverlay = .none
+    @Published var previewThemeID: CyberThemeID?
+    @Published var previewThemeSecondsLeft: Int = 0
+    @Published var ambientSound: AmbientSoundType = .off
     @Published var transmissionMessage: String = "叮——新任务已下达。等待宿主接取。"
     @Published var transmissionID: UUID = UUID()
     @Published var particleBurst: ParticleBurstEvent?
@@ -57,6 +61,7 @@ final class AwakeningStore: ObservableObject {
 
     private var timerEndDate: Date?
     private var timerCancellable: AnyCancellable?
+    private var themePreviewTask: Task<Void, Never>?
 
     private var allClearClaimedDateKey: String = ""
     private let persistence = CloudPersistenceManager.shared
@@ -83,7 +88,8 @@ final class AwakeningStore: ObservableObject {
     }
 
     var palette: CyberPalette {
-        (hasProAccess ? profile.themeID : .cyan).palette
+        if let preview = previewThemeID { return preview.palette }
+        return (hasProAccess ? profile.themeID : .cyan).palette
     }
 
     var visibleMissions: [MissionInstance] {
@@ -885,6 +891,7 @@ final class AwakeningStore: ObservableObject {
     }
 
     func openPaywall(from source: ActiveOverlay? = nil) {
+        cancelThemePreview()
         paywallReturnOverlay = source ?? (activeOverlay == .vip ? .none : activeOverlay)
         activeOverlay = .vip
     }
@@ -893,5 +900,33 @@ final class AwakeningStore: ObservableObject {
         let target = paywallReturnOverlay
         paywallReturnOverlay = .none
         activeOverlay = target
+    }
+
+    func startThemePreview(_ theme: CyberThemeID) {
+        themePreviewTask?.cancel()
+        previewThemeID = theme
+        previewThemeSecondsLeft = 5
+        SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
+        themePreviewTask = Task { @MainActor in
+            for remaining in stride(from: 5, through: 1, by: -1) {
+                previewThemeSecondsLeft = remaining
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if Task.isCancelled { return }
+            }
+            previewThemeID = nil
+            previewThemeSecondsLeft = 0
+        }
+    }
+
+    func cancelThemePreview() {
+        themePreviewTask?.cancel()
+        themePreviewTask = nil
+        previewThemeID = nil
+        previewThemeSecondsLeft = 0
+    }
+
+    func setAmbientSound(_ sound: AmbientSoundType) {
+        ambientSound = sound
+        SensoryEngine.shared.setAmbientSound(sound)
     }
 }

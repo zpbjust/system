@@ -45,6 +45,9 @@ struct ContentView: View {
                 case .history:
                     HistoryMatrixView()
                         .transition(.opacity.combined(with: .scale(scale: 0.985)))
+                case .focusMode:
+                    FocusModeOverlayView()
+                        .transition(.opacity.combined(with: .scale(scale: 0.985)))
                 case .vip:
                     PaywallOverlayView()
                         .transition(.opacity.combined(with: .scale(scale: 0.985)))
