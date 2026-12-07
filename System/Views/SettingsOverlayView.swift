@@ -6,6 +6,14 @@ struct SettingsOverlayView: View {
 
     @State private var iconMessage: String?
     @State private var currentAlternateIconName: String? = UIApplication.shared.alternateIconName
+    @State private var activeTimePicker: SettingsTimePickerTarget?
+    @State private var pickerHour: Int = 4
+    @State private var pickerMinute: Int = 0
+
+    private enum SettingsTimePickerTarget {
+        case dayReset
+        case eveningGuard
+    }
 
     private var palette: CyberPalette { store.palette }
 
@@ -64,12 +72,10 @@ struct SettingsOverlayView: View {
                                 HStack {
                                     Text("跨日刷新时间").font(.system(size: 12)).foregroundColor(palette.text)
                                     Spacer()
-                                    cyberHourStepper(
-                                        hour: store.profile.dayResetHour,
-                                        range: 0...6
-                                    ) { newHour in
-                                        store.profile.dayResetHour = newHour
-                                        store.save()
+                                    timeSelectChip(hour: store.profile.dayResetHour, minute: 0) {
+                                        pickerHour = store.profile.dayResetHour
+                                        pickerMinute = 0
+                                        activeTimePicker = .dayReset
                                     }
                                 }
 
@@ -236,13 +242,10 @@ struct SettingsOverlayView: View {
                                             .font(.system(size: 11))
                                             .foregroundColor(palette.quiet)
                                         Spacer()
-                                        cyberHourStepper(
-                                            hour: store.profile.eveningReminderHour,
-                                            range: 17...23
-                                        ) { h in
-                                            store.profile.eveningReminderHour = h
-                                            store.syncNotifications()
-                                            store.save()
+                                        timeSelectChip(hour: store.profile.eveningReminderHour, minute: 0) {
+                                            pickerHour = store.profile.eveningReminderHour
+                                            pickerMinute = 0
+                                            activeTimePicker = .eveningGuard
                                         }
                                     }
                                     .padding(.top, 2)
@@ -254,48 +257,59 @@ struct SettingsOverlayView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
+
+            if let target = activeTimePicker {
+                CyberTimePickerOverlay(
+                    title: target == .dayReset ? "设置跨日刷新时间" : "设置晚间防断连预警",
+                    subtitle: target == .dayReset ? "DAILY RESET HOUR" : "EVENING STREAK GUARD",
+                    hourRange: target == .dayReset ? 0...6 : 17...23,
+                    showMinutes: false,
+                    presets: target == .dayReset ? [(0, 0), (2, 0), (4, 0), (6, 0)] : [(19, 0), (20, 0), (21, 0), (22, 0)],
+                    palette: palette,
+                    hour: $pickerHour,
+                    minute: $pickerMinute,
+                    onConfirm: {
+                        if target == .dayReset {
+                            store.profile.dayResetHour = pickerHour
+                        } else {
+                            store.profile.eveningReminderHour = pickerHour
+                            store.syncNotifications()
+                        }
+                        store.save()
+                        activeTimePicker = nil
+                    },
+                    onCancel: {
+                        activeTimePicker = nil
+                    }
+                )
+            }
         }
     }
 
-    private func cyberHourStepper(hour: Int, range: ClosedRange<Int>, onChange: @escaping (Int) -> Void) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                let next = max(range.lowerBound, hour - 1)
-                if next != hour {
-                    SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                    onChange(next)
-                }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(hour > range.lowerBound ? palette.aura : palette.quiet.opacity(0.35))
-                    .frame(width: 24, height: 24)
+    private func timeSelectChip(hour: Int, minute: Int, action: @escaping () -> Void) -> some View {
+        Button {
+            SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+            action()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "clock")
+                    .font(.system(size: 10))
+                    .foregroundColor(palette.aura)
+                Text(String(format: "%02d:%02d", hour, minute))
+                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .foregroundColor(palette.text)
+                    .lineLimit(1)
+                    .fixedSize()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 8))
+                    .foregroundColor(palette.quiet)
             }
-            .buttonStyle(.plain)
-
-            Text(String(format: "%02d:00", hour))
-                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                .foregroundColor(palette.text)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(width: 48)
-
-            Button {
-                let next = min(range.upperBound, hour + 1)
-                if next != hour {
-                    SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                    onChange(next)
-                }
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(hour < range.upperBound ? palette.aura : palette.quiet.opacity(0.35))
-                    .frame(width: 24, height: 24)
-            }
-            .buttonStyle(.plain)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(palette.void)
+            .overlay(Rectangle().stroke(palette.aura.opacity(0.42), lineWidth: 1))
         }
-        .background(palette.void)
-        .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
+        .buttonStyle(.plain)
     }
 
     private func sectionCard<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

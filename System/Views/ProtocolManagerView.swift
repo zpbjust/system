@@ -17,6 +17,7 @@ struct ProtocolManagerView: View {
     @State private var draftReminderEnabled: Bool = false
     @State private var draftReminderHour: Int = 9
     @State private var draftReminderMinute: Int = 0
+    @State private var showReminderPicker: Bool = false
     @State private var draftWeekdays: Set<Int> = [1, 2, 3, 4, 5, 6, 7]
     @State private var showProLimitAlert: Bool = false
 
@@ -80,6 +81,21 @@ struct ProtocolManagerView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
+
+            if showReminderPicker {
+                CyberTimePickerOverlay(
+                    title: "设置协议提醒时间",
+                    subtitle: "MISSION REMINDER TIME",
+                    hourRange: 0...23,
+                    showMinutes: true,
+                    presets: [(8, 0), (12, 30), (18, 0), (21, 0)],
+                    palette: palette,
+                    hour: $draftReminderHour,
+                    minute: $draftReminderMinute,
+                    onConfirm: { showReminderPicker = false },
+                    onCancel: { showReminderPicker = false }
+                )
+            }
         }
         .onAppear {
             if let first = store.templates.first {
@@ -269,36 +285,29 @@ struct ProtocolManagerView: View {
                                 .buttonStyle(.plain)
 
                                 if draftReminderEnabled {
-                                    HStack(spacing: 0) {
-                                        Button {
-                                            stepDraftReminder(byMinutes: -15)
-                                        } label: {
-                                            Image(systemName: "chevron.left")
-                                                .font(.system(size: 9, weight: .bold))
+                                    Button {
+                                        SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                                        showReminderPicker = true
+                                    } label: {
+                                        HStack(spacing: 5) {
+                                            Image(systemName: "clock")
+                                                .font(.system(size: 9))
                                                 .foregroundColor(palette.aura)
-                                                .frame(width: 22, height: 24)
+                                            Text(String(format: "%02d:%02d", draftReminderHour, draftReminderMinute))
+                                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                                .foregroundColor(palette.text)
+                                                .lineLimit(1)
+                                                .fixedSize()
+                                            Image(systemName: "chevron.up.chevron.down")
+                                                .font(.system(size: 8))
+                                                .foregroundColor(palette.quiet)
                                         }
-                                        .buttonStyle(.plain)
-
-                                        Text(String(format: "%02d:%02d", draftReminderHour, draftReminderMinute))
-                                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                                            .foregroundColor(palette.text)
-                                            .lineLimit(1)
-                                            .fixedSize()
-                                            .frame(width: 44)
-
-                                        Button {
-                                            stepDraftReminder(byMinutes: 15)
-                                        } label: {
-                                            Image(systemName: "chevron.right")
-                                                .font(.system(size: 9, weight: .bold))
-                                                .foregroundColor(palette.aura)
-                                                .frame(width: 22, height: 24)
-                                        }
-                                        .buttonStyle(.plain)
+                                        .padding(.horizontal, 8)
+                                        .frame(height: 24)
+                                        .background(palette.void)
+                                        .overlay(Rectangle().stroke(palette.aura.opacity(0.42), lineWidth: 1))
                                     }
-                                    .background(palette.void)
-                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }

@@ -182,6 +182,115 @@ struct CyberGhostButtonStyle: ButtonStyle {
     }
 }
 
+struct CyberTimePickerOverlay: View {
+    let title: String
+    let subtitle: String
+    let hourRange: ClosedRange<Int>
+    let showMinutes: Bool
+    let presets: [(Int, Int)]
+    let palette: CyberPalette
+    @Binding var hour: Int
+    @Binding var minute: Int
+    let onConfirm: () -> Void
+    let onCancel: () -> Void
+
+    private let minuteOptions: [Int] = stride(from: 0, through: 55, by: 5).map { $0 }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.72)
+                .ignoresSafeArea()
+                .onTapGesture { onCancel() }
+
+            VStack(spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.system(size: 13, weight: .semibold))
+                            .tracking(2)
+                            .foregroundColor(palette.text)
+                        Text(subtitle)
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundColor(palette.quiet)
+                    }
+                    Spacer()
+                    Text(String(format: "%02d:%02d", hour, showMinutes ? minute : 0))
+                        .font(.system(size: 18, weight: .bold, design: .monospaced))
+                        .foregroundColor(palette.aura)
+                }
+
+                if !presets.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(Array(presets.enumerated()), id: \.offset) { _, p in
+                            let on = hour == p.0 && (!showMinutes || minute == p.1)
+                            Button(String(format: "%02d:%02d", p.0, p.1)) {
+                                hour = p.0
+                                if showMinutes { minute = p.1 }
+                            }
+                            .font(.system(size: 10, weight: on ? .bold : .regular, design: .monospaced))
+                            .foregroundColor(on ? palette.buttonInk : palette.text)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(on ? palette.aura : palette.void)
+                            .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+                        }
+                    }
+                }
+
+                HStack(spacing: 0) {
+                    Picker("小时", selection: $hour) {
+                        ForEach(Array(hourRange), id: \.self) { h in
+                            Text(String(format: "%02d 时", h))
+                                .font(.system(size: 16, weight: .medium, design: .monospaced))
+                                .foregroundColor(palette.text)
+                                .tag(h)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(width: showMinutes ? 115 : 160, height: 112)
+                    .clipped()
+
+                    if showMinutes {
+                        Text(":")
+                            .font(.system(size: 20, weight: .bold, design: .monospaced))
+                            .foregroundColor(palette.aura)
+                            .padding(.horizontal, 4)
+
+                        Picker("分钟", selection: $minute) {
+                            ForEach(minuteOptions, id: \.self) { m in
+                                Text(String(format: "%02d 分", m))
+                                    .font(.system(size: 16, weight: .medium, design: .monospaced))
+                                    .foregroundColor(palette.text)
+                                    .tag(m)
+                            }
+                        }
+                        .pickerStyle(.wheel)
+                        .frame(width: 115, height: 112)
+                        .clipped()
+                    }
+                }
+                .background(palette.void.opacity(0.85))
+                .overlay(Rectangle().stroke(palette.aura.opacity(0.28), lineWidth: 1))
+
+                HStack(spacing: 10) {
+                    Button("取消") { onCancel() }
+                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                    Spacer()
+                    Button("确认时间 ↗") { onConfirm() }
+                        .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
+                }
+            }
+            .padding(16)
+            .frame(width: 310)
+            .background(palette.panel)
+            .overlay(CornerBrackets(aura: palette.aura, pulse: palette.pulse))
+            .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+            .shadow(color: palette.aura.opacity(0.25), radius: 22)
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
 struct CornerBrackets: View {
     var aura: Color
     var pulse: Color
