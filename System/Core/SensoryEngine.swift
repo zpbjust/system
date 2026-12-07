@@ -205,7 +205,7 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
             }
 
             let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+            utterance.voice = bestSystemVoice(for: persona)
             utterance.rate = persona.rate
             utterance.pitchMultiplier = persona.pitch
             utterance.volume = 0.92
@@ -225,14 +225,35 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
             return
         }
 
-        // 2. Fallback to iOS offline AVSpeechSynthesizer
+        // 2. Fallback to iOS offline AVSpeechSynthesizer with distinct speaker per persona
         guard !text.isEmpty else { return }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+        utterance.voice = bestSystemVoice(for: persona)
         utterance.rate = persona.rate
         utterance.pitchMultiplier = persona.pitch
         utterance.volume = 0.92
         synthesizer.speak(utterance)
+    }
+
+    private func bestSystemVoice(for persona: VoicePersona) -> AVSpeechSynthesisVoice? {
+        let allZh = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("zh") }
+        let preferredNames: [String]
+        switch persona {
+        case .calm:
+            preferredNames = ["Tingting", "Shelley", "Eddy"]
+        case .royal:
+            preferredNames = ["Meijia", "Flo", "Sinji"]
+        case .partner:
+            preferredNames = ["Rocko", "Reed", "Eddy"]
+        case .strict:
+            preferredNames = ["Sandy", "Eddy", "Flo"]
+        }
+        for name in preferredNames {
+            if let match = allZh.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) {
+                return match
+            }
+        }
+        return AVSpeechSynthesisVoice(language: "zh-CN")
     }
 
     func stopSpeaking() {
