@@ -80,17 +80,20 @@ enum VoiceClipKey: String, CaseIterable {
 }
 
 @MainActor
-final class SensoryEngine {
+final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = SensoryEngine()
 
     private let synthesizer = AVSpeechSynthesizer()
     private var voicePlayer: AVAudioPlayer?
+    private var speechContinuation: CheckedContinuation<Void, Never>?
     private var hapticEngine: CHHapticEngine?
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
     private var isAudioEngineReady = false
 
-    private init() {
+    private override init() {
+        super.init()
+        synthesizer.delegate = self
         setupHaptics()
         setupAudioEngine()
     }
@@ -171,23 +174,55 @@ final class SensoryEngine {
         speak(clip.script(for: persona), persona: persona, enabled: enabled, clipKey: clip.rawValue)
     }
 
+    func speakAndWait(clip: VoiceClipKey, persona: VoicePersona, enabled: Bool) async {
+        await speakAndWait(clip.script(for: persona), persona: persona, enabled: enabled, clipKey: clip.rawValue)
+    }
+
+    func speakAndWait(_ text: String, persona: VoicePersona, enabled: Bool, clipKey: String? = nil) async {
+        guard enabled else {
+            let fallbackSeconds = min(2.8, max(1.3, Double(text.count) * 0.11))
+            try? await Task.sleep(nanoseconds: UInt64(fallbackSeconds * 1_000_000_000))
+            return
+        }
+
+        stopSpeaking()
+
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            speechContinuation = continuation
+
+            if let key = clipKey, let player = loadVoicePackPlayer(persona: persona, key: key) {
+                voicePlayer = player
+                voicePlayer?.delegate = self
+                voicePlayer?.volume = 0.95
+                if voicePlayer?.play() == true {
+                    return
+                }
+            }
+
+            guard !text.isEmpty else {
+                resumeSpeechContinuation()
+                return
+            }
+
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+            utterance.rate = persona.rate
+            utterance.pitchMultiplier = persona.pitch
+            utterance.volume = 0.92
+            synthesizer.speak(utterance)
+        }
+    }
+
     func speak(_ text: String, persona: VoicePersona, enabled: Bool, clipKey: String? = nil) {
         guard enabled else { return }
         stopSpeaking()
 
         // 1. Prefer bundled pre-generated AI voice clip: e.g. `royal_levelup.m4a`
-        if let key = clipKey {
-            let baseName = "\(persona.rawValue)_\(key)"
-            for ext in ["m4a", "mp3", "caf", "wav"] {
-                if let url = Bundle.main.url(forResource: baseName, withExtension: ext)
-                    ?? Bundle.main.url(forResource: baseName, withExtension: ext, subdirectory: "VoicePacks"),
-                   let player = try? AVAudioPlayer(contentsOf: url) {
-                    voicePlayer = player
-                    player.volume = 0.95
-                    player.play()
-                    return
-                }
-            }
+        if let key = clipKey, let player = loadVoicePackPlayer(persona: persona, key: key) {
+            voicePlayer = player
+            player.volume = 0.95
+            player.play()
+            return
         }
 
         // 2. Fallback to iOS offline AVSpeechSynthesizer
@@ -201,10 +236,51 @@ final class SensoryEngine {
     }
 
     func stopSpeaking() {
+        voicePlayer?.delegate = nil
         voicePlayer?.stop()
         voicePlayer = nil
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
+        }
+        resumeSpeechContinuation()
+    }
+
+    private func loadVoicePackPlayer(persona: VoicePersona, key: String) -> AVAudioPlayer? {
+        let baseName = "\(persona.rawValue)_\(key)"
+        for ext in ["m4a", "mp3", "caf", "wav"] {
+            if let url = Bundle.main.url(forResource: baseName, withExtension: ext)
+                ?? Bundle.main.url(forResource: baseName, withExtension: ext, subdirectory: "VoicePacks"),
+               let player = try? AVAudioPlayer(contentsOf: url) {
+                return player
+            }
+        }
+        return nil
+    }
+
+    private func resumeSpeechContinuation() {
+        if let cont = speechContinuation {
+            speechContinuation = nil
+            cont.resume()
+        }
+    }
+
+    // MARK: - AVSpeechSynthesizerDelegate & AVAudioPlayerDelegate
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in
+            self.resumeSpeechContinuation()
+        }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in
+            self.resumeSpeechContinuation()
+        }
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            self.resumeSpeechContinuation()
         }
     }
 }

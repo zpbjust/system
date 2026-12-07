@@ -318,15 +318,13 @@ struct OnboardingPrologueView: View {
         isAwakened = false
 
         prologueTask = Task { @MainActor in
-            var elapsed: Double = 0
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            let clipMap: [Int: VoiceClipKey] = [0: .prologue0, 1: .prologue1, 3: .prologue3, 4: .prologue4]
+
             for line in BuiltInCatalog.prologueScript {
-                let wait = max(0, line.delaySeconds - elapsed)
-                elapsed = line.delaySeconds
-                if wait > 0 {
-                    try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-                }
                 if Task.isCancelled { return }
                 visibleLineCount = line.id + 1
+
                 if line.isDing {
                     isAwakened = true
                     SensoryEngine.shared.playSciFiDing(frequency: 940, enabled: store.profile.enableSFX)
@@ -339,17 +337,18 @@ struct OnboardingPrologueView: View {
                             shockwaveOpacity = 0
                         }
                     }
-                }
-                if !line.spoken.isEmpty {
-                    let clipMap: [Int: VoiceClipKey] = [0: .prologue0, 1: .prologue1, 3: .prologue3, 4: .prologue4]
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                } else if !line.spoken.isEmpty {
                     if let clip = clipMap[line.id] {
-                        SensoryEngine.shared.speak(clip: clip, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
+                        await SensoryEngine.shared.speakAndWait(clip: clip, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
                     } else {
-                        SensoryEngine.shared.speak(line.spoken, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
+                        await SensoryEngine.shared.speakAndWait(line.spoken, persona: store.effectiveVoicePersona, enabled: store.profile.enableVoice)
                     }
+                    if Task.isCancelled { return }
+                    // Natural breathing pause between finished sentences
+                    try? await Task.sleep(nanoseconds: 420_000_000)
                 }
             }
-            try? await Task.sleep(nanoseconds: 2_600_000_000)
             if !Task.isCancelled {
                 isSpeaking = false
             }
