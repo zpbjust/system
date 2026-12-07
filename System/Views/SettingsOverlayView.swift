@@ -64,13 +64,13 @@ struct SettingsOverlayView: View {
                                 HStack {
                                     Text("跨日刷新时间").font(.system(size: 12)).foregroundColor(palette.text)
                                     Spacer()
-                                    Picker("刷新时间", selection: $store.profile.dayResetHour) {
-                                        ForEach(0...6, id: \.self) { h in
-                                            Text("0\(h):00").tag(h)
-                                        }
+                                    cyberHourStepper(
+                                        hour: store.profile.dayResetHour,
+                                        range: 0...6
+                                    ) { newHour in
+                                        store.profile.dayResetHour = newHour
+                                        store.save()
                                     }
-                                    .pickerStyle(.menu)
-                                    .tint(palette.aura)
                                 }
 
                                 Toggle("启用突发支线任务", isOn: $store.profile.enableRandomQuest)
@@ -231,44 +231,38 @@ struct SettingsOverlayView: View {
                                 .tint(palette.aura)
 
                                 if store.profile.reminderEnabled {
-                                    HStack(spacing: 12) {
-                                        HStack(spacing: 4) {
-                                            Text("早间下达").font(.system(size: 10)).foregroundColor(palette.quiet)
-                                            Picker("早间", selection: Binding(
-                                                get: { store.profile.morningReminderHour },
-                                                set: { h in
-                                                    store.profile.morningReminderHour = h
-                                                    store.syncNotifications()
-                                                    store.save()
-                                                }
-                                            )) {
-                                                ForEach(6...12, id: \.self) { h in
-                                                    Text(String(format: "%02d:00", h)).tag(h)
-                                                }
+                                    VStack(spacing: 7) {
+                                        HStack {
+                                            Text("早间下达提醒")
+                                                .font(.system(size: 11))
+                                                .foregroundColor(palette.quiet)
+                                            Spacer()
+                                            cyberHourStepper(
+                                                hour: store.profile.morningReminderHour,
+                                                range: 6...12
+                                            ) { h in
+                                                store.profile.morningReminderHour = h
+                                                store.syncNotifications()
+                                                store.save()
                                             }
-                                            .pickerStyle(.menu)
-                                            .tint(palette.aura)
                                         }
 
-                                        HStack(spacing: 4) {
-                                            Text("晚间预警").font(.system(size: 10)).foregroundColor(palette.quiet)
-                                            Picker("晚间", selection: Binding(
-                                                get: { store.profile.eveningReminderHour },
-                                                set: { h in
-                                                    store.profile.eveningReminderHour = h
-                                                    store.syncNotifications()
-                                                    store.save()
-                                                }
-                                            )) {
-                                                ForEach(17...23, id: \.self) { h in
-                                                    Text(String(format: "%02d:00", h)).tag(h)
-                                                }
+                                        HStack {
+                                            Text("晚间断连预警")
+                                                .font(.system(size: 11))
+                                                .foregroundColor(palette.quiet)
+                                            Spacer()
+                                            cyberHourStepper(
+                                                hour: store.profile.eveningReminderHour,
+                                                range: 17...23
+                                            ) { h in
+                                                store.profile.eveningReminderHour = h
+                                                store.syncNotifications()
+                                                store.save()
                                             }
-                                            .pickerStyle(.menu)
-                                            .tint(palette.aura)
                                         }
-                                        Spacer()
                                     }
+                                    .padding(.top, 2)
                                 }
                             }
                         }
@@ -278,6 +272,47 @@ struct SettingsOverlayView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
         }
+    }
+
+    private func cyberHourStepper(hour: Int, range: ClosedRange<Int>, onChange: @escaping (Int) -> Void) -> some View {
+        HStack(spacing: 0) {
+            Button {
+                let next = max(range.lowerBound, hour - 1)
+                if next != hour {
+                    SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                    onChange(next)
+                }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(hour > range.lowerBound ? palette.aura : palette.quiet.opacity(0.35))
+                    .frame(width: 24, height: 24)
+            }
+            .buttonStyle(.plain)
+
+            Text(String(format: "%02d:00", hour))
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundColor(palette.text)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: 48)
+
+            Button {
+                let next = min(range.upperBound, hour + 1)
+                if next != hour {
+                    SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
+                    onChange(next)
+                }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(hour < range.upperBound ? palette.aura : palette.quiet.opacity(0.35))
+                    .frame(width: 24, height: 24)
+            }
+            .buttonStyle(.plain)
+        }
+        .background(palette.void)
+        .overlay(Rectangle().stroke(palette.aura.opacity(0.38), lineWidth: 1))
     }
 
     private func sectionCard<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
