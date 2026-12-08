@@ -1,5 +1,8 @@
 import SwiftUI
 import WidgetKit
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 
 /// Embedded WidgetKit extension sharing the host's App Group summary.
 struct AwakeningWidgetSnapshot: Codable {
@@ -152,7 +155,6 @@ struct AwakeningWidgetView: View {
     }
 }
 
-@main
 struct AwakeningWidget: Widget {
     let kind = "AwakeningWidget"
 
@@ -168,5 +170,115 @@ struct AwakeningWidget: Widget {
         .configurationDisplayName("觉醒终端")
         .description("实时查看宿主等级、连胜与今日待执行协议。")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+    }
+}
+
+#if canImport(ActivityKit)
+@available(iOS 16.1, *)
+struct AwakeningFocusLiveActivity: Widget {
+    private func colorFromHex(_ hex: UInt32) -> Color {
+        let r = Double((hex >> 16) & 0xFF) / 255.0
+        let g = Double((hex >> 8) & 0xFF) / 255.0
+        let b = Double(hex & 0xFF) / 255.0
+        return Color(red: r, green: g, blue: b)
+    }
+
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: AwakeningFocusAttributes.self) { context in
+            let accent = colorFromHex(context.state.themeHex)
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("AWAKENING // \(context.attributes.isFreeFocus ? "FREE FLOW" : "PROTOCOL")")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundColor(accent)
+                    Text(context.state.title)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                    Text(context.state.subtitle)
+                        .font(.system(size: 11))
+                        .foregroundColor(.white.opacity(0.68))
+                }
+                Spacer()
+                if context.state.isPaused {
+                    Text(String(format: "%02d:%02d", context.state.remainingSeconds / 60, context.state.remainingSeconds % 60))
+                        .font(.system(size: 26, weight: .light, design: .monospaced))
+                        .foregroundColor(accent)
+                } else {
+                    Text(timerInterval: Date()...max(Date(), context.state.endDate), countsDown: true)
+                        .font(.system(size: 26, weight: .light, design: .monospaced))
+                        .foregroundColor(accent)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Color(red: 0.02, green: 0.05, blue: 0.10))
+            .activitySystemActionForegroundColor(accent)
+        } dynamicIsland: { context in
+            let accent = colorFromHex(context.state.themeHex)
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Text("AWAKENING")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundColor(accent)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if context.state.isPaused {
+                        Text("已暂停")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundColor(.white.opacity(0.7))
+                    } else {
+                        Text(timerInterval: Date()...max(Date(), context.state.endDate), countsDown: true)
+                            .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                            .foregroundColor(accent)
+                            .frame(width: 64)
+                    }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(context.state.title)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                        Spacer()
+                        Text(context.state.subtitle)
+                            .font(.system(size: 10))
+                            .foregroundColor(.white.opacity(0.65))
+                    }
+                    .padding(.top, 2)
+                }
+            } compactLeading: {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 11))
+                    .foregroundColor(accent)
+            } compactTrailing: {
+                if context.state.isPaused {
+                    Text("⏸")
+                        .font(.system(size: 11))
+                } else {
+                    Text(timerInterval: Date()...max(Date(), context.state.endDate), countsDown: true)
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        .foregroundColor(accent)
+                        .frame(width: 44)
+                }
+            } minimal: {
+                Image(systemName: "timer")
+                    .font(.system(size: 11))
+                    .foregroundColor(accent)
+            }
+        }
+    }
+}
+#endif
+
+@main
+struct SystemWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        AwakeningWidget()
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            AwakeningFocusLiveActivity()
+        }
+        #endif
     }
 }

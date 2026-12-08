@@ -48,6 +48,9 @@ struct ContentView: View {
                 case .focusMode:
                     FocusModeOverlayView()
                         .transition(.opacity.combined(with: .scale(scale: 0.985)))
+                case .commandCenter:
+                    SystemCommandCenterView()
+                        .transition(.opacity.combined(with: .scale(scale: 0.985)))
                 case .vip:
                     PaywallOverlayView()
                         .transition(.opacity.combined(with: .scale(scale: 0.985)))
@@ -74,7 +77,12 @@ struct ContentView: View {
                 store.checkDayRolloverIfNeeded()
                 store.syncTimerAfterForeground()
                 store.applyProAccess(purchaseManager.hasPremium)
-                Task { await purchaseManager.refreshPurchaseState() }
+                Task {
+                    await purchaseManager.refreshPurchaseState()
+                    if HealthKitManager.shared.isAuthorized {
+                        await HealthKitManager.shared.refreshTodayMetrics()
+                    }
+                }
             }
         }
         }

@@ -131,6 +131,8 @@ struct HostProfile: Codable, Equatable {
     ]
     var themeID: CyberThemeID = .cyan
     var voicePersona: VoicePersona = .calm
+    var scenarioMode: ProtocolScenarioMode = .normal
+    var unlockedSkills: [SkillNodeID] = []
     var dayResetHour: Int = 4
     var enableRandomQuest: Bool = true
     var autoUseShield: Bool = true
@@ -166,6 +168,8 @@ struct HostProfile: Codable, Equatable {
         attributes = try c.decodeIfPresent([AttributeType: Int].self, forKey: .attributes) ?? d.attributes
         themeID = try c.decodeIfPresent(CyberThemeID.self, forKey: .themeID) ?? d.themeID
         voicePersona = try c.decodeIfPresent(VoicePersona.self, forKey: .voicePersona) ?? d.voicePersona
+        scenarioMode = try c.decodeIfPresent(ProtocolScenarioMode.self, forKey: .scenarioMode) ?? d.scenarioMode
+        unlockedSkills = try c.decodeIfPresent([SkillNodeID].self, forKey: .unlockedSkills) ?? d.unlockedSkills
         dayResetHour = try c.decodeIfPresent(Int.self, forKey: .dayResetHour) ?? d.dayResetHour
         enableRandomQuest = try c.decodeIfPresent(Bool.self, forKey: .enableRandomQuest) ?? d.enableRandomQuest
         autoUseShield = try c.decodeIfPresent(Bool.self, forKey: .autoUseShield) ?? d.autoUseShield
@@ -184,6 +188,19 @@ struct HostProfile: Codable, Equatable {
 
     func expNeededForNextLevel() -> Int {
         100 + max(0, level - 1) * 25
+    }
+
+    /// 1 starter point at Lv.1 + 1 extra point every 2 levels
+    var totalEarnedSkillPoints: Int {
+        1 + (level / 2)
+    }
+
+    var availableSkillPoints: Int {
+        max(0, totalEarnedSkillPoints - unlockedSkills.count)
+    }
+
+    func hasSkill(_ id: SkillNodeID) -> Bool {
+        unlockedSkills.contains(id)
     }
 
     var rankTitle: String {
@@ -208,6 +225,9 @@ struct MissionTemplate: Identifiable, Codable, Equatable {
     var difficulty: MissionDifficulty
     /// Optional duration in minutes (0 = untimed / self-paced; >0 enables countdown HUD)
     var durationMinutes: Int = 0
+    /// Optional Apple Health auto-verification metric
+    var healthMetric: HealthMetricType = .none
+    var healthTarget: Double = 0
     /// Per-mission local reminder schedule
     var reminderEnabled: Bool = false
     var reminderHour: Int = 9
@@ -217,6 +237,65 @@ struct MissionTemplate: Identifiable, Codable, Equatable {
     var isActive: Bool = true
     var sortOrder: Int = 0
     var createdAt: Date = Date()
+
+    init(
+        id: UUID = UUID(),
+        title: String,
+        shortCode: String,
+        detail: String,
+        objectiveHint: String,
+        attribute: AttributeType,
+        difficulty: MissionDifficulty,
+        durationMinutes: Int = 0,
+        healthMetric: HealthMetricType = .none,
+        healthTarget: Double = 0,
+        reminderEnabled: Bool = false,
+        reminderHour: Int = 9,
+        reminderMinute: Int = 0,
+        repeatWeekdays: [Int] = [1, 2, 3, 4, 5, 6, 7],
+        isActive: Bool = true,
+        sortOrder: Int = 0,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.title = title
+        self.shortCode = shortCode
+        self.detail = detail
+        self.objectiveHint = objectiveHint
+        self.attribute = attribute
+        self.difficulty = difficulty
+        self.durationMinutes = durationMinutes
+        self.healthMetric = healthMetric
+        self.healthTarget = healthTarget
+        self.reminderEnabled = reminderEnabled
+        self.reminderHour = reminderHour
+        self.reminderMinute = reminderMinute
+        self.repeatWeekdays = repeatWeekdays
+        self.isActive = isActive
+        self.sortOrder = sortOrder
+        self.createdAt = createdAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try c.decode(String.self, forKey: .title)
+        shortCode = try c.decode(String.self, forKey: .shortCode)
+        detail = try c.decode(String.self, forKey: .detail)
+        objectiveHint = try c.decode(String.self, forKey: .objectiveHint)
+        attribute = try c.decode(AttributeType.self, forKey: .attribute)
+        difficulty = try c.decode(MissionDifficulty.self, forKey: .difficulty)
+        durationMinutes = try c.decodeIfPresent(Int.self, forKey: .durationMinutes) ?? 0
+        healthMetric = try c.decodeIfPresent(HealthMetricType.self, forKey: .healthMetric) ?? .none
+        healthTarget = try c.decodeIfPresent(Double.self, forKey: .healthTarget) ?? 0
+        reminderEnabled = try c.decodeIfPresent(Bool.self, forKey: .reminderEnabled) ?? false
+        reminderHour = try c.decodeIfPresent(Int.self, forKey: .reminderHour) ?? 9
+        reminderMinute = try c.decodeIfPresent(Int.self, forKey: .reminderMinute) ?? 0
+        repeatWeekdays = try c.decodeIfPresent([Int].self, forKey: .repeatWeekdays) ?? [1, 2, 3, 4, 5, 6, 7]
+        isActive = try c.decodeIfPresent(Bool.self, forKey: .isActive) ?? true
+        sortOrder = try c.decodeIfPresent(Int.self, forKey: .sortOrder) ?? 0
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+    }
 
     func applies(onWeekday weekday: Int) -> Bool {
         repeatWeekdays.isEmpty || repeatWeekdays.contains(weekday)
@@ -235,12 +314,79 @@ struct MissionInstance: Identifiable, Codable, Equatable {
     var attribute: AttributeType
     var difficulty: MissionDifficulty
     var durationMinutes: Int = 0
+    var healthMetric: HealthMetricType = .none
+    var healthTarget: Double = 0
     var expReward: Int
     var coinReward: Int
     var attrReward: Int
     var status: MissionStatus = .pending
     var note: String = ""
     var completedAt: Date?
+
+    init(
+        id: UUID = UUID(),
+        dateKey: String,
+        templateID: UUID?,
+        title: String,
+        shortCode: String,
+        detail: String,
+        objectiveHint: String,
+        category: MissionCategory,
+        attribute: AttributeType,
+        difficulty: MissionDifficulty,
+        durationMinutes: Int = 0,
+        healthMetric: HealthMetricType = .none,
+        healthTarget: Double = 0,
+        expReward: Int,
+        coinReward: Int,
+        attrReward: Int,
+        status: MissionStatus = .pending,
+        note: String = "",
+        completedAt: Date? = nil
+    ) {
+        self.id = id
+        self.dateKey = dateKey
+        self.templateID = templateID
+        self.title = title
+        self.shortCode = shortCode
+        self.detail = detail
+        self.objectiveHint = objectiveHint
+        self.category = category
+        self.attribute = attribute
+        self.difficulty = difficulty
+        self.durationMinutes = durationMinutes
+        self.healthMetric = healthMetric
+        self.healthTarget = healthTarget
+        self.expReward = expReward
+        self.coinReward = coinReward
+        self.attrReward = attrReward
+        self.status = status
+        self.note = note
+        self.completedAt = completedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        dateKey = try c.decode(String.self, forKey: .dateKey)
+        templateID = try c.decodeIfPresent(UUID.self, forKey: .templateID)
+        title = try c.decode(String.self, forKey: .title)
+        shortCode = try c.decode(String.self, forKey: .shortCode)
+        detail = try c.decode(String.self, forKey: .detail)
+        objectiveHint = try c.decode(String.self, forKey: .objectiveHint)
+        category = try c.decode(MissionCategory.self, forKey: .category)
+        attribute = try c.decode(AttributeType.self, forKey: .attribute)
+        difficulty = try c.decode(MissionDifficulty.self, forKey: .difficulty)
+        durationMinutes = try c.decodeIfPresent(Int.self, forKey: .durationMinutes) ?? 0
+        healthMetric = try c.decodeIfPresent(HealthMetricType.self, forKey: .healthMetric) ?? .none
+        healthTarget = try c.decodeIfPresent(Double.self, forKey: .healthTarget) ?? 0
+        expReward = try c.decode(Int.self, forKey: .expReward)
+        coinReward = try c.decode(Int.self, forKey: .coinReward)
+        attrReward = try c.decode(Int.self, forKey: .attrReward)
+        status = try c.decodeIfPresent(MissionStatus.self, forKey: .status) ?? .pending
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
+    }
 }
 
 struct DailyRecord: Identifiable, Codable, Equatable {
@@ -314,6 +460,295 @@ struct AwakeningSnapshot: Codable, Equatable {
     var achievements: [AchievementItem] = []
     var rewards: [RewardItem] = []
     var redemptions: [RedemptionRecord] = []
+    var weeklyBoss: WeeklyBossState? = nil
+    var emergencyDirective: EmergencyDirective? = nil
+    var detoxProtocols: [DetoxProtocol] = []
+    var focusSessions: [FocusSessionRecord] = []
+    var neuralLogs: [DailyNeuralLog] = []
+
+    init(
+        schemaVersion: Int = 1,
+        updatedAt: Date = Date(),
+        profile: HostProfile = HostProfile(),
+        templates: [MissionTemplate] = [],
+        todayInstances: [MissionInstance] = [],
+        allClearClaimedDateKey: String = "",
+        dailyRecords: [DailyRecord] = [],
+        mainQuests: [MainQuest] = [],
+        achievements: [AchievementItem] = [],
+        rewards: [RewardItem] = [],
+        redemptions: [RedemptionRecord] = [],
+        weeklyBoss: WeeklyBossState? = nil,
+        emergencyDirective: EmergencyDirective? = nil,
+        detoxProtocols: [DetoxProtocol] = [],
+        focusSessions: [FocusSessionRecord] = [],
+        neuralLogs: [DailyNeuralLog] = []
+    ) {
+        self.schemaVersion = schemaVersion
+        self.updatedAt = updatedAt
+        self.profile = profile
+        self.templates = templates
+        self.todayInstances = todayInstances
+        self.allClearClaimedDateKey = allClearClaimedDateKey
+        self.dailyRecords = dailyRecords
+        self.mainQuests = mainQuests
+        self.achievements = achievements
+        self.rewards = rewards
+        self.redemptions = redemptions
+        self.weeklyBoss = weeklyBoss
+        self.emergencyDirective = emergencyDirective
+        self.detoxProtocols = detoxProtocols
+        self.focusSessions = focusSessions
+        self.neuralLogs = neuralLogs
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
+        profile = try c.decodeIfPresent(HostProfile.self, forKey: .profile) ?? HostProfile()
+        templates = try c.decodeIfPresent([MissionTemplate].self, forKey: .templates) ?? []
+        todayInstances = try c.decodeIfPresent([MissionInstance].self, forKey: .todayInstances) ?? []
+        allClearClaimedDateKey = try c.decodeIfPresent(String.self, forKey: .allClearClaimedDateKey) ?? ""
+        dailyRecords = try c.decodeIfPresent([DailyRecord].self, forKey: .dailyRecords) ?? []
+        mainQuests = try c.decodeIfPresent([MainQuest].self, forKey: .mainQuests) ?? []
+        achievements = try c.decodeIfPresent([AchievementItem].self, forKey: .achievements) ?? []
+        rewards = try c.decodeIfPresent([RewardItem].self, forKey: .rewards) ?? []
+        redemptions = try c.decodeIfPresent([RedemptionRecord].self, forKey: .redemptions) ?? []
+        weeklyBoss = try c.decodeIfPresent(WeeklyBossState.self, forKey: .weeklyBoss)
+        emergencyDirective = try c.decodeIfPresent(EmergencyDirective.self, forKey: .emergencyDirective)
+        detoxProtocols = try c.decodeIfPresent([DetoxProtocol].self, forKey: .detoxProtocols) ?? []
+        focusSessions = try c.decodeIfPresent([FocusSessionRecord].self, forKey: .focusSessions) ?? []
+        neuralLogs = try c.decodeIfPresent([DailyNeuralLog].self, forKey: .neuralLogs) ?? []
+    }
+}
+
+// MARK: - V3 Rich Progression & System Expansion Models
+
+enum ProtocolScenarioMode: String, CaseIterable, Codable, Identifiable {
+    case normal = "normal"
+    case sprint = "sprint"
+    case lowBattery = "low_battery"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .normal: return "标准模式"
+        case .sprint: return "冲刺模式"
+        case .lowBattery: return "低电量休养"
+        }
+    }
+
+    var shortBadge: String {
+        switch self {
+        case .normal: return "⚡ 标准"
+        case .sprint: return "🔥 冲刺"
+        case .lowBattery: return "🔋 休养"
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .normal: return "执行全部已启用的每日协议，稳步推进成长。"
+        case .sprint: return "全量协议高能推进：EXP +10%，Boss 伤害 +15%。"
+        case .lowBattery: return "忙/疲惫时仅保留 1 条核心保底协议，不断连也不焦虑。"
+        }
+    }
+}
+
+enum HealthMetricType: String, CaseIterable, Codable, Identifiable {
+    case none = "none"
+    case steps = "steps"
+    case exerciseMinutes = "exercise_minutes"
+    case activeEnergy = "active_energy"
+    case sleepHours = "sleep_hours"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .none: return "不联动"
+        case .steps: return "今日步数"
+        case .exerciseMinutes: return "运动时长"
+        case .activeEnergy: return "活动千卡"
+        case .sleepHours: return "睡眠时长"
+        }
+    }
+
+    var unit: String {
+        switch self {
+        case .none: return ""
+        case .steps: return "步"
+        case .exerciseMinutes: return "分钟"
+        case .activeEnergy: return "kcal"
+        case .sleepHours: return "小时"
+        }
+    }
+
+    var defaultTarget: Double {
+        switch self {
+        case .none: return 0
+        case .steps: return 8000
+        case .exerciseMinutes: return 30
+        case .activeEnergy: return 300
+        case .sleepHours: return 7.5
+        }
+    }
+
+    func formattedValue(_ val: Double) -> String {
+        switch self {
+        case .none: return ""
+        case .steps, .exerciseMinutes, .activeEnergy:
+            return "\(Int(val.rounded())) \(unit)"
+        case .sleepHours:
+            return String(format: "%.1f %@", val, unit)
+        }
+    }
+}
+
+enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
+    case morningProtocol = "morning_protocol"
+    case flowAmplifier = "flow_amplifier"
+    case critInstinct = "crit_instinct"
+    case bossSlayer = "boss_slayer"
+    case streakShield = "streak_shield"
+    case focusMastery = "focus_mastery"
+    case detoxWill = "detox_will"
+    case supplyLuck = "supply_luck"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .morningProtocol: return "晨光协议"
+        case .flowAmplifier: return "心流增幅"
+        case .critInstinct: return "暴击本能"
+        case .bossSlayer: return "破界斩击"
+        case .streakShield: return "韧性护盾"
+        case .focusMastery: return "深度心流"
+        case .detoxWill: return "抗熵意志"
+        case .supplyLuck: return "奇遇雷达"
+        }
+    }
+
+    var branch: AttributeType {
+        switch self {
+        case .morningProtocol, .streakShield: return .order
+        case .flowAmplifier, .focusMastery: return .focus
+        case .critInstinct, .bossSlayer: return .fitness
+        case .detoxWill: return .vitality
+        case .supplyLuck: return .knowledge
+        }
+    }
+
+    var effectSummary: String {
+        switch self {
+        case .morningProtocol: return "10:00 前完成协议额外 +20% 积分"
+        case .flowAmplifier: return "使用倒计时或自由专注结算额外 +25% EXP"
+        case .critInstinct: return "每次结算有 18% 概率触发双倍 EXP 与积分暴击"
+        case .bossSlayer: return "对每周心魔 Boss 造成的伤害 +35%"
+        case .streakShield: return "每逢 7 天连击里程碑自动充能 +1 稳定器"
+        case .focusMastery: return "每完成 15 分钟自由专注额外 +1 专注属性"
+        case .detoxWill: return "领取抗熵戒断里程碑奖励时积分 +30%"
+        case .supplyLuck: return "紧急指令更易触发，且补给箱奖励 +25%"
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .morningProtocol: return "sunrise.fill"
+        case .flowAmplifier: return "bolt.circle.fill"
+        case .critInstinct: return "flame.fill"
+        case .bossSlayer: return "shield.lefthalf.filled"
+        case .streakShield: return "checkmark.shield.fill"
+        case .focusMastery: return "scope"
+        case .detoxWill: return "sparkles"
+        case .supplyLuck: return "shippingbox.fill"
+        }
+    }
+}
+
+struct WeeklyBossState: Codable, Equatable {
+    var weekKey: String
+    var bossID: String
+    var name: String
+    var code: String
+    var subtitle: String
+    var maxHP: Int
+    var currentHP: Int
+    var totalHits: Int = 0
+    var isDefeated: Bool = false
+    var rewardClaimed: Bool = false
+    var rewardCoins: Int = 80
+    var rewardExp: Int = 120
+    var rewardTitle: String = "心魔破壁者"
+    var damageLog: [String] = []
+}
+
+struct EmergencyDirective: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var title: String
+    var detail: String
+    var createdAt: Date = Date()
+    var expiresAt: Date
+    var isCompleted: Bool = false
+    var crateOpened: Bool = false
+    var rewardCoins: Int = 25
+    var rewardExp: Int = 35
+    var rewardSummary: String = ""
+}
+
+struct RelapseLog: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var reason: String
+    var streakHoursBeforeRelapse: Int
+}
+
+struct DetoxProtocol: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var title: String
+    var startedAt: Date = Date()
+    var bestStreakHours: Int = 0
+    var claimedMilestoneHours: [Int] = []
+    var relapseLogs: [RelapseLog] = []
+
+    var elapsedHours: Int {
+        max(0, Int(Date().timeIntervalSince(startedAt) / 3600))
+    }
+
+    var elapsedComponents: (days: Int, hours: Int, minutes: Int) {
+        let secs = max(0, Int(Date().timeIntervalSince(startedAt)))
+        let days = secs / 86400
+        let hours = (secs % 86400) / 3600
+        let minutes = (secs % 3600) / 60
+        return (days, hours, minutes)
+    }
+
+    static let milestoneHours: [Int] = [24, 72, 168, 720]
+}
+
+struct FocusSessionRecord: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var durationMinutes: Int
+    var missionTitle: String? = nil
+    var ambientRaw: String = "off"
+}
+
+struct DailyNeuralLog: Identifiable, Codable, Equatable {
+    var id: String { dateKey }
+    var dateKey: String
+    var energy: Int
+    var focus: Int
+    var mood: Int
+    var note: String
+    var updatedAt: Date = Date()
+
+    var averageScore: Double {
+        Double(energy + focus + mood) / 3.0
+    }
 }
 
 struct WidgetSnapshot: Codable {

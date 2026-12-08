@@ -173,4 +173,41 @@ enum BuiltInCatalog {
         RewardItem(title: "买一本心仪已久的书", costCoins: 250, note: "长期自我投资奖励", sortOrder: 2),
         RewardItem(title: "周末彻底放空半天", costCoins: 500, note: "高级犒劳，彻底充电", sortOrder: 3)
     ]
+
+    // MARK: - Weekly Boss Pool (Rotates Each Week)
+    struct BossBlueprint {
+        let id: String
+        let name: String
+        let code: String
+        let subtitle: String
+        let maxHP: Int
+        let rewardCoins: Int
+        let rewardExp: Int
+        let rewardTitle: String
+    }
+
+    static let weeklyBossPool: [BossBlueprint] = [
+        BossBlueprint(id: "boss_procrastination", name: "拖延巨兽", code: "CHRONO-DEVOURER", subtitle: "吞噬「等一下再做」的时间寄生体，唯有持续行动可将其瓦解。", maxHP: 360, rewardCoins: 90, rewardExp: 140, rewardTitle: "时间收割者"),
+        BossBlueprint(id: "boss_dopamine", name: "多巴胺漩涡", code: "DOPAMINE-VORTEX", subtitle: "制造无止境滑动与碎片化分心的深渊力场。", maxHP: 400, rewardCoins: 100, rewardExp: 160, rewardTitle: "心流掌控者"),
+        BossBlueprint(id: "boss_entropy", name: "熵增领主", code: "ENTROPY-LORD", subtitle: "让房间、作息与计划滑向混乱的终极规律。", maxHP: 420, rewardCoins: 110, rewardExp: 170, rewardTitle: "逆熵行者"),
+        BossBlueprint(id: "boss_inertia", name: "惰性泰坦", code: "INERTIA-TITAN", subtitle: "沉重的舒适区重力场，每完成一次协议都能击碎它的装甲。", maxHP: 380, rewardCoins: 95, rewardExp: 150, rewardTitle: "破壁先驱"),
+        BossBlueprint(id: "boss_anxiety", name: "焦虑奇点", code: "ANXIETY-SINGULARITY", subtitle: "放大内耗与犹疑的噪音核心，用笃定的小步行动平息它。", maxHP: 440, rewardCoins: 120, rewardExp: 180, rewardTitle: "静域主宰")
+    ]
+
+    // MARK: - Emergency Directives Pool (Timed Micro-Challenges)
+    static let emergencyDirectives: [(title: String, detail: String, coins: Int, exp: Int)] = [
+        ("紧急补水指令", "立刻起身喝完一整杯温水，为神经系统补充水分。", 22, 30),
+        ("3 分钟眼部校准", "离开屏幕眺望远处或闭目养神 3 分钟，消除视觉疲劳。", 25, 35),
+        ("即时肩颈解锁", "站起来做 15 次扩胸与颈部绕环，打断久坐僵硬。", 24, 32),
+        ("桌面 60 秒清理", "把眼前最显眼的 3 件杂物归位，重置环境秩序。", 26, 35),
+        ("深呼吸降噪协议", "进行 5 轮 4-7-8 深呼吸，将心率拉回稳定频段。", 22, 30),
+        ("即时正向锚点", "在脑海或纸上写下今天做得最好的一件小事。", 25, 35)
+    ]
+
+    // MARK: - Starter Detox / Anti-Habit Templates
+    static let defaultDetoxTitles: [String] = [
+        "戒除无意义刷短视频",
+        "戒除凌晨 1 点后熬夜",
+        "戒除高糖奶茶 / 宵夜"
+    ]
 }

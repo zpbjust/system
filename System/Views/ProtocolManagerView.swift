@@ -14,6 +14,8 @@ struct ProtocolManagerView: View {
     @State private var draftAttribute: AttributeType = .knowledge
     @State private var draftDifficulty: MissionDifficulty = .standard
     @State private var draftDurationMinutes: Int = 20
+    @State private var draftHealthMetric: HealthMetricType = .none
+    @State private var draftHealthTarget: Double = 8000
     @State private var draftReminderEnabled: Bool = false
     @State private var draftReminderHour: Int = 9
     @State private var draftReminderMinute: Int = 0
@@ -249,6 +251,60 @@ struct ProtocolManagerView: View {
                         }
                     }
 
+                    // Apple Health Auto-Verify Binding
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text("Apple 健康自动核验（可选）")
+                                .font(.system(size: 10))
+                                .foregroundColor(palette.quiet)
+                            Spacer()
+                            if draftHealthMetric != .none {
+                                HStack(spacing: 6) {
+                                    Button("-") {
+                                        let step: Double = draftHealthMetric == .steps ? 1000 : (draftHealthMetric == .sleepHours ? 0.5 : (draftHealthMetric == .activeEnergy ? 50 : 10))
+                                        draftHealthTarget = max(step, draftHealthTarget - step)
+                                    }
+                                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                    .foregroundColor(palette.aura)
+                                    .frame(width: 22, height: 20)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.4), lineWidth: 1))
+
+                                    Text("目标 \(draftHealthMetric.formattedValue(draftHealthTarget))")
+                                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                        .foregroundColor(palette.aura)
+
+                                    Button("+") {
+                                        let step: Double = draftHealthMetric == .steps ? 1000 : (draftHealthMetric == .sleepHours ? 0.5 : (draftHealthMetric == .activeEnergy ? 50 : 10))
+                                        draftHealthTarget += step
+                                    }
+                                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                    .foregroundColor(palette.aura)
+                                    .frame(width: 22, height: 20)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.4), lineWidth: 1))
+                                }
+                            }
+                        }
+                        HStack(spacing: 5) {
+                            ForEach(HealthMetricType.allCases) { metric in
+                                let on = draftHealthMetric == metric
+                                Button(metric.displayName) {
+                                    draftHealthMetric = metric
+                                    if metric != .none && draftHealthTarget <= 0 {
+                                        draftHealthTarget = metric.defaultTarget
+                                    } else if metric != .none {
+                                        draftHealthTarget = metric.defaultTarget
+                                    }
+                                }
+                                .font(.system(size: 10, weight: on ? .bold : .regular))
+                                .foregroundColor(on ? palette.buttonInk : palette.text)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+                                .background(on ? palette.aura : palette.void)
+                                .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
+                            }
+                        }
+                    }
+
                     // Repeat Weekdays + Per-Mission Reminder Time
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 5) {
@@ -439,6 +495,8 @@ struct ProtocolManagerView: View {
         draftAttribute = tpl.attribute
         draftDifficulty = tpl.difficulty
         draftDurationMinutes = tpl.durationMinutes
+        draftHealthMetric = tpl.healthMetric
+        draftHealthTarget = tpl.healthTarget > 0 ? tpl.healthTarget : tpl.healthMetric.defaultTarget
         draftReminderEnabled = tpl.reminderEnabled
         draftReminderHour = tpl.reminderHour
         draftReminderMinute = tpl.reminderMinute
@@ -454,6 +512,8 @@ struct ProtocolManagerView: View {
         draftAttribute = .knowledge
         draftDifficulty = .standard
         draftDurationMinutes = 20
+        draftHealthMetric = .none
+        draftHealthTarget = 8000
         draftReminderEnabled = false
         draftReminderHour = 9
         draftReminderMinute = 0
@@ -484,6 +544,8 @@ struct ProtocolManagerView: View {
                 attribute: draftAttribute,
                 difficulty: draftDifficulty,
                 durationMinutes: draftDurationMinutes,
+                healthMetric: draftHealthMetric,
+                healthTarget: draftHealthMetric == .none ? 0 : draftHealthTarget,
                 reminderEnabled: draftReminderEnabled,
                 reminderHour: draftReminderHour,
                 reminderMinute: draftReminderMinute,
@@ -498,6 +560,8 @@ struct ProtocolManagerView: View {
             existing.attribute = draftAttribute
             existing.difficulty = draftDifficulty
             existing.durationMinutes = draftDurationMinutes
+            existing.healthMetric = draftHealthMetric
+            existing.healthTarget = draftHealthMetric == .none ? 0 : draftHealthTarget
             existing.reminderEnabled = draftReminderEnabled
             existing.reminderHour = draftReminderHour
             existing.reminderMinute = draftReminderMinute

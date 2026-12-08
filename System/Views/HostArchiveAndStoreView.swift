@@ -165,8 +165,8 @@ struct HostArchiveAndStoreView: View {
                 HStack(spacing: 8) {
                     statCard("系统积分", "\(store.profile.coins)", sub: "可用余额", accent: palette.aura)
                     statCard("连续连接", "\(store.profile.streakDays)", sub: "最高 \(store.profile.maxStreakDays) 天", accent: palette.text)
-                    statCard("连接稳定器", "\(store.profile.shieldCount)", sub: "上限 3 张", accent: palette.pulse)
-                    statCard("累计履约", "\(store.profile.totalCompletedCount)", sub: "总经验 \(store.profile.totalExp)", accent: palette.text)
+                    statCard("累计专注", String(format: "%.1fh", Double(store.totalFocusMinutes) / 60.0), sub: "高效 \(store.peakFocusPeriodLabel)", accent: palette.pulse)
+                    statCard("累计履约", "\(store.profile.totalCompletedCount)", sub: "稳定器 \(store.profile.shieldCount)/3", accent: palette.text)
                 }
 
                 VStack(spacing: 9) {
@@ -705,12 +705,12 @@ private struct CyberReportShareCard: View {
     }
 }
 
-private struct ShareImageWrapper: Identifiable {
+struct ShareImageWrapper: Identifiable {
     let id = UUID()
     let image: UIImage
 }
 
-private struct ActivityShareSheet: UIViewControllerRepresentable {
+struct ActivityShareSheet: UIViewControllerRepresentable {
     let items: [Any]
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: items, applicationActivities: nil)

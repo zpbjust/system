@@ -3,7 +3,11 @@ import SwiftUI
 struct MainTerminalView: View {
     @EnvironmentObject var store: AwakeningStore
     @EnvironmentObject var purchaseManager: RCPurchaseManager
+    @ObservedObject private var healthKit = HealthKitManager.shared
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+
+    @State private var showEmergencyModal: Bool = false
+    @State private var crateRewardBanner: String? = nil
 
     @State private var confirmNote: String = ""
     @State private var scanProgress: CGFloat = 0
@@ -79,6 +83,10 @@ struct MainTerminalView: View {
                 }
                 .allowsHitTesting(false)
             }
+            if showEmergencyModal, let dir = store.emergencyDirective {
+                emergencyDirectiveModal(dir)
+                    .zIndex(40)
+            }
         }
         .onAppear {
             startAmbientAnimations()
@@ -117,6 +125,82 @@ struct MainTerminalView: View {
             }
 
             Spacer()
+
+            // Scenario Mode Switcher (Normal / Sprint / Low Battery)
+            Button {
+                let all = ProtocolScenarioMode.allCases
+                if let idx = all.firstIndex(of: store.profile.scenarioMode) {
+                    store.setScenarioMode(all[(idx + 1) % all.count])
+                }
+            } label: {
+                Text(store.profile.scenarioMode.shortBadge)
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .foregroundColor(store.profile.scenarioMode == .lowBattery ? palette.pulse : palette.aura)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(palette.aura.opacity(0.08))
+                    .overlay(Rectangle().stroke(palette.aura.opacity(0.32), lineWidth: 1))
+            }
+
+            // Standalone Free Focus Entry
+            Button {
+                store.openFreeFocus()
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 10))
+                    Text("专注")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundColor(palette.text)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(palette.panel)
+                .overlay(Rectangle().stroke(palette.aura.opacity(0.32), lineWidth: 1))
+            }
+
+            // Operations & Progression Center (Boss / Skills / Detox / Neural Log)
+            Button {
+                store.activeOverlay = .commandCenter
+            } label: {
+                let hasAlert = (store.weeklyBoss.isDefeated && !store.weeklyBoss.rewardClaimed) || store.profile.availableSkillPoints > 0
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill")
+                        .font(.system(size: 10))
+                        .foregroundColor(hasAlert ? palette.pulse : palette.aura)
+                    Text("作战")
+                        .font(.system(size: 10, weight: .semibold))
+                    if hasAlert {
+                        Circle()
+                            .fill(palette.pulse)
+                            .frame(width: 5, height: 5)
+                    }
+                }
+                .foregroundColor(palette.text)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(hasAlert ? palette.pulse.opacity(0.14) : palette.panel)
+                .overlay(Rectangle().stroke((hasAlert ? palette.pulse : palette.aura).opacity(0.45), lineWidth: 1))
+            }
+
+            if let dir = store.emergencyDirective, !dir.crateOpened {
+                Button {
+                    crateRewardBanner = nil
+                    showEmergencyModal = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: dir.isCompleted ? "shippingbox.fill" : "exclamationmark.triangle.fill")
+                            .font(.system(size: 10))
+                        Text(dir.isCompleted ? "开补给箱" : "紧急指令")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .foregroundColor(Color(hex: 0xFF4D6D))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(hex: 0xFF4D6D).opacity(0.16))
+                    .overlay(Rectangle().stroke(Color(hex: 0xFF4D6D).opacity(0.75), lineWidth: 1))
+                }
+            }
 
             Button {
                 SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
@@ -417,15 +501,23 @@ struct MainTerminalView: View {
                     Rectangle().fill(palette.aura).frame(width: 2)
                 }
         } else if store.phase == .brief && mission.status == .accepted {
+            if mission.healthMetric != .none && mission.healthTarget > 0 {
+                healthVerificationStrip(for: mission)
+            }
             countdownHUD(for: mission)
-        } else if store.phase == .brief && mission.status == .pending && mission.durationMinutes > 0 {
-            HStack(spacing: 8) {
-                Image(systemName: "timer")
-                    .font(.system(size: 10))
-                    .foregroundColor(palette.aura)
-                Text("支持面板倒计时 · 默认 \(mission.durationMinutes) 分钟（接取后可自调时长）")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(palette.quiet)
+        } else if store.phase == .brief && mission.status == .pending {
+            if mission.healthMetric != .none && mission.healthTarget > 0 {
+                healthVerificationStrip(for: mission)
+            }
+            if mission.durationMinutes > 0 {
+                HStack(spacing: 8) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 10))
+                        .foregroundColor(palette.aura)
+                    Text("支持面板倒计时 · 默认 \(mission.durationMinutes) 分钟（接取后可自调时长）")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(palette.quiet)
+                }
             }
         }
 
@@ -873,6 +965,139 @@ struct MainTerminalView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.25) {
             activeParticles.removeAll()
             withAnimation(.easeOut(duration: 0.3)) { hostPulse = false }
+        }
+    }
+
+    // MARK: - Apple Health Auto-Verify Strip
+
+    @ViewBuilder
+    private func healthVerificationStrip(for mission: MissionInstance) -> some View {
+        let prog = healthKit.progress(for: mission.healthMetric, target: mission.healthTarget)
+        HStack(spacing: 10) {
+            Image(systemName: prog.reached ? "heart.circle.fill" : "heart.fill")
+                .font(.system(size: 13))
+                .foregroundColor(prog.reached ? palette.aura : Color(hex: 0xFF4D6D))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Apple 健康自动核验 · \(mission.healthMetric.displayName)")
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundColor(palette.quiet)
+                Text("\(mission.healthMetric.formattedValue(prog.current)) / \(mission.healthMetric.formattedValue(mission.healthTarget))")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundColor(prog.reached ? palette.aura : palette.text)
+            }
+
+            Spacer()
+
+            if prog.reached && mission.status != .completed {
+                Button("已达标 · 一键结算 ↗") {
+                    if mission.status == .pending { store.acceptCurrentMission() }
+                    store.completeCurrentMission(note: "Apple 健康自动核验通过（\(mission.healthMetric.formattedValue(prog.current))）")
+                }
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(palette.buttonInk)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(palette.aura)
+            } else {
+                Button(healthKit.isAuthorized ? "刷新健康数据" : "连接 Apple 健康") {
+                    Task {
+                        if healthKit.isAuthorized {
+                            await healthKit.refreshTodayMetrics()
+                        } else {
+                            await healthKit.requestAuthorizationAndRefresh()
+                        }
+                    }
+                }
+                .font(.system(size: 10, weight: .medium))
+                .foregroundColor(palette.aura)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .overlay(Rectangle().stroke(palette.aura.opacity(0.45), lineWidth: 1))
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(palette.panelHigh.opacity(0.85))
+        .overlay(Rectangle().stroke((prog.reached ? palette.aura : Color(hex: 0xFF4D6D)).opacity(0.45), lineWidth: 1))
+    }
+
+    // MARK: - Emergency Directive & Supply Crate Modal
+
+    private func emergencyDirectiveModal(_ dir: EmergencyDirective) -> some View {
+        let alertColor = Color(hex: 0xFF4D6D)
+        let minsLeft = max(0, Int(ceil(dir.expiresAt.timeIntervalSinceNow / 60)))
+        return ZStack {
+            Color.black.opacity(0.75)
+                .ignoresSafeArea()
+                .onTapGesture { showEmergencyModal = false }
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("EMERGENCY DIRECTIVE // 限时紧急指令")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .tracking(1.6)
+                        .foregroundColor(alertColor)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(alertColor.opacity(0.16))
+                        .overlay(Rectangle().stroke(alertColor.opacity(0.6), lineWidth: 1))
+                    Spacer()
+                    if !dir.isCompleted {
+                        Text("剩余 \(minsLeft) 分钟")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundColor(alertColor)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(dir.title)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(palette.text)
+                    Text(dir.detail)
+                        .font(.system(size: 12))
+                        .foregroundColor(palette.text.opacity(0.82))
+                        .lineSpacing(4)
+                }
+
+                if let summary = crateRewardBanner ?? (dir.crateOpened ? dir.rewardSummary : nil) {
+                    Text(summary)
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundColor(palette.aura)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(palette.aura.opacity(0.12))
+                        .overlay(Rectangle().stroke(palette.aura.opacity(0.5), lineWidth: 1))
+                }
+
+                HStack(spacing: 10) {
+                    Button("关闭") {
+                        if dir.crateOpened { store.dismissEmergencyDirective() }
+                        showEmergencyModal = false
+                    }
+                    .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+
+                    Spacer()
+
+                    if !dir.isCompleted {
+                        Button("我已完成 ↗") {
+                            store.completeEmergencyDirective()
+                        }
+                        .buttonStyle(CyberPrimaryButtonStyle(fill: alertColor, ink: palette.buttonInk))
+                    } else if !dir.crateOpened {
+                        Button("开启系统补给箱 🎁") {
+                            crateRewardBanner = store.openSupplyCrate()
+                        }
+                        .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
+                    }
+                }
+            }
+            .padding(18)
+            .frame(width: 360)
+            .background(palette.panel)
+            .overlay(CornerBrackets(aura: palette.aura, pulse: alertColor))
+            .overlay(Rectangle().stroke(alertColor.opacity(0.55), lineWidth: 1))
+            .shadow(color: alertColor.opacity(0.32), radius: 24)
         }
     }
 }
