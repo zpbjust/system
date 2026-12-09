@@ -6,13 +6,37 @@ final class HealthKitManager: ObservableObject {
     static let shared = HealthKitManager()
 
     @Published var isAvailable: Bool = HKHealthStore.isHealthDataAvailable()
-    @Published var isAuthorized: Bool = false
+    // HealthKit never reveals whether a person granted each read permission.
+    @Published private(set) var hasRequestedAuthorization: Bool
+    @Published private(set) var isRequestingAuthorization = false
+    @Published private(set) var isRefreshing = false
+    @Published private(set) var authorizationMessage = "首次连接会请求系统权限；已作过选择时可能不再弹窗。你可以在系统健康 App 中管理权限。"
+    @Published private(set) var authorizationError: String?
     @Published var todayValues: [HealthMetricType: Double] = [:]
     @Published var lastSyncText: String = "未同步"
 
     private let healthStore = HKHealthStore()
 
-    private init() {}
+    private let defaults: UserDefaults
+    private let healthDataAvailable: () -> Bool
+    private let authorizationRequestOverride: (() async throws -> Void)?
+    private let authorizationStatusOverride: (() async throws -> HKAuthorizationRequestStatus)?
+    private let refreshOverride: (() async -> Void)?
+
+    // Default path uses HealthKit; isolated tests can exercise permission outcomes without reading health data.
+    init(defaults: UserDefaults = .standard,
+         availability: @escaping () -> Bool = HKHealthStore.isHealthDataAvailable,
+         authorizationRequest: (() async throws -> Void)? = nil,
+         authorizationStatus: (() async throws -> HKAuthorizationRequestStatus)? = nil,
+         refreshReadings: (() async -> Void)? = nil) {
+        self.defaults = defaults
+        self.healthDataAvailable = availability
+        self.authorizationRequestOverride = authorizationRequest
+        self.authorizationStatusOverride = authorizationStatus
+        self.refreshOverride = refreshReadings
+        self.hasRequestedAuthorization = defaults.bool(forKey: "awakening.health.authorization.requested")
+        self.isAvailable = availability()
+    }
 
     private var readTypes: Set<HKObjectType> {
         var types = Set<HKObjectType>()
@@ -24,23 +48,57 @@ final class HealthKitManager: ObservableObject {
     }
 
     func requestAuthorizationAndRefresh() async {
-        guard HKHealthStore.isHealthDataAvailable() else {
+        guard !isRequestingAuthorization else { return }
+        guard healthDataAvailable() else {
             isAvailable = false
-            lastSyncText = "当前设备不支持 Apple 健康"
+            todayValues = [:]
+            authorizationError = "当前设备不支持 Apple 健康。请在支持健康功能的设备上使用。"
+            authorizationMessage = authorizationError!
+            lastSyncText = "健康数据不可用"
             return
         }
         isAvailable = true
+        isRequestingAuthorization = true
+        authorizationError = nil
+        defer { isRequestingAuthorization = false }
         do {
-            try await healthStore.requestAuthorization(toShare: [], read: readTypes)
-            isAuthorized = true
+            let status: HKAuthorizationRequestStatus
+            if let authorizationStatusOverride = authorizationStatusOverride {
+                status = try await authorizationStatusOverride()
+            } else {
+                status = try await withCheckedThrowingContinuation { continuation in
+                    healthStore.getRequestStatusForAuthorization(toShare: [], read: readTypes) { status, error in
+                        if let error = error { continuation.resume(throwing: error) }
+                        else { continuation.resume(returning: status) }
+                    }
+                }
+            }
+            if let authorizationRequestOverride = authorizationRequestOverride { try await authorizationRequestOverride() }
+            else { try await healthStore.requestAuthorization(toShare: [], read: readTypes) }
+            hasRequestedAuthorization = true
+            defaults.set(true, forKey: "awakening.health.authorization.requested")
+            authorizationMessage = status == .unnecessary
+                ? "系统已有权限选择，因此可能不再弹窗。如需调整，请在系统健康 App 的应用访问权限中检查。"
+                : "授权请求已完成。具体读取权限以你在系统中的选择为准；没有数据不代表已经允许全部权限。"
             await refreshTodayMetrics()
         } catch {
-            lastSyncText = "健康权限未开启"
+            todayValues = [:]
+            authorizationError = error.localizedDescription
+            authorizationMessage = "未能完成健康授权请求：\(error.localizedDescription)。请检查此安装包的健康能力与系统设置后重试。"
+            lastSyncText = "健康连接失败"
         }
     }
 
     func refreshTodayMetrics() async {
-        guard HKHealthStore.isHealthDataAvailable() else { return }
+        guard healthDataAvailable(), hasRequestedAuthorization, !isRefreshing else { return }
+        isRefreshing = true
+        todayValues = [:]
+        defer { isRefreshing = false }
+        if let refreshOverride = refreshOverride {
+            await refreshOverride()
+            lastSyncText = "读取请求已完成，具体权限以系统选择为准。"
+            return
+        }
         let cal = Calendar.current
         let startOfDay = cal.startOfDay(for: Date())
         let now = Date()
@@ -58,11 +116,13 @@ final class HealthKitManager: ObservableObject {
 
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
-        lastSyncText = "已同步 \(formatter.string(from: Date()))"
+        lastSyncText = [s, ex, en, sl].contains(where: { $0 > 0 })
+            ? "已读取 \(formatter.string(from: Date()))"
+            : "未读取到数据：可能没有记录或未允许读取。"
     }
 
     func progress(for metric: HealthMetricType, target: Double) -> (current: Double, ratio: Double, reached: Bool) {
-        guard metric != .none, target > 0 else { return (0, 0, false) }
+        guard metric != .none, target.isFinite, target > 0 else { return (0, 0, false) }
         let current = todayValues[metric] ?? 0
         let ratio = min(1.0, max(0.0, current / target))
         return (current, ratio, current >= target)

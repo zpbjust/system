@@ -110,7 +110,7 @@ struct HistoryMatrixView: View {
                         }
                     }
 
-                    Button("返回终端 ✕") {
+                    Button("返回终端") {
                         store.activeOverlay = .none
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
@@ -238,7 +238,7 @@ struct HistoryMatrixView: View {
                                         .font(.system(size: 11, weight: isToday || isSelected ? .bold : .medium, design: .monospaced))
                                         .foregroundColor(rec?.isAllClear == true ? palette.buttonInk : palette.text)
                                     if let rec = rec, rec.completedCount > 0 || rec.usedShield {
-                                        Text(rec.usedShield ? "护" : (rec.isAllClear ? "✓" : "\(rec.completedCount)/\(rec.totalDailyCount)"))
+                                        Text(rec.usedShield ? "护" : (rec.isAllClear ? "全" : "\(rec.completedCount)/\(rec.totalDailyCount)"))
                                             .font(.system(size: 8, weight: .bold, design: .monospaced))
                                             .foregroundColor(rec.isAllClear ? palette.buttonInk : (rec.usedShield ? palette.pulse : palette.aura))
                                     } else {
@@ -328,7 +328,7 @@ struct HistoryMatrixView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(rec.completedTitles, id: \.self) { t in
-                            Text("✓ \(t)")
+                            Label(t, systemImage: "checkmark")
                                 .font(.system(size: 11))
                                 .foregroundColor(palette.text)
                                 .padding(7)

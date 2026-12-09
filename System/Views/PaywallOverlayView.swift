@@ -54,24 +54,24 @@ struct PaywallOverlayView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
                             perkCard(
-                                title: "🌌 4 大世界观动态终端皮肤",
-                                desc: "解锁黑金星盘、赤红机甲雷达、矩阵数字雨特效与对应桌面图标。",
-                                highlight: true
+                                title: "20 项高阶天赋 & 场景模式",
+                                desc: "解锁暴击双倍、Boss 增伤与护盾天赋，及冲刺 / 低电量保连胜模式。",
+                                highlight: true, icon: "bolt.shield"
                             )
                             perkCard(
-                                title: "🎧 全屏专注桌搭 + 白噪音",
-                                desc: "解锁细雨、太空舱底噪、深海脉冲实时环境音与沉浸倒计时时钟。",
-                                highlight: false
+                                title: "Apple 健康核验 & 无限协议",
+                                desc: "解除 2 条每日协议与 1 条戒断上限，支持步数、运动与睡眠自动打卡。",
+                                highlight: false, icon: "heart.text.square"
                             )
                             perkCard(
-                                title: "♾️ 无限协议、试炼与犒劳",
-                                desc: "解除每日 3 条协议上限，开启阶段主线试炼与无限现实奖励商城。",
-                                highlight: false
+                                title: "4 大世界观皮肤 + 11 种声音",
+                                desc: "解锁黑金星盘、赤红机甲、矩阵数字雨皮肤，与 11 首专注音乐持续播放。",
+                                highlight: false, icon: "sparkles"
                             )
                             perkCard(
-                                title: "☁️ 全年矩阵、iCloud 与护盾",
-                                desc: "全年打卡热力图、战报分享、跨设备同步，每月赠 1 张稳定器。",
-                                highlight: false
+                                title: "周报诊断、全年矩阵与 iCloud",
+                                desc: "解锁 7 日神经诊断、赛博周报长图、365 天矩阵、iCloud 同步与月度稳定器。",
+                                highlight: false, icon: "chart.bar.xaxis"
                             )
                         }
 
@@ -142,7 +142,7 @@ struct PaywallOverlayView: View {
                             .font(.system(size: 9)).foregroundColor(palette.quiet).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
 
-                        Button(purchaseManager.hasPremium ? "已解锁 AWAKENING PRO ✓" : (purchaseManager.isPurchasing ? "正在连接 App Store…" : "立即解锁 AWAKENING PRO ↗")) {
+                        Button(purchaseManager.hasPremium ? "已解锁 AWAKENING PRO" : (purchaseManager.isPurchasing ? "正在连接 App Store…" : "立即解锁 AWAKENING PRO ↗")) {
                             guard !purchaseManager.hasPremium else { return }
                             Task {
                                 do {
@@ -180,18 +180,19 @@ struct PaywallOverlayView: View {
 
     private var returnButtonLabel: String {
         switch store.paywallReturnOverlay {
-        case .settings: return "返回设置 ✕"
-        case .protocols: return "返回协议管理 ✕"
-        case .hostArchive: return "返回档案 ✕"
-        case .store: return "返回商城 ✕"
-        case .history: return "返回日历 ✕"
-        default: return "返回终端 ✕"
+        case .settings: return "返回设置"
+        case .protocols: return "返回协议管理"
+        case .hostArchive: return "返回档案"
+        case .store: return "返回商城"
+        case .history: return "返回日历"
+        case .commandCenter: return "返回作战中心"
+        default: return "返回终端"
         }
     }
 
-    private func perkCard(title: String, desc: String, highlight: Bool) -> some View {
+    private func perkCard(title: String, desc: String, highlight: Bool, icon: String = "sparkles") -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title)
+            Label(title, systemImage: icon)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(palette.text)
             Text(desc)
@@ -219,7 +220,7 @@ struct PrivacyPolicyOverlay: View {
                     Text("隐私政策与数据说明")
                         .font(.system(size: 16, weight: .semibold)).foregroundColor(palette.text)
                     Spacer()
-                    Button("返回会员页面 ✕", action: dismiss)
+                    Button("返回会员页面", action: dismiss)
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                 }
                 if let url = Bundle.main.url(forResource: "awakening_privacy_policy_chinese", withExtension: "html", subdirectory: "Legal") {

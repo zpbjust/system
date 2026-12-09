@@ -133,7 +133,7 @@ struct MainTerminalView: View {
                     store.setScenarioMode(all[(idx + 1) % all.count])
                 }
             } label: {
-                Text(store.profile.scenarioMode.shortBadge)
+                Label(store.profile.scenarioMode.shortBadge, systemImage: store.profile.scenarioMode.symbolName)
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
                     .foregroundColor(store.profile.scenarioMode == .lowBattery ? palette.pulse : palette.aura)
                     .padding(.horizontal, 8)
@@ -992,7 +992,7 @@ struct MainTerminalView: View {
             if prog.reached && mission.status != .completed {
                 Button("已达标 · 一键结算 ↗") {
                     if mission.status == .pending { store.acceptCurrentMission() }
-                    store.completeCurrentMission(note: "Apple 健康自动核验通过（\(mission.healthMetric.formattedValue(prog.current))）")
+                    store.completeCurrentMission(note: "Apple 健康达标核验完成")
                 }
                 .font(.system(size: 10, weight: .bold))
                 .foregroundColor(palette.buttonInk)
@@ -1000,13 +1000,10 @@ struct MainTerminalView: View {
                 .padding(.vertical, 5)
                 .background(palette.aura)
             } else {
-                Button(healthKit.isAuthorized ? "刷新健康数据" : "连接 Apple 健康") {
+                Button(healthKit.isRequestingAuthorization ? "正在请求健康权限…" : "连接 / 检查健康权限") {
                     Task {
-                        if healthKit.isAuthorized {
-                            await healthKit.refreshTodayMetrics()
-                        } else {
-                            await healthKit.requestAuthorizationAndRefresh()
-                        }
+                        await healthKit.requestAuthorizationAndRefresh()
+                        store.showInformation("健康数据访问", message: healthKit.authorizationMessage + "\n" + healthKit.lastSyncText)
                     }
                 }
                 .font(.system(size: 10, weight: .medium))
@@ -1014,6 +1011,7 @@ struct MainTerminalView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .overlay(Rectangle().stroke(palette.aura.opacity(0.45), lineWidth: 1))
+                .disabled(healthKit.isRequestingAuthorization)
             }
         }
         .padding(.horizontal, 10)
@@ -1085,7 +1083,7 @@ struct MainTerminalView: View {
                         }
                         .buttonStyle(CyberPrimaryButtonStyle(fill: alertColor, ink: palette.buttonInk))
                     } else if !dir.crateOpened {
-                        Button("开启系统补给箱 🎁") {
+                        Button("开启系统补给箱 ") {
                             crateRewardBanner = store.openSupplyCrate()
                         }
                         .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))

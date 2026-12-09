@@ -11,12 +11,15 @@ enum CommandCenterTab: String, CaseIterable, Identifiable {
 
 struct SystemCommandCenterView: View {
     @EnvironmentObject var store: AwakeningStore
+    @EnvironmentObject var purchaseManager: RCPurchaseManager
     @State var currentTab: CommandCenterTab = .boss
+    @State var selectedSkillBranch: AttributeType?
 
     // Detox states
     @State private var newDetoxTitle: String = ""
     @State private var relapseTargetID: UUID? = nil
     @State private var relapseReason: String = ""
+    @State private var showDetoxProAlert: Bool = false
 
     // Neural Log states
     @State private var draftEnergy: Int = 4
@@ -67,7 +70,7 @@ struct SystemCommandCenterView: View {
                         }
                     }
 
-                    Button("返回终端 ✕") {
+                    Button("返回终端") {
                         store.activeOverlay = .none
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
@@ -93,6 +96,25 @@ struct SystemCommandCenterView: View {
 
             if let targetID = relapseTargetID {
                 relapseModal(protocolID: targetID)
+            }
+
+            if showDetoxProAlert {
+                CyberAlertOverlay(
+                    badge: "DETOX LIMIT // 权限限制",
+                    title: "免费版最多同时追踪 1 条抗熵戒断协议",
+                    message: "升级高阶觉醒（PRO）可无限添加戒断协议，同步管理多个习惯戒断与里程碑奖励。",
+                    primaryTitle: "解锁 AWAKENING PRO ↗",
+                    cancelTitle: "取消",
+                    palette: palette,
+                    accent: palette.pulse,
+                    onPrimary: {
+                        showDetoxProAlert = false
+                        store.openPaywall(from: .commandCenter)
+                    },
+                    onCancel: {
+                        showDetoxProAlert = false
+                    }
+                )
             }
         }
         .onAppear {
@@ -182,7 +204,7 @@ struct SystemCommandCenterView: View {
                     }
                     .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
                 } else if boss.rewardClaimed {
-                    Text("✓ 本周战利品已领取 · 称号「\(boss.rewardTitle)」")
+                    Text("本周战利品已领取 · 称号「\(boss.rewardTitle)」")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(palette.aura)
                 }
@@ -278,11 +300,27 @@ struct SystemCommandCenterView: View {
             .background(palette.panel)
             .overlay(Rectangle().stroke(palette.aura.opacity(0.28), lineWidth: 1))
 
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button("全部 · \(SkillNodeID.allCases.count)") { selectedSkillBranch = nil }
+                        .foregroundColor(selectedSkillBranch == nil ? palette.aura : palette.quiet)
+                        .accessibilityIdentifier("skill.branch.all")
+                    ForEach(AttributeType.allCases) { branch in
+                        let nodes = SkillNodeID.allCases.filter { $0.branch == branch }
+                        let unlocked = nodes.filter { store.profile.hasSkill($0) }.count
+                        Button("\(branch.rawValue) · \(unlocked)/\(nodes.count)") { selectedSkillBranch = branch }
+                            .foregroundColor(selectedSkillBranch == branch ? palette.aura : palette.quiet)
+                            .accessibilityIdentifier("skill.branch.\(branch.code)")
+                    }
+                }.font(.system(size: 11, weight: .semibold)).padding(.vertical, 5)
+            }
+
             ScrollView {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                    ForEach(SkillNodeID.allCases) { node in
+                    ForEach(SkillNodeID.allCases.filter { selectedSkillBranch == nil || $0.branch == selectedSkillBranch }) { node in
                         let unlocked = store.profile.hasSkill(node)
-                        let canUnlock = !unlocked && store.profile.availableSkillPoints > 0
+                        let proLocked = node.isProOnly && !purchaseManager.hasPremium
+                        let canUnlock = !unlocked && !proLocked && store.profile.availableSkillPoints > 0
                         HStack(spacing: 10) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 6)
@@ -305,6 +343,14 @@ struct SystemCommandCenterView: View {
                                         .padding(.horizontal, 5)
                                         .padding(.vertical, 1)
                                         .background(palette.pulse.opacity(0.14))
+                                    if proLocked {
+                                        Text("PRO")
+                                            .font(.system(size: 8, weight: .bold, design: .monospaced))
+                                            .foregroundColor(palette.pulse)
+                                            .padding(.horizontal, 4)
+                                            .padding(.vertical, 1)
+                                            .overlay(Rectangle().stroke(palette.pulse.opacity(0.5), lineWidth: 1))
+                                    }
                                 }
                                 Text(node.effectSummary)
                                     .font(.system(size: 10))
@@ -317,6 +363,19 @@ struct SystemCommandCenterView: View {
                                 Text("已生效")
                                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                                     .foregroundColor(palette.aura)
+                            } else if proLocked {
+                                Button {
+                                    store.openPaywall(from: .commandCenter)
+                                } label: {
+                                    Label("解锁", systemImage: "lock.fill")
+                                        .font(.system(size: 10, weight: .bold))
+                                        .foregroundColor(palette.pulse)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 6)
+                                        .background(palette.pulse.opacity(0.12))
+                                        .overlay(Rectangle().stroke(palette.pulse.opacity(0.55), lineWidth: 1))
+                                }
+                                .accessibilityIdentifier("skill.activate.\(node.rawValue)")
                             } else {
                                 Button("激活") {
                                     _ = store.unlockSkill(node)
@@ -328,6 +387,7 @@ struct SystemCommandCenterView: View {
                                 .background(canUnlock ? palette.aura : palette.void)
                                 .overlay(Rectangle().stroke(canUnlock ? palette.aura : palette.wire, lineWidth: 1))
                                 .disabled(!canUnlock)
+                                .accessibilityIdentifier("skill.activate.\(node.rawValue)")
                             }
                         }
                         .padding(11)
@@ -354,9 +414,16 @@ struct SystemCommandCenterView: View {
                     .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
 
                 Button("+ 启动抗熵计时") {
+                    store.finishEditing()
                     guard !newDetoxTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-                    store.addDetoxProtocol(title: newDetoxTitle)
-                    newDetoxTitle = ""
+                    guard store.canAddMoreDetoxProtocols(isPro: purchaseManager.hasPremium) else {
+                        showDetoxProAlert = true
+                        return
+                    }
+                    if store.addDetoxProtocol(title: newDetoxTitle) {
+                        newDetoxTitle = ""
+                        store.saveWithFeedback("抗熵协议已保存，计时已开始。")
+                    }
                 }
                 .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
             }
@@ -396,7 +463,7 @@ struct SystemCommandCenterView: View {
                                             Button {
                                                 store.claimDetoxMilestone(protocolID: item.id, hours: h)
                                             } label: {
-                                                Text(claimed ? "✓ \(label)" : (reached ? "领取 \(label)" : label))
+                                                Text(claimed ? "已领 \(label)" : (reached ? "领取 \(label)" : label))
                                                     .font(.system(size: 10, weight: reached && !claimed ? .bold : .regular, design: .monospaced))
                                                     .foregroundColor(claimed ? palette.aura : (reached ? palette.buttonInk : palette.quiet))
                                                     .padding(.horizontal, 9)
@@ -421,7 +488,10 @@ struct SystemCommandCenterView: View {
                                         .overlay(Rectangle().stroke(Color(hex: 0xFF6B81).opacity(0.5), lineWidth: 1))
 
                                         Button("删除") {
-                                            store.deleteDetoxProtocol(item.id)
+                                            store.confirmDeletion(title: "删除抗熵协议「\(item.title)」？", message: "此协议的计时、里程碑和复盘记录会一并删除，无法撤销。") {
+                                                store.deleteDetoxProtocol(item.id)
+                                                store.saveWithFeedback("抗熵协议及其记录已删除。", title: "删除成功")
+                                            }
                                         }
                                         .font(.system(size: 10))
                                         .foregroundColor(palette.quiet)
@@ -462,8 +532,10 @@ struct SystemCommandCenterView: View {
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                     Spacer()
                     Button("记录并重启计时") {
+                        store.finishEditing()
                         store.logDetoxRelapse(protocolID: protocolID, reason: relapseReason)
                         relapseTargetID = nil
+                        store.saveWithFeedback("复盘已保存，抗熵计时已重新开始。")
                     }
                     .buttonStyle(CyberPrimaryButtonStyle(fill: Color(hex: 0xFF6B81), ink: palette.buttonInk))
                 }
@@ -503,7 +575,9 @@ struct SystemCommandCenterView: View {
                         .foregroundColor(palette.quiet)
                     Spacer()
                     Button("归档日志 ↗") {
+                        store.finishEditing()
                         store.saveNeuralLog(energy: draftEnergy, focus: draftFocus, mood: draftMood, note: draftLogNote)
+                        store.saveWithFeedback("今日神经日志已保存。")
                     }
                     .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
                 }
@@ -520,8 +594,12 @@ struct SystemCommandCenterView: View {
                         .font(.system(size: 9, design: .monospaced))
                         .foregroundColor(palette.pulse)
                     Spacer()
-                    Button("生成周报卡 ↗") {
-                        renderWeeklyDiagnosisCard()
+                    Button(purchaseManager.hasPremium ? "生成周报卡 ↗" : "生成周报卡 🔒") {
+                        if purchaseManager.hasPremium {
+                            renderWeeklyDiagnosisCard()
+                        } else {
+                            store.openPaywall(from: .commandCenter)
+                        }
                     }
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundColor(palette.aura)
@@ -559,10 +637,31 @@ struct SystemCommandCenterView: View {
                 .background(palette.void.opacity(0.7))
                 .overlay(Rectangle().stroke(palette.aura.opacity(0.2), lineWidth: 1))
 
-                Text(store.weeklyNeuralDiagnosis)
-                    .font(.system(size: 11))
-                    .foregroundColor(palette.text.opacity(0.88))
-                    .lineSpacing(4)
+                if purchaseManager.hasPremium {
+                    Text(store.weeklyNeuralDiagnosis)
+                        .font(.system(size: 11))
+                        .foregroundColor(palette.text.opacity(0.88))
+                        .lineSpacing(4)
+                } else {
+                    Button {
+                        store.openPaywall(from: .commandCenter)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 11))
+                                .foregroundColor(palette.pulse)
+                            Text("升级 AWAKENING PRO 解锁 7 日状态诊断分析与赛博周报长图 ↗")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(palette.text)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(10)
+                        .background(palette.pulse.opacity(0.10))
+                        .overlay(Rectangle().stroke(palette.pulse.opacity(0.45), lineWidth: 1))
+                    }
+                    .buttonStyle(CyberSoundButtonStyle())
+                }
 
                 Spacer(minLength: 0)
             }

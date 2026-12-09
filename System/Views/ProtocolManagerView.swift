@@ -7,6 +7,7 @@ struct ProtocolManagerView: View {
     @State private var selectedTemplateID: UUID?
     @State private var isCreatingNew: Bool = false
     @State private var showTemplateLibrary: Bool = false
+    @State private var isSavingDraft = false
 
     @State private var draftTitle: String = ""
     @State private var draftShortCode: String = ""
@@ -64,7 +65,7 @@ struct ProtocolManagerView: View {
                         }
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.aura))
 
-                        Button("返回终端 ✕") {
+                        Button("返回终端") {
                             store.activeOverlay = .none
                         }
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
@@ -102,7 +103,7 @@ struct ProtocolManagerView: View {
             if showProLimitAlert {
                 CyberAlertOverlay(
                     badge: "PROTOCOL LIMIT // 权限限制",
-                    title: "免费版最多同时启用 3 条每日协议",
+                    title: "免费版最多同时启用 2 条每日协议",
                     message: "升级高阶觉醒（PRO）可解除每日协议数量上限，或先暂停 / 删除一条旧协议。",
                     primaryTitle: "解锁 AWAKENING PRO ↗",
                     cancelTitle: "取消",
@@ -145,7 +146,7 @@ struct ProtocolManagerView: View {
                                         .font(.system(size: 12, weight: .medium))
                                         .foregroundColor(palette.text)
                                         .lineLimit(1)
-                                    Text("\(tpl.shortCode) · \(tpl.attribute.rawValue) · \(tpl.difficulty.displayName)\(tpl.reminderEnabled ? String(format: " · 🔔 %02d:%02d", tpl.reminderHour, tpl.reminderMinute) : "")")
+                                    Text("\(tpl.shortCode) · \(tpl.attribute.rawValue) · \(tpl.difficulty.displayName)\(tpl.reminderEnabled ? String(format: " · %02d:%02d", tpl.reminderHour, tpl.reminderMinute) : "")")
                                         .font(.system(size: 9, design: .monospaced))
                                         .foregroundColor(palette.quiet)
                                 }
@@ -287,11 +288,14 @@ struct ProtocolManagerView: View {
                         HStack(spacing: 5) {
                             ForEach(HealthMetricType.allCases) { metric in
                                 let on = draftHealthMetric == metric
-                                Button(metric.displayName) {
+                                let locked = metric.isProOnly && !purchaseManager.hasPremium
+                                Button(locked ? "\(metric.displayName) 🔒" : metric.displayName) {
+                                    if locked {
+                                        store.openPaywall(from: .protocols)
+                                        return
+                                    }
                                     draftHealthMetric = metric
-                                    if metric != .none && draftHealthTarget <= 0 {
-                                        draftHealthTarget = metric.defaultTarget
-                                    } else if metric != .none {
+                                    if metric != .none {
                                         draftHealthTarget = metric.defaultTarget
                                     }
                                 }
@@ -341,7 +345,7 @@ struct ProtocolManagerView: View {
                                     draftReminderEnabled.toggle()
                                     SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
                                 } label: {
-                                    Text(draftReminderEnabled ? "🔔 开启" : "🔕 关闭")
+                                    Text(draftReminderEnabled ? "开启" : "关闭")
                                         .font(.system(size: 10, weight: draftReminderEnabled ? .bold : .regular))
                                         .foregroundColor(draftReminderEnabled ? palette.buttonInk : palette.quiet)
                                         .padding(.horizontal, 8)
@@ -405,8 +409,11 @@ struct ProtocolManagerView: View {
 
                             if store.templates.count > 1 {
                                 Button("删除") {
-                                    store.deleteTemplate(current)
-                                    if let next = store.templates.first { loadDraft(from: next) }
+                                    store.confirmDeletion(title: "删除协议「\(current.title)」？", message: "此协议将从列表移除；已有完成记录和成长奖励会保留。") {
+                                        store.deleteTemplate(current)
+                                        if let next = store.templates.first { loadDraft(from: next) }
+                                        store.saveWithFeedback("协议已删除，历史完成记录已保留。", title: "删除成功")
+                                    }
                                 }
                                 .buttonStyle(CyberGhostButtonStyle(border: .red.opacity(0.7), text: .red.opacity(0.9)))
                             }
@@ -414,9 +421,10 @@ struct ProtocolManagerView: View {
 
                         Spacer()
 
-                        Button(isCreatingNew ? "录入新协议 ↗" : "保存修改 ↗") {
+                        Button(isSavingDraft ? "正在保存…" : (isCreatingNew ? "录入新协议" : "保存修改")) {
                             saveDraft()
                         }
+                        .disabled(isSavingDraft)
                         .buttonStyle(CyberPrimaryButtonStyle(fill: palette.aura, ink: palette.buttonInk))
                     }
                 }
@@ -457,7 +465,9 @@ struct ProtocolManagerView: View {
                             if store.canAddMoreProtocols(isPro: purchaseManager.hasPremium) {
                                 var copy = tpl
                                 copy.id = UUID()
-                                store.saveTemplate(copy, isNew: true, isPro: purchaseManager.hasPremium)
+                                if store.saveTemplate(copy, isNew: true, isPro: purchaseManager.hasPremium) {
+                                    store.showSuccess("协议「\(copy.title)」已加入。")
+                                } else { showProLimitAlert = true }
                             } else {
                                 showProLimitAlert = true
                             }
@@ -528,45 +538,65 @@ struct ProtocolManagerView: View {
     }
 
     private func saveDraft() {
+        guard !isSavingDraft else { return }
+        store.finishEditing()
         let title = draftTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return }
-        let short = draftShortCode.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalShort = short.isEmpty ? String(title.prefix(4)) : String(short.prefix(4))
-        let detail = draftDetail.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalDetail = detail.isEmpty ? "完成现实目标后，返回觉醒终端提交自主核验。" : detail
-
-        if isCreatingNew {
-            let newTpl = MissionTemplate(
-                title: title,
-                shortCode: finalShort,
-                detail: finalDetail,
-                objectiveHint: "完成「\(title)」后，返回系统提交核验。",
-                attribute: draftAttribute,
-                difficulty: draftDifficulty,
-                durationMinutes: draftDurationMinutes,
-                healthMetric: draftHealthMetric,
-                healthTarget: draftHealthMetric == .none ? 0 : draftHealthTarget,
-                reminderEnabled: draftReminderEnabled,
-                reminderHour: draftReminderHour,
-                reminderMinute: draftReminderMinute,
-                repeatWeekdays: Array(draftWeekdays).sorted()
-            )
-            store.saveTemplate(newTpl, isNew: true, isPro: purchaseManager.hasPremium)
-            loadDraft(from: newTpl)
-        } else if var existing = store.templates.first(where: { $0.id == selectedTemplateID }) {
-            existing.title = title
-            existing.shortCode = finalShort
-            existing.detail = finalDetail
-            existing.attribute = draftAttribute
-            existing.difficulty = draftDifficulty
-            existing.durationMinutes = draftDurationMinutes
-            existing.healthMetric = draftHealthMetric
-            existing.healthTarget = draftHealthMetric == .none ? 0 : draftHealthTarget
-            existing.reminderEnabled = draftReminderEnabled
-            existing.reminderHour = draftReminderHour
-            existing.reminderMinute = draftReminderMinute
-            existing.repeatWeekdays = Array(draftWeekdays).sorted()
-            store.saveTemplate(existing, isNew: false, isPro: purchaseManager.hasPremium)
+        guard !title.isEmpty else {
+            store.showInformation("请填写协议名称", message: "输入协议名称后再保存。")
+            return
         }
+        let short = draftShortCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let detail = draftDetail.trimmingCharacters(in: .whitespacesAndNewlines)
+        let wasNew = isCreatingNew
+        var value: MissionTemplate
+        if wasNew {
+            value = MissionTemplate(title: title, shortCode: short.isEmpty ? String(title.prefix(4)) : String(short.prefix(4)), detail: detail, objectiveHint: "完成「\(title)」后，返回系统提交核验。", attribute: draftAttribute, difficulty: draftDifficulty)
+        } else if let existing = store.templates.first(where: { $0.id == selectedTemplateID }) {
+            value = existing
+        } else {
+            store.showInformation("协议不存在", message: "此协议可能已被删除，请重新选择。")
+            return
+        }
+        value.title = title
+        value.shortCode = short.isEmpty ? String(title.prefix(4)) : String(short.prefix(4))
+        value.detail = detail.isEmpty ? "完成现实目标后，返回觉醒终端提交自主核验。" : detail
+        value.attribute = draftAttribute
+        value.difficulty = draftDifficulty
+        value.durationMinutes = draftDurationMinutes
+        value.healthMetric = draftHealthMetric
+        value.healthTarget = draftHealthMetric == .none ? 0 : draftHealthTarget
+        value.reminderEnabled = draftReminderEnabled
+        value.reminderHour = draftReminderHour
+        value.reminderMinute = draftReminderMinute
+        value.repeatWeekdays = Array(draftWeekdays).sorted()
+        guard store.saveTemplate(value, isNew: wasNew, isPro: purchaseManager.hasPremium, requestReminderPermission: false) else {
+            store.showInformation("未能保存协议", message: "请检查协议名称、免费版启用额度后重试。")
+            return
+        }
+        loadDraft(from: value)
+        if value.healthMetric != .none || value.reminderEnabled {
+            isSavingDraft = true
+            Task {
+                var note = "协议「\(title)」已保存。"
+                var permissionWarning = false
+                // Serialize system sheets rather than presenting two authorization flows together.
+                if value.reminderEnabled {
+                    let allowed = await NotificationManager.shared.requestPermission()
+                    store.syncNotifications()
+                    if !allowed {
+                        permissionWarning = true
+                        note += "\n通知权限未允许，可在系统设置中开启。"
+                    }
+                }
+                if value.healthMetric != .none {
+                    await HealthKitManager.shared.requestAuthorizationAndRefresh()
+                    note += "\n" + HealthKitManager.shared.authorizationMessage
+                    permissionWarning = permissionWarning || HealthKitManager.shared.authorizationError != nil
+                }
+                isSavingDraft = false
+                if permissionWarning { store.showInformation("协议已保存，请检查权限", message: note) }
+                else { store.showSuccess(note) }
+            }
+        } else { store.showSuccess("协议「\(title)」已保存。") }
     }
 }

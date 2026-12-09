@@ -34,7 +34,7 @@ enum BuiltInCatalog {
         PrologueLine(id: 4, text: "从此刻起，你在现实世界迈出的每一步，都将化作可量化的成长。", spoken: "从此刻起，你在现实世界迈出的每一步，都将化作可量化的成长。", isDing: false, isStrong: false, delaySeconds: 9.2)
     ]
 
-    // MARK: - 4 Initial Awakening Packs (12 Core Daily Protocols)
+    // MARK: - 4 Initial Awakening Packs (2 Core Daily Protocols Each)
     static let packs: [AwakeningPack] = [
         AwakeningPack(
             id: "energy",
@@ -43,8 +43,7 @@ enum BuiltInCatalog {
             subtitle: "恢复身体状态与日常节律，从轻负担动作重启掌控感。",
             templates: [
                 MissionTemplate(title: "阅读 20 分钟", shortCode: "知识拓展", detail: "暂时离开信息流。翻开一本书，为自己留出二十分钟。", objectiveHint: "阅读累计达到 20 分钟后，返回系统提交任务。", attribute: .knowledge, difficulty: .standard, durationMinutes: 20, sortOrder: 0),
-                MissionTemplate(title: "运动 30 分钟", shortCode: "体能唤醒", detail: "让身体重新启动。散步、跑步，或完成一次你喜欢的训练。", objectiveHint: "运动累计达到 30 分钟后，返回系统提交任务。", attribute: .fitness, difficulty: .standard, durationMinutes: 30, sortOrder: 1),
-                MissionTemplate(title: "喝完第一杯水", shortCode: "能量补给", detail: "从一杯水开始，唤醒新的一天。", objectiveHint: "喝完第一杯水后，即可提交完成。", attribute: .vitality, difficulty: .light, durationMinutes: 0, sortOrder: 2)
+                MissionTemplate(title: "运动 30 分钟", shortCode: "体能唤醒", detail: "让身体重新启动。散步、跑步，或完成一次你喜欢的训练。", objectiveHint: "运动累计达到 30 分钟后，返回系统提交任务。", attribute: .fitness, difficulty: .standard, durationMinutes: 30, sortOrder: 1)
             ]
         ),
         AwakeningPack(
@@ -54,8 +53,7 @@ enum BuiltInCatalog {
             subtitle: "适合阅读、输入与深度思考，降低碎片信息干扰。",
             templates: [
                 MissionTemplate(title: "深度阅读 20 分钟", shortCode: "知识拓展", detail: "纸质书、电子书或深度长文均可，专注完成一次高质量输入。", objectiveHint: "完成 20 分钟无打断阅读后提交。", attribute: .knowledge, difficulty: .standard, durationMinutes: 20, sortOrder: 0),
-                MissionTemplate(title: "远离短视频 1 小时", shortCode: "信息降噪", detail: "夺回注意力主权，让大脑从算法推荐中短暂抽离。", objectiveHint: "确认完成 1 小时信息降噪后提交。", attribute: .focus, difficulty: .standard, durationMinutes: 60, sortOrder: 1),
-                MissionTemplate(title: "记录一条今日思考", shortCode: "思维归档", detail: "把脑中闪过的灵感或复盘写下来，形成可沉淀的认知资产。", objectiveHint: "写下至少一句话思考后提交。", attribute: .knowledge, difficulty: .light, durationMinutes: 0, sortOrder: 2)
+                MissionTemplate(title: "远离短视频 1 小时", shortCode: "信息降噪", detail: "夺回注意力主权，让大脑从算法推荐中短暂抽离。", objectiveHint: "确认完成 1 小时信息降噪后提交。", attribute: .focus, difficulty: .standard, durationMinutes: 60, sortOrder: 1)
             ]
         ),
         AwakeningPack(
@@ -65,8 +63,7 @@ enum BuiltInCatalog {
             subtitle: "面向学习备考与项目攻坚，每天拿下最关键的一步。",
             templates: [
                 MissionTemplate(title: "深度专注 25 分钟", shortCode: "深度聚焦", detail: "选定一件核心任务，放下手机专注推进一个番茄钟。", objectiveHint: "完成 25 分钟深度专注后返回核验。", attribute: .focus, difficulty: .standard, durationMinutes: 25, sortOrder: 0),
-                MissionTemplate(title: "推进今日最难的事", shortCode: "攻坚时刻", detail: "先啃最硬的骨头，只要迈出实质性一步即算突破。", objectiveHint: "推进今日核心难题后提交确认。", attribute: .order, difficulty: .challenge, durationMinutes: 30, sortOrder: 1),
-                MissionTemplate(title: "整理桌面 5 分钟", shortCode: "环境校准", detail: "清理物理空间的杂乱，让工作台回归高秩序状态。", objectiveHint: "桌面回归整洁后即可提交。", attribute: .order, difficulty: .light, durationMinutes: 5, sortOrder: 2)
+                MissionTemplate(title: "推进今日最难的事", shortCode: "攻坚时刻", detail: "先啃最硬的骨头，只要迈出实质性一步即算突破。", objectiveHint: "推进今日核心难题后提交确认。", attribute: .order, difficulty: .challenge, durationMinutes: 30, sortOrder: 1)
             ]
         ),
         AwakeningPack(
@@ -76,8 +73,7 @@ enum BuiltInCatalog {
             subtitle: "针对晚睡与高压力状态，先稳住睡眠与情绪底座。",
             templates: [
                 MissionTemplate(title: "睡前 30 分钟远离屏幕", shortCode: "节律修复", detail: "让褪黑素正常分泌，给大脑留出安静降速的过渡期。", objectiveHint: "确认睡前完成屏幕隔离后提交。", attribute: .vitality, difficulty: .standard, durationMinutes: 30, sortOrder: 0),
-                MissionTemplate(title: "户外散步 15 分钟", shortCode: "日光校准", detail: "走出室内接触自然光，重置生物钟与情绪状态。", objectiveHint: "户外步行满 15 分钟后返回提交。", attribute: .fitness, difficulty: .light, durationMinutes: 15, sortOrder: 1),
-                MissionTemplate(title: "冥想或深呼吸 10 分钟", shortCode: "神经降噪", detail: "把注意力拉回呼吸，释放今天累积的紧绷感。", objectiveHint: "完成 10 分钟静心练习后提交。", attribute: .focus, difficulty: .standard, durationMinutes: 10, sortOrder: 2)
+                MissionTemplate(title: "户外散步 15 分钟", shortCode: "日光校准", detail: "走出室内接触自然光，重置生物钟与情绪状态。", objectiveHint: "户外步行满 15 分钟后返回提交。", attribute: .fitness, difficulty: .light, durationMinutes: 15, sortOrder: 1)
             ]
         )
     ]

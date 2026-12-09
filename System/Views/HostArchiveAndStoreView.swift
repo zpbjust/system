@@ -66,7 +66,7 @@ struct HostArchiveAndStoreView: View {
 
                     Spacer()
 
-                    Button("返回终端 ✕") {
+                    Button("返回终端") {
                         store.activeOverlay = .none
                     }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
@@ -389,8 +389,11 @@ struct HostArchiveAndStoreView: View {
                                 .font(.system(size: 10))
                                 .foregroundColor(palette.aura)
                                 Button {
-                                    store.deleteReward(rw)
-                                    if editingReward?.id == rw.id { clearRewardDraft() }
+                                    store.confirmDeletion(title: "删除奖励「\(rw.title)」？", message: "奖励将从商城移除，已有兑换记录会保留。") {
+                                        store.deleteReward(rw)
+                                        if editingReward?.id == rw.id { clearRewardDraft() }
+                                        store.saveWithFeedback("奖励已删除，兑换历史已保留。", title: "删除成功")
+                                    }
                                 } label: {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 9))
@@ -453,16 +456,24 @@ struct HostArchiveAndStoreView: View {
                         .overlay(Rectangle().stroke(palette.aura.opacity(0.35), lineWidth: 1))
 
                     Button(editingReward == nil ? "+ 上架" : "保存修改") {
+                        store.finishEditing()
                         guard let cost = Int(newRewardCost), cost >= 10, cost <= 1_000_000,
                               !newRewardTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                            store.postMessage("请填写奖励名称，以及10至1000000之间的积分。")
+                            store.showInformation("奖励信息不完整", message: "请填写奖励名称，以及10至1000000之间的积分。")
                             return
                         }
                         if let item = editingReward {
-                            if store.updateReward(item, title: newRewardTitle, cost: cost, note: rewardNote) { clearRewardDraft() }
+                            if store.updateReward(item, title: newRewardTitle, cost: cost, note: rewardNote) {
+                                clearRewardDraft()
+                                store.saveWithFeedback("奖励修改已保存。")
+                            }
                         } else if store.canAddMoreRewards(isPro: purchaseManager.hasPremium) {
+                            let before = store.rewards.count
                             store.addReward(title: newRewardTitle, cost: cost, note: rewardNote)
-                            clearRewardDraft()
+                            if store.rewards.count > before {
+                                clearRewardDraft()
+                                store.saveWithFeedback("新奖励已保存到商城。")
+                            }
                         } else {
                             showProRewardLimit = true
                         }

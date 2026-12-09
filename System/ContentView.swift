@@ -60,6 +60,7 @@ struct ContentView: View {
                 }
             }
         }
+        .overlay { SystemDialogOverlay() }
         .frame(width: geometry.size.width / displayScale, height: geometry.size.height / displayScale)
         .scaleEffect(displayScale, anchor: .topLeading)
         .buttonStyle(CyberSoundButtonStyle())
@@ -79,12 +80,16 @@ struct ContentView: View {
                 store.applyProAccess(purchaseManager.hasPremium)
                 Task {
                     await purchaseManager.refreshPurchaseState()
-                    if HealthKitManager.shared.isAuthorized {
+                    if HealthKitManager.shared.hasRequestedAuthorization {
                         await HealthKitManager.shared.refreshTodayMetrics()
                     }
                 }
             }
         }
+        }
+        .dismissKeyboardOnBackgroundTap()
+        .onChange(of: store.activeOverlay) { _ in
+            BackgroundKeyboardDismissalCoordinator.dismissInActiveWindows()
         }
     }
 }

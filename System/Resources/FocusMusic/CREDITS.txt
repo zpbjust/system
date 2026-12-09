@@ -1,0 +1,48 @@
+# 专注声音授权记录
+
+iOS 内置七首专注音乐和四种环境音，来源为 OpenGameArt、incompetech 和 BigSoundBank。八项以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 发布，三项采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。两者均允许商业分发和改编。选曲页底部的“音乐来源与授权”向所有用户展示曲名、作者、原作链接、许可及要求注明的改动。
+
+首批曲目与环境音于 2026-10-09 核验。新增四首会员音乐于 2026-11-24 核验。
+
+## 轻音乐
+
+| App 内名称 | 原作品 | 作者 | 授权 | 原始循环文件 | 原始文件 SHA-256 | App 文件 SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 静谧流光 | [Calm Track](https://opengameart.org/content/calm-track) | pmiller | CC0 | `calm_track-loop.ogg` | `8c49a37fb9ee5994c919d0e43cf397dd990cb7f2c6c1200b9710a8fe942ad969` | `e49ed2cce3dce33e2a19747aac2174520d4c491846bb68ab74fda69a6a9eefed` |
+| 悠闲拍点 | [Benkyou - LoFi - Loop](https://opengameart.org/content/benkyou-lofi-loop) | MonkeyKidGC | CC BY 4.0 | `benkyou-loop.ogg` | `d55887d2fc76852d3bd5e710e2b3153eb8f1508bfb398f62a2f064fc1bf37649` | `edc86d0e3cba05db8c3b89c77650c8e6661fcb48e169fa8109697c575c30c5c0` |
+| 勿忘我 | [Forget Me Not](https://opengameart.org/content/forget-me-not) | Kistol | CC0 | `forget_me_not_in_f_major_looped.ogg` | `2b9b9fc512c34d52b999ed1fd7e01f960f830f3defc5d2241f6e02f8be81ef77` | `e9324ba311d1694cb153c34f6e34294ede63627d6d05524621579f0c8aba7209` |
+
+以上三首为首批曲目。原始循环文件由系统编码器转为 320 kbit/s AAC-LC/M4A，保留原来的音乐结构和首尾。
+
+### 新增会员曲目
+
+| App 内名称 | 原作品及发布页 | 作者 | 许可 | 原始录音下载 | 原始文件 SHA-256 | App 文件 SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 篝火吉他 | [A Small Fire Will Do (Calming Loop)](https://opengameart.org/content/a-small-fire-will-do-calming-loop) | Cal McEachern（Trex0n） | CC0 | [WAV](https://opengameart.org/sites/default/files/a_small_fire_will_do.wav) | `1cb42057e724224d6047f651b95598f5c094caaaba47f6430dd5d540c09c4414` | `5925da6c30763cd100276e5f77e9caba68a06328d540d5ed3b5ab6a8495bb391` |
+| 微光琴声 | [Cursed Light](https://opengameart.org/content/cursed-light) | Cethiel | CC0 | [FLAC](https://opengameart.org/sites/default/files/Cursed%20Light%20-%20Lossless%20FLAC_0.flac) | `5f96aa941e7f31f8d26cf76b49c3422d0701cf2a29bf6ad34d6808e58d7ac90d` | `e9437ded9dad83617d8318731ca03a278f0d35154be8f19b082a731effddb209` |
+| 静思即兴 | [Meditation Impromptu 01](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163) | Kevin MacLeod（incompetech.com） | CC BY 4.0 | [MP3](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3) | `ac1332a12fe020cbeee206c7f33a82e29109d5ce63636e3302454e3bdfc36187` | `99249c960e4b9df0287f1c6cefebfbda4d4832ded635e89645fd324aeb95031c` |
+| 风过原野 | [Windswept](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100757) | Kevin MacLeod（incompetech.com） | CC BY 4.0 | [MP3](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Windswept.mp3) | `0d7445201046bf536e9982c56a8b068d3c4bda18d01817edc6610b4a6a46e706` | `805792aba018f589a7f65c5534439c329c8566f01f157cbab5b9dd8f564efe69` |
+
+《篝火吉他》保留作者的 64 秒循环，仅调整增益（+0.23 dB）。《微光琴声》保留完整的 48.94 秒乐句，降低增益（−6.49 dB），平移循环起点并在边界作毫秒级淡化。两首均转为 160 kbit/s 立体声 AAC-LC。
+
+《静思即兴》截取原录音的 34.028–202.828 秒，用 1.10 秒交叉淡化衔接乐句，增益为 −0.4 dB，循环时长为 167.70 秒。《风过原野》截取 18.803–166.103 秒，用 1.45 秒交叉淡化，增益为 −4.8 dB，循环时长为 145.85 秒。两首均平移循环起点，并转为 144 kbit/s 立体声 AAC-LC。
+
+## 环境音
+
+| App 内名称 | 原作品 | 作者 | 授权 | 下载文件 | 原始文件 SHA-256 | App 文件 SHA-256 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 远雷雨声 | [Rain and Thunder #2](https://bigsoundbank.com/rain-and-storm-2-s0740.html) | Joseph SARDIN | CC0 | `0740.flac` | `622bb951b18034aaf8d933c79aeedf3228dd2a762b2516458101015a32a04a63` | `f57eecb5a894e783ef3d6bba823c98e349eed3d2d03b297129f56de80ec8a882` |
+| 轻柔雨声 | [Rain on Puddle](https://bigsoundbank.com/rain-on-puddle-s1290.html) | Joseph SARDIN | CC0 | `1290.flac` | `8fd772dd6b086889867e65717c59599fdce90d85b7b10b6a23764427c346b8bb` | `0c292f0856cd0c3b36450a6331615b05f480732057a3d074e56c07035f60a9b1` |
+| 温暖壁炉 | [Fireplace #1](https://bigsoundbank.com/fireplace-1-s0030.html) | Joseph SARDIN | CC0 | `0030.ogg` | `f65df63da578eacdf0105f228934e10143d5bef17c9a7df63a4218e3bb661345` | `ce11454323bbcfdb124b5bc8c3b24d3597e2b585e348628eac546f378e327c84` |
+| 安静翻书 | [Book Flip Sounds](https://opengameart.org/content/book-flip-sounds) | Voltiment555 | CC0 | `BookFlip_SFX.zip` | `aa59a4f7a1f0aa1d1cbcb9561cf1120f2cc66a07ff49b7cc7dc8810ccb9646fe` | `fce5b8dde60f4057250dfd9af5c39be3ba6683d02b92db6306aaf526d5e6491e` |
+
+三段自然环境录音沿用已有的响度统一和 3 秒首尾交叉衔接，打包为 128 kbit/s 单声道 AAC-LC/M4A。本轮仅转码压缩并保留有效帧元数据，未改变实际波形长度、声道或采样率。“安静翻书”由原始 CC0 翻书样本按不规则间隔排列成 240 秒音轨，使锁屏和后台播放保持稳定；没有添加第三方背景录音或合成声音。
+
+App 使用 `AVAudioPlayer.numberOfLoops = -1` 连续播放用户选择的专注声音。
+
+核验 App 文件：
+
+```sh
+shasum -a 256 deskpet/deskpet/Audio/FocusMusic/*
+python3 scripts/verify_focus_music.py  # 需要 ffmpeg 和 ffprobe
+```

@@ -7,6 +7,7 @@ struct FocusModeOverlayView: View {
 
     @State private var ringSpin: Double = 0
     @State private var innerSpin: Double = 0
+    @State private var showMusicCredits = false
 
     private var palette: CyberPalette { store.palette }
     private var reduceMotion: Bool { systemReduceMotion || store.profile.reducedMotion }
@@ -52,7 +53,7 @@ struct FocusModeOverlayView: View {
                     Text("今日专注 \(store.todayFocusMinutes)m · 累计 \(String(format: "%.1f", Double(store.totalFocusMinutes) / 60.0))h")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundColor(palette.quiet)
-                    Button("退出全屏 ✕") {
+                    Button("退出全屏") {
                         store.setAmbientSound(.off)
                         store.activeOverlay = .none
                     }
@@ -133,38 +134,16 @@ struct FocusModeOverlayView: View {
                             }
                         }
 
-                        // Ambient White Noise Picker
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("环境白噪音（本地实时合成）")
-                                .font(.system(size: 10))
-                                .foregroundColor(palette.quiet)
-                            HStack(spacing: 6) {
-                                ForEach(AmbientSoundType.allCases) { sound in
-                                    let locked = sound.isProOnly && !purchaseManager.hasPremium
-                                    let active = store.ambientSound == sound
-                                    Button {
-                                        if locked {
-                                            store.openPaywall(from: .focusMode)
-                                        } else {
-                                            store.setAmbientSound(sound)
-                                            SensoryEngine.shared.tapLight(enabled: store.profile.enableHaptics)
-                                        }
-                                    } label: {
-                                        HStack(spacing: 4) {
-                                            Image(systemName: sound.iconName)
-                                                .font(.system(size: 10))
-                                            Text(locked ? "\(sound.displayName) 🔒" : sound.displayName)
-                                                .font(.system(size: 10, weight: active ? .bold : .regular))
-                                        }
-                                        .foregroundColor(active ? palette.buttonInk : palette.text)
-                                        .padding(.horizontal, 9)
-                                        .padding(.vertical, 6)
-                                        .background(active ? palette.aura : palette.panel)
-                                        .overlay(Rectangle().stroke(active ? palette.aura : palette.aura.opacity(0.32), lineWidth: 1))
-                                    }
-                                    .buttonStyle(CyberSoundButtonStyle())
-                                }
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text(store.previewingFocusSound.map { "试听：\($0.displayName) · 15秒" } ?? "专注音乐 · 离线循环")
+                                    .font(.system(size: 10)).foregroundColor(palette.quiet)
+                                Spacer()
+                                Button("音乐来源") { showMusicCredits = true }
+                                    .font(.system(size: 10)).foregroundColor(palette.pulse)
                             }
+                            musicRow("环境音", sounds: AmbientSoundType.ambientSounds)
+                            musicRow("轻音乐", sounds: AmbientSoundType.musicTracks)
                         }
 
                         // Primary Controls
@@ -194,6 +173,8 @@ struct FocusModeOverlayView: View {
                                     store.completeFreeFocusEarly()
                                 }
                                 .buttonStyle(CyberGhostButtonStyle(border: palette.pulse, text: palette.pulse))
+                                .disabled(!store.canSettleFreeFocus)
+                                .opacity(store.canSettleFreeFocus ? 1 : 0.45)
                             } else {
                                 Button("完成并结算 ↗") {
                                     store.setAmbientSound(.off)
@@ -222,5 +203,74 @@ struct FocusModeOverlayView: View {
         .onDisappear {
             store.setAmbientSound(.off)
         }
+        .sheet(isPresented: $showMusicCredits) { musicCredits }
+    }
+
+    private func musicRow(_ title: String, sounds: [AmbientSoundType]) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(.system(size: 9)).foregroundColor(palette.quiet).frame(width: 30)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(sounds) { sound in
+                        let locked = sound.isProOnly && !purchaseManager.hasPremium
+                        let active = store.ambientSound == sound
+                        HStack(spacing: 4) {
+                            Button {
+                                if locked { store.openPaywall(from: .focusMode) }
+                                else { store.setAmbientSound(sound) }
+                            } label: {
+                                HStack(spacing: 4) { Label(sound.displayName, systemImage: sound.iconName); if locked { Image(systemName: "lock.fill") } }
+                                    .font(.system(size: 10, weight: active ? .bold : .regular))
+                                    .foregroundColor(active ? palette.buttonInk : palette.text)
+                                    .padding(.horizontal, 8).padding(.vertical, 5)
+                                    .background(active ? palette.aura : palette.panel)
+                                    .overlay(Rectangle().stroke(palette.aura.opacity(0.4), lineWidth: 1))
+                            }
+                            .buttonStyle(CyberSoundButtonStyle())
+                            .accessibilityIdentifier("focus.music.\(sound.rawValue)")
+                            if sound != .off {
+                                Button(store.previewingFocusSound == sound ? "停止" : "试听") {
+                                    store.previewFocusSound(sound)
+                                }
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(store.previewingFocusSound == sound ? palette.pulse : palette.aura)
+                                .padding(.horizontal, 6).padding(.vertical, 5)
+                                .overlay(Rectangle().stroke(palette.aura.opacity(0.3), lineWidth: 1))
+                                .accessibilityLabel("\(sound.displayName)\(store.previewingFocusSound == sound ? "停止试听" : "试听15秒")")
+                                .accessibilityIdentifier("focus.preview.\(sound.rawValue)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var musicCredits: some View {
+        ZStack {
+            palette.panel.ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("音乐来源与授权").font(.headline).foregroundColor(palette.text)
+                    Spacer()
+                    Button("返回专注") { showMusicCredits = false }.foregroundColor(palette.aura)
+                }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(AmbientSoundType.allCases.filter { $0 != .off }) { sound in
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("\(sound.displayName) · \(sound.author)").font(.subheadline).foregroundColor(palette.text)
+                                HStack {
+                                    if let source = sound.sourceURL { Link("原作品", destination: source) }
+                                    if let license = sound.licenseURL { Link(sound.licenseName, destination: license) }
+                                }.font(.caption).tint(palette.aura)
+                                Text(sound.changes).font(.caption).foregroundColor(palette.quiet)
+                            }
+                            Divider().overlay(palette.quiet.opacity(0.2))
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }.padding(24)
+        }.preferredColorScheme(.dark)
     }
 }

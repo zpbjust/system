@@ -4,31 +4,53 @@ import UIKit
 
 enum AmbientSoundType: String, CaseIterable, Identifiable {
     case off = "off"
-    case rain = "rain"
-    case starship = "starship"
-    case deepSea = "deep_sea"
+    case distantThunder
+    case rain
+    case fireplace
+    case pageTurning
+    case morningCalm
+    case gentleWisdom
+    case winterDust
+    case smallFire
+    case meditationImpromptu
+    case windswept
+    case cursedLight
 
     var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .off: return "静音"
-        case .rain: return "细雨白噪"
-        case .starship: return "太空舱底噪"
-        case .deepSea: return "深海脉冲"
-        }
-    }
-
-    var iconName: String {
-        switch self {
-        case .off: return "speaker.slash"
-        case .rain: return "cloud.rain"
-        case .starship: return "sparkles"
-        case .deepSea: return "water.waves"
-        }
-    }
-
+    static let ambientSounds: [Self] = [.off, .distantThunder, .rain, .fireplace, .pageTurning]
+    static let musicTracks: [Self] = [.morningCalm, .gentleWisdom, .winterDust, .smallFire, .meditationImpromptu, .windswept, .cursedLight]
     var isProOnly: Bool { self != .off }
+    static func isSupportedHistoryValue(_ raw: String) -> Bool {
+        Self(rawValue: raw) != nil || ["starship", "deep_sea"].contains(raw)
+    }
+    private var metadata: (title: String, file: String, icon: String, volume: Float, author: String, source: String, license: String, changes: String) {
+        switch self {
+        case .off: return ("静音", "", "speaker.slash", 0, "", "", "", "")
+        case .distantThunder: return ("远雷雨声", "focus-distant-thunder", "cloud.bolt.rain", 0.28, "Joseph SARDIN", "https://bigsoundbank.com/rain-and-storm-2-s0740.html", "CC0", "响度统一、循环交叉衔接与AAC转码。")
+        case .rain: return ("轻柔雨声", "focus-gentle-rain", "cloud.rain", 0.34, "Joseph SARDIN", "https://bigsoundbank.com/rain-on-puddle-s1290.html", "CC0", "响度统一、循环交叉衔接与AAC转码。")
+        case .fireplace: return ("温暖壁炉", "focus-fireplace", "flame", 0.34, "Joseph SARDIN", "https://bigsoundbank.com/fireplace-1-s0030.html", "CC0", "响度统一、循环交叉衔接与AAC转码。")
+        case .pageTurning: return ("安静翻书", "focus-page-turning", "book", 0.64, "Voltiment555", "https://opengameart.org/content/book-flip-sounds", "CC0", "原始翻书样本按不规则间隔编排为240秒音轨，AAC转码。")
+        case .morningCalm: return ("静谧流光", "focus-morning-calm", "sparkles", 0.22, "pmiller", "https://opengameart.org/content/calm-track", "CC0", "保留音乐结构和循环首尾，AAC转码。")
+        case .gentleWisdom: return ("悠闲拍点", "focus-gentle-wisdom", "headphones", 0.22, "MonkeyKidGC", "https://opengameart.org/content/benkyou-lofi-loop", "CC BY 4.0", "原作 Benkyou - LoFi - Loop；保留音乐结构和循环首尾，转为320 kbit/s AAC-LC/M4A。")
+        case .winterDust: return ("勿忘我", "focus-winter-dust", "pianokeys", 0.22, "Kistol", "https://opengameart.org/content/forget-me-not", "CC0", "保留音乐结构和循环首尾，AAC转码。")
+        case .smallFire: return ("篝火吉他", "focus-small-fire", "guitars", 0.22, "Cal McEachern（Trex0n）", "https://opengameart.org/content/a-small-fire-will-do-calming-loop", "CC0", "保留64秒循环，增益+0.23 dB，AAC转码。")
+        case .meditationImpromptu: return ("静思即兴", "focus-meditation-impromptu", "pianokeys", 0.22, "Kevin MacLeod（incompetech.com）", "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100163", "CC BY 4.0", "原作 Meditation Impromptu 01；截取34.028至202.828秒，1.10秒交叉淡化，增益-0.4 dB，平移循环起点，转为144 kbit/s AAC-LC。")
+        case .windswept: return ("风过原野", "focus-windswept", "wind", 0.22, "Kevin MacLeod（incompetech.com）", "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100757", "CC BY 4.0", "原作 Windswept；截取18.803至166.103秒，1.45秒交叉淡化，增益-4.8 dB，平移循环起点，转为144 kbit/s AAC-LC。")
+        case .cursedLight: return ("微光琴声", "focus-cursed-light", "moon.stars", 0.22, "Cethiel", "https://opengameart.org/content/cursed-light", "CC0", "完整48.94秒乐句，增益-6.49 dB，平移循环起点、边界淡化，AAC转码。")
+        }
+    }
+    var displayName: String { metadata.title }
+    var resourceName: String? { self == .off ? nil : metadata.file }
+    var iconName: String { metadata.icon }
+    var playbackVolume: Float { metadata.volume }
+    var author: String { metadata.author }
+    var sourceURL: URL? { URL(string: metadata.source) }
+    var licenseName: String { metadata.license }
+    var licenseURL: URL? {
+        guard self != .off else { return nil }
+        return URL(string: licenseName == "CC0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "https://creativecommons.org/licenses/by/4.0/")
+    }
+    var changes: String { metadata.changes }
 }
 
 enum VoiceClipKey: String, CaseIterable {
@@ -119,7 +141,7 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
     private var clickPlayerNode = AVAudioPlayerNode()
-    private var ambientPlayerNode = AVAudioPlayerNode()
+    private var ambientMusicPlayer: AVAudioPlayer?
     private var clickBuffer: AVAudioPCMBuffer?
     private(set) var currentAmbientSound: AmbientSoundType = .off
     private var isAudioEngineReady = false
@@ -145,11 +167,9 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private func setupAudioEngine() {
         audioEngine.attach(playerNode)
         audioEngine.attach(clickPlayerNode)
-        audioEngine.attach(ambientPlayerNode)
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
         audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: format)
         audioEngine.connect(clickPlayerNode, to: audioEngine.mainMixerNode, format: format)
-        audioEngine.connect(ambientPlayerNode, to: audioEngine.mainMixerNode, format: format)
         clickBuffer = makeButtonClickBuffer(format: format)
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
@@ -238,64 +258,36 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         playerNode.play()
     }
 
-    // MARK: - Local Ambient White-Noise Synthesizer (Zero External Audio Files)
+    // MARK: - Bundled Focus Music
 
-    func setAmbientSound(_ type: AmbientSoundType) {
-        currentAmbientSound = type
-        ambientPlayerNode.stop()
-        guard type != .off else { return }
+    var isAmbientSoundPlaying: Bool { ambientMusicPlayer?.isPlaying == true }
 
-        if !audioEngine.isRunning {
-            try? audioEngine.start()
+    @discardableResult
+    func setAmbientSound(_ type: AmbientSoundType) -> Bool {
+        if currentAmbientSound == type, isAmbientSoundPlaying { return true }
+        stopAmbientSound()
+        guard type != .off else { return true }
+        guard let name = type.resourceName,
+              let url = Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "FocusMusic") else { return false }
+        do {
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.numberOfLoops = -1
+            player.volume = type.playbackVolume
+            player.prepareToPlay()
+            try AVAudioSession.sharedInstance().setActive(true)
+            guard player.play() else { return false }
+            ambientMusicPlayer = player
+            currentAmbientSound = type
+            return true
+        } catch {
+            return false
         }
-        guard isAudioEngineReady,
-              let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1) else { return }
-
-        let sampleRate = 44_100.0
-        let duration = 4.0
-        let count = Int(sampleRate * duration)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
-              let ch = buffer.floatChannelData?[0] else { return }
-        buffer.frameLength = AVAudioFrameCount(count)
-
-        var lastOut = 0.0
-        var lastOut2 = 0.0
-        for i in 0..<count {
-            let t = Double(i) / sampleRate
-            // Seamless crossfade envelope at loop edges
-            let edgeFade = min(1.0, min(t / 0.08, (duration - t) / 0.08))
-            let white = Double.random(in: -1.0...1.0)
-            var sample = 0.0
-
-            switch type {
-            case .off:
-                sample = 0
-            case .rain:
-                // Soft low-pass filtered rain patter
-                lastOut = 0.88 * lastOut + 0.12 * white
-                sample = lastOut * 0.18
-            case .starship:
-                // Warm sci-fi cabin low hum + gentle air circulation
-                lastOut = 0.965 * lastOut + 0.035 * white
-                let drone = sin(2.0 * .pi * 62.0 * t) * 0.055 + sin(2.0 * .pi * 93.0 * t) * 0.025
-                sample = lastOut * 0.14 + drone
-            case .deepSea:
-                // Slow breathing ocean swell
-                lastOut = 0.94 * lastOut + 0.06 * white
-                lastOut2 = 0.97 * lastOut2 + 0.03 * lastOut
-                let swell = 0.55 + 0.45 * sin(2.0 * .pi * 0.25 * t)
-                sample = lastOut2 * 0.28 * swell
-            }
-            ch[i] = Float(sample * edgeFade)
-        }
-
-        ambientPlayerNode.scheduleBuffer(buffer, at: nil, options: [.loops], completionHandler: nil)
-        ambientPlayerNode.play()
     }
 
     func stopAmbientSound() {
+        ambientMusicPlayer?.stop()
+        ambientMusicPlayer = nil
         currentAmbientSound = .off
-        ambientPlayerNode.stop()
     }
 
     // MARK: - System Voice Narration (Bundled AI Voice Pack -> AVSpeechSynthesizer Fallback)

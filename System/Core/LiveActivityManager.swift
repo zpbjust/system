@@ -8,6 +8,16 @@ import ActivityKit
 final class LiveActivityManager {
     static let shared = LiveActivityManager()
     private init() {}
+    private var pendingOperation: Task<Void, Never>?
+
+    // Keep ending the old session ahead of creating or updating the next one.
+    private func enqueue(_ operation: @escaping @MainActor () async -> Void) {
+        let previous = pendingOperation
+        pendingOperation = Task { @MainActor in
+            await previous?.value
+            await operation()
+        }
+    }
 
     func startOrUpdateFocusActivity(
         title: String,
@@ -41,19 +51,25 @@ final class LiveActivityManager {
             themeHex: themeHex
         )
 
-        if let existing = Activity<AwakeningFocusAttributes>.activities.first {
-            Task {
+        enqueue {
+            if let existing = Activity<AwakeningFocusAttributes>.activities.first,
+               existing.attributes.isFreeFocus == isFreeFocus {
                 if #available(iOS 16.2, *) {
                     await existing.update(ActivityContent(state: state, staleDate: endDate.addingTimeInterval(60)))
                 } else {
                     await existing.update(using: state)
                 }
+                return
             }
-        } else {
-            let attributes = AwakeningFocusAttributes(
-                sessionID: UUID().uuidString,
-                isFreeFocus: isFreeFocus
-            )
+            // Session kind is immutable ActivityAttributes, so switching kind needs a new activity.
+            for activity in Activity<AwakeningFocusAttributes>.activities {
+                if #available(iOS 16.2, *) {
+                    await activity.end(nil, dismissalPolicy: .immediate)
+                } else {
+                    await activity.end(dismissalPolicy: .immediate)
+                }
+            }
+            let attributes = AwakeningFocusAttributes(sessionID: UUID().uuidString, isFreeFocus: isFreeFocus)
             do {
                 if #available(iOS 16.2, *) {
                     _ = try Activity<AwakeningFocusAttributes>.request(
@@ -62,11 +78,7 @@ final class LiveActivityManager {
                         pushType: nil
                     )
                 } else {
-                    _ = try Activity<AwakeningFocusAttributes>.request(
-                        attributes: attributes,
-                        contentState: state,
-                        pushType: nil
-                    )
+                    _ = try Activity<AwakeningFocusAttributes>.request(attributes: attributes, contentState: state, pushType: nil)
                 }
             } catch {
                 // Gracefully ignore when Live Activities are unavailable or restricted.
@@ -78,7 +90,7 @@ final class LiveActivityManager {
     func endAllFocusActivities() {
         #if canImport(ActivityKit)
         guard #available(iOS 16.1, *) else { return }
-        Task {
+        enqueue {
             for activity in Activity<AwakeningFocusAttributes>.activities {
                 if #available(iOS 16.2, *) {
                     await activity.end(nil, dismissalPolicy: .immediate)

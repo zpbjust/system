@@ -28,7 +28,8 @@ final class CloudPersistenceManager {
             description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
 
             // Enable CloudKit when running with valid iCloud entitlements; gracefully fall back locally otherwise.
-            if UserDefaults.standard.bool(forKey: "awakening.cloud.pro.enabled"), FileManager.default.ubiquityIdentityToken != nil {
+            if UserDefaults.standard.bool(forKey: "awakening.cloud.pro.enabled"),
+               UserDefaults.standard.bool(forKey: "awakening.cloud.user.enabled"), FileManager.default.ubiquityIdentityToken != nil {
                 description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
                     containerIdentifier: "iCloud.com.zpbjust.system"
                 )
@@ -41,7 +42,7 @@ final class CloudPersistenceManager {
 
         container.loadPersistentStores { [weak self] _, error in
             if let error = error {
-                print("⚠️ CoreData store load warning (falling back to UserDefaults): \(error.localizedDescription)")
+                print("CoreData store load warning (falling back to UserDefaults): \(error.localizedDescription)")
                 self?.isCloudSyncActive = false
             }
         }
@@ -144,12 +145,13 @@ final class CloudPersistenceManager {
         return bestSnapshot
     }
 
-    func saveSnapshot(_ snapshot: AwakeningSnapshot) {
+    @discardableResult
+    func saveSnapshot(_ snapshot: AwakeningSnapshot) -> Bool {
         var mutable = snapshot
         mutable.updatedAt = Date()
 
         let encoder = JSONEncoder()
-        guard let data = try? encoder.encode(mutable) else { return }
+        guard let data = try? encoder.encode(mutable) else { return false }
 
         // Always persist local fallback immediately
         UserDefaults.standard.set(data, forKey: localFallbackKey)
@@ -181,6 +183,7 @@ final class CloudPersistenceManager {
 
         // Write lightweight WidgetKit snapshot to App Group
         saveWidgetSnapshot(from: mutable)
+        return UserDefaults.standard.data(forKey: localFallbackKey) == data
     }
 
     private func saveWidgetSnapshot(from snapshot: AwakeningSnapshot) {
@@ -188,7 +191,7 @@ final class CloudPersistenceManager {
         let done = dailies.filter { $0.status == .completed }.count
         let pending = dailies.filter { $0.status != .completed }.map(\.title)
         let widgetData = WidgetSnapshot(
-            hasProAccess: UserDefaults.standard.bool(forKey: "awakening.cloud.pro.enabled"),
+            hasProAccess: UserDefaults.standard.bool(forKey: "awakening.pro.access.cached"),
             themeID: snapshot.profile.themeID.rawValue,
             codename: snapshot.profile.codename,
             level: snapshot.profile.level,

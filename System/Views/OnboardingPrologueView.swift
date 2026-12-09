@@ -49,7 +49,7 @@ struct OnboardingPrologueView: View {
                             }
                             store.save()
                         } label: {
-                            Text(store.profile.enableVoice ? "🔊 语音：开" : "🔇 语音：关")
+                            Label(store.profile.enableVoice ? "语音：开" : "语音：关", systemImage: store.profile.enableVoice ? "speaker.wave.2" : "speaker.slash")
                         }
                         .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
 
@@ -61,7 +61,7 @@ struct OnboardingPrologueView: View {
                         }
 
                         if store.profile.hasCompletedOnboarding {
-                            Button("返回终端 ✕") {
+                            Button("返回终端") {
                                 cancelPrologue()
                                 store.activeOverlay = .none
                             }

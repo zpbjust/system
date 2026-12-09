@@ -542,11 +542,21 @@ enum ProtocolScenarioMode: String, CaseIterable, Codable, Identifiable {
 
     var shortBadge: String {
         switch self {
-        case .normal: return "⚡ 标准"
-        case .sprint: return "🔥 冲刺"
-        case .lowBattery: return "🔋 休养"
+        case .normal: return "标准"
+        case .sprint: return "冲刺"
+        case .lowBattery: return "休养"
         }
     }
+
+    var symbolName: String {
+        switch self {
+        case .normal: return "bolt"
+        case .sprint: return "flame"
+        case .lowBattery: return "battery.25"
+        }
+    }
+
+    var isProOnly: Bool { self != .normal }
 
     var description: String {
         switch self {
@@ -565,6 +575,7 @@ enum HealthMetricType: String, CaseIterable, Codable, Identifiable {
     case sleepHours = "sleep_hours"
 
     var id: String { rawValue }
+    var isProOnly: Bool { self != .none }
 
     var displayName: String {
         switch self {
@@ -617,7 +628,24 @@ enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
     case detoxWill = "detox_will"
     case supplyLuck = "supply_luck"
 
+    case neuralScholar = "neural_scholar"
+    case questInsight = "quest_insight"
+    case knowledgeLink = "knowledge_link"
+    case challengeDrive = "challenge_drive"
+    case executeFinisher = "execute_finisher"
+    case lightStep = "light_step"
+    case gentleRecovery = "gentle_recovery"
+    case detoxResonance = "detox_resonance"
+    case deepWork = "deep_work"
+    case focusEconomy = "focus_economy"
+    case fullClearBounty = "full_clear_bounty"
+    case steadfastWill = "steadfast_will"
+
     var id: String { rawValue }
+
+    var isProOnly: Bool {
+        self != .morningProtocol && self != .flowAmplifier
+    }
 
     var title: String {
         switch self {
@@ -629,6 +657,18 @@ enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
         case .focusMastery: return "深度心流"
         case .detoxWill: return "抗熵意志"
         case .supplyLuck: return "奇遇雷达"
+        case .neuralScholar: return "神经研习"
+        case .questInsight: return "试炼洞察"
+        case .knowledgeLink: return "博闻强识"
+        case .challengeDrive: return "迎难而上"
+        case .executeFinisher: return "破势追击"
+        case .lightStep: return "轻盈起步"
+        case .gentleRecovery: return "低耗恢复"
+        case .detoxResonance: return "抗熵共鸣"
+        case .deepWork: return "深潜专注"
+        case .focusEconomy: return "心流回馈"
+        case .fullClearBounty: return "完美闭环"
+        case .steadfastWill: return "恒心律动"
         }
     }
 
@@ -639,6 +679,18 @@ enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
         case .critInstinct, .bossSlayer: return .fitness
         case .detoxWill: return .vitality
         case .supplyLuck: return .knowledge
+        case .neuralScholar: return .knowledge
+        case .questInsight: return .knowledge
+        case .knowledgeLink: return .knowledge
+        case .challengeDrive: return .fitness
+        case .executeFinisher: return .fitness
+        case .lightStep: return .vitality
+        case .gentleRecovery: return .vitality
+        case .detoxResonance: return .vitality
+        case .deepWork: return .focus
+        case .focusEconomy: return .focus
+        case .fullClearBounty: return .order
+        case .steadfastWill: return .order
         }
     }
 
@@ -652,6 +704,18 @@ enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
         case .focusMastery: return "每完成 15 分钟自由专注额外 +1 专注属性"
         case .detoxWill: return "领取抗熵戒断里程碑奖励时积分 +30%"
         case .supplyLuck: return "紧急指令更易触发，且补给箱奖励 +25%"
+        case .neuralScholar: return "每日首次归档神经日志额外 +10 EXP"
+        case .questInsight: return "领取阶段试炼时经验奖励 +20%"
+        case .knowledgeLink: return "完成知识类协议额外 +1 知识属性"
+        case .challengeDrive: return "完成挑战难度协议经验奖励 +20%"
+        case .executeFinisher: return "Boss 剩余血量不高于30%时伤害 +25%"
+        case .lightStep: return "完成轻度协议额外 +5 积分"
+        case .gentleRecovery: return "低电量模式完成协议经验奖励 +15%"
+        case .detoxResonance: return "领取戒断里程碑时经验奖励 +20%"
+        case .deepWork: return "单次自由专注满25分钟时经验奖励 +15%"
+        case .focusEconomy: return "单次自由专注满15分钟额外 +3 积分"
+        case .fullClearBounty: return "每日全勤奖励额外 +10 EXP、+5 积分"
+        case .steadfastWill: return "已有连胜达7天时，每日协议积分 +10%"
         }
     }
 
@@ -665,6 +729,18 @@ enum SkillNodeID: String, CaseIterable, Codable, Identifiable {
         case .focusMastery: return "scope"
         case .detoxWill: return "sparkles"
         case .supplyLuck: return "shippingbox.fill"
+        case .neuralScholar: return "brain.head.profile"
+        case .questInsight: return "eye.fill"
+        case .knowledgeLink: return "books.vertical.fill"
+        case .challengeDrive: return "figure.strengthtraining.traditional"
+        case .executeFinisher: return "bolt.shield.fill"
+        case .lightStep: return "figure.walk"
+        case .gentleRecovery: return "battery.25"
+        case .detoxResonance: return "leaf.fill"
+        case .deepWork: return "water.waves"
+        case .focusEconomy: return "hourglass.bottomhalf.filled"
+        case .fullClearBounty: return "checkmark.circle.fill"
+        case .steadfastWill: return "link.circle.fill"
         }
     }
 }
@@ -779,6 +855,14 @@ extension AwakeningSnapshot {
         }
         func unique<T: Hashable>(_ values: [T]) -> Bool { Set(values).count == values.count }
         func count(_ value: Int) -> Bool { (0...1_000_000_000).contains(value) }
+        func validDate(_ date: Date) -> Bool {
+            let seconds = date.timeIntervalSince1970
+            return seconds.isFinite && (-62_135_596_800...253_402_300_799).contains(seconds)
+        }
+        func healthTarget(_ metric: HealthMetricType, _ target: Double) -> Bool {
+            target.isFinite && (0...1_000_000_000).contains(target) && (metric == .none || target > 0)
+        }
+        func reward(_ value: Int) -> Bool { (0...1_000_000).contains(value) }
         guard schemaVersion == 1,
               (1...10_000).contains(profile.level), count(profile.currentExp),
               profile.currentExp < profile.expNeededForNextLevel(), count(profile.totalExp), count(profile.coins),
@@ -787,15 +871,64 @@ extension AwakeningSnapshot {
               !profile.codename.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, profile.codename.count <= 12,
               (0...6).contains(profile.dayResetHour), (0...23).contains(profile.morningReminderHour),
               (0...23).contains(profile.eveningReminderHour),
+              unique(profile.unlockedSkills), profile.unlockedSkills.count <= profile.totalEarnedSkillPoints,
               Set(profile.attributes.keys) == Set(AttributeType.allCases), profile.attributes.values.allSatisfy(count),
               dateKey(profile.lastActiveDateKey, allowEmpty: true), dateKey(allClearClaimedDateKey, allowEmpty: true),
               unique(templates.map(\.id)), unique(todayInstances.map(\.id)), unique(dailyRecords.map(\.dateKey)),
-              unique(mainQuests.map(\.id)), unique(achievements.map(\.id)), unique(rewards.map(\.id)), unique(redemptions.map(\.id)) else { return false }
-        return templates.allSatisfy { !$0.title.isEmpty && $0.title.count <= 20 && !$0.shortCode.isEmpty && $0.shortCode.count <= 4 && $0.repeatWeekdays.allSatisfy { (1...7).contains($0) } }
-            && todayInstances.allSatisfy { dateKey($0.dateKey) && !$0.title.isEmpty && count($0.expReward) && count($0.coinReward) && count($0.attrReward) && $0.note.count <= 60 }
+              unique(mainQuests.map(\.id)), unique(achievements.map(\.id)), unique(rewards.map(\.id)), unique(redemptions.map(\.id)),
+              unique(detoxProtocols.map(\.id)), unique(focusSessions.map(\.id)), unique(neuralLogs.map(\.dateKey)) else { return false }
+        if let boss = weeklyBoss {
+            guard boss.weekKey.range(of: "^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$", options: .regularExpression) != nil,
+                  !boss.bossID.isEmpty, !boss.name.isEmpty,
+                  boss.maxHP > 0, count(boss.maxHP), (0...boss.maxHP).contains(boss.currentHP), count(boss.totalHits),
+                  boss.isDefeated == (boss.currentHP == 0), !boss.rewardClaimed || boss.isDefeated,
+                  reward(boss.rewardCoins), reward(boss.rewardExp), boss.damageLog.count <= 12 else { return false }
+        }
+        if let directive = emergencyDirective {
+            guard !directive.title.isEmpty, validDate(directive.createdAt), validDate(directive.expiresAt),
+                  directive.expiresAt > directive.createdAt, reward(directive.rewardCoins), reward(directive.rewardExp),
+                  !directive.crateOpened || directive.isCompleted else { return false }
+        }
+        guard detoxProtocols.allSatisfy({ item in
+            !item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && item.title.count <= 24
+                && validDate(item.startedAt) && count(item.bestStreakHours)
+                && unique(item.claimedMilestoneHours) && item.claimedMilestoneHours.allSatisfy(DetoxProtocol.milestoneHours.contains)
+                && unique(item.relapseLogs.map(\.id))
+                && item.relapseLogs.allSatisfy { validDate($0.date) && $0.reason.count <= 60 && count($0.streakHoursBeforeRelapse) }
+        }), focusSessions.allSatisfy({
+            validDate($0.date) && (1...180).contains($0.durationMinutes)
+                && AmbientSoundType.isSupportedHistoryValue($0.ambientRaw)
+        }), neuralLogs.allSatisfy({
+            dateKey($0.dateKey) && (1...5).contains($0.energy) && (1...5).contains($0.focus)
+                && (1...5).contains($0.mood) && $0.note.count <= 80 && validDate($0.updatedAt)
+        }) else { return false }
+        return templates.allSatisfy { !$0.title.isEmpty && $0.title.count <= 20 && !$0.shortCode.isEmpty && $0.shortCode.count <= 4 && $0.repeatWeekdays.allSatisfy { (1...7).contains($0) }
+                && (0...180).contains($0.durationMinutes) && (0...23).contains($0.reminderHour) && (0...59).contains($0.reminderMinute)
+                && healthTarget($0.healthMetric, $0.healthTarget) }
+            && todayInstances.allSatisfy { dateKey($0.dateKey) && !$0.title.isEmpty && count($0.expReward) && count($0.coinReward) && count($0.attrReward) && $0.note.count <= 60
+                && (0...180).contains($0.durationMinutes) && healthTarget($0.healthMetric, $0.healthTarget) }
             && dailyRecords.allSatisfy { dateKey($0.dateKey) && count($0.completedCount) && count($0.totalDailyCount) && $0.completedCount <= $0.totalDailyCount && count($0.earnedExp) && count($0.earnedCoins) }
             && rewards.allSatisfy { !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (10...1_000_000).contains($0.costCoins) }
             && redemptions.allSatisfy { count($0.costCoins) }
             && mainQuests.allSatisfy { (1...10_000).contains($0.unlockLevel) && $0.targetValue > 0 && count($0.targetValue) && count($0.expReward) && count($0.coinReward) }
     }
+}
+
+
+enum SystemDialogKind: Equatable {
+    case success, information, destructive
+    var symbol: String {
+        switch self {
+        case .success: return "checkmark.circle"
+        case .information: return "info.circle"
+        case .destructive: return "trash"
+        }
+    }
+}
+
+struct SystemDialog: Identifiable, Equatable {
+    let id = UUID()
+    let kind: SystemDialogKind
+    let title: String
+    let message: String
 }

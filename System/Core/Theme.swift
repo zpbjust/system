@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum CyberThemeID: String, CaseIterable, Codable, Identifiable {
     case cyan = "cyan"
@@ -315,6 +318,7 @@ struct CyberAlertOverlay: View {
     let cancelTitle: String
     let palette: CyberPalette
     var accent: Color? = nil
+    var systemImage: String? = nil
     let onPrimary: () -> Void
     let onCancel: () -> Void
 
@@ -327,6 +331,9 @@ struct CyberAlertOverlay: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
+                    if let systemImage = systemImage {
+                        Image(systemName: systemImage).foregroundColor(highlight)
+                    }
                     Text(badge)
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
                         .tracking(1.6)
@@ -356,8 +363,10 @@ struct CyberAlertOverlay: View {
                     .frame(height: 1)
 
                 HStack(spacing: 10) {
-                    Button(cancelTitle) { onCancel() }
-                        .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                    if !cancelTitle.isEmpty {
+                        Button(cancelTitle) { onCancel() }
+                            .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
+                    }
                     Spacer()
                     Button(primaryTitle) { onPrimary() }
                         .buttonStyle(CyberPrimaryButtonStyle(fill: highlight, ink: palette.buttonInk))
@@ -581,6 +590,121 @@ struct CyberBackdrop: View {
                         ctx.draw(resolved, at: CGPoint(x: CGFloat(col) * colWidth + colWidth * 0.5, y: y))
                     }
                 }
+            }
+        }
+    }
+}
+
+#if canImport(UIKit)
+/// A window-level tap observer covers every overlay and modal without stealing control events.
+@MainActor
+final class BackgroundKeyboardDismissalCoordinator: NSObject, UIGestureRecognizerDelegate {
+    private(set) weak var attachedWindow: UIWindow?
+    private(set) var tapRecognizer: UITapGestureRecognizer!
+
+    override init() {
+        super.init()
+        tapRecognizer = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        tapRecognizer.cancelsTouchesInView = false
+        tapRecognizer.delaysTouchesBegan = false
+        tapRecognizer.delaysTouchesEnded = false
+        tapRecognizer.delegate = self
+    }
+
+    func attach(to window: UIWindow?) {
+        guard attachedWindow !== window else { return }
+        attachedWindow?.removeGestureRecognizer(tapRecognizer)
+        attachedWindow = window
+        window?.addGestureRecognizer(tapRecognizer)
+    }
+
+    static func isInsideTextInput(_ view: UIView) -> Bool {
+        var candidate: UIView? = view
+        while let current = candidate {
+            if current is UITextInput { return true }
+            candidate = current.superview
+        }
+        return false
+    }
+
+    @discardableResult
+    func dismissKeyboard(for touchedView: UIView) -> Bool {
+        guard let window = attachedWindow, touchedView.window === window,
+              !Self.isInsideTextInput(touchedView) else { return false }
+        return window.endEditing(true)
+    }
+
+    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard gesture.state == .ended, let window = attachedWindow,
+              let target = window.hitTest(gesture.location(in: window), with: nil) else { return }
+        dismissKeyboard(for: target)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let view = touch.view else { return false }
+        return !Self.isInsideTextInput(view)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    static func dismissInActiveWindows() {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState == .foregroundActive }
+            .flatMap(\.windows).forEach { $0.endEditing(true) }
+    }
+}
+
+private struct KeyboardDismissalInstaller: UIViewRepresentable {
+    final class AttachmentView: UIView {
+        var coordinator: BackgroundKeyboardDismissalCoordinator?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            coordinator?.attach(to: window)
+        }
+    }
+    func makeCoordinator() -> BackgroundKeyboardDismissalCoordinator { .init() }
+    func makeUIView(context: Context) -> AttachmentView {
+        let view = AttachmentView()
+        view.isUserInteractionEnabled = false
+        view.coordinator = context.coordinator
+        return view
+    }
+    func updateUIView(_ view: AttachmentView, context: Context) {
+        context.coordinator.attach(to: view.window)
+    }
+    static func dismantleUIView(_ view: AttachmentView, coordinator: BackgroundKeyboardDismissalCoordinator) {
+        coordinator.attach(to: nil)
+        view.coordinator = nil
+    }
+}
+
+extension View {
+    func dismissKeyboardOnBackgroundTap() -> some View {
+        background(KeyboardDismissalInstaller())
+    }
+}
+#endif
+
+
+struct SystemDialogOverlay: View {
+    @EnvironmentObject var store: AwakeningStore
+    var body: some View {
+        Group {
+            if let dialog = store.systemDialog {
+                CyberAlertOverlay(
+                    badge: dialog.kind == .destructive ? "CONFIRM DELETE" : "SYSTEM MESSAGE",
+                    title: dialog.title, message: dialog.message,
+                    primaryTitle: dialog.kind == .destructive ? "确认删除" : "知道了",
+                    cancelTitle: dialog.kind == .destructive ? "取消" : "",
+                    palette: store.palette,
+                    accent: dialog.kind == .destructive ? .red : store.palette.aura,
+                    systemImage: dialog.kind.symbol,
+                    onPrimary: { store.confirmSystemDialog() },
+                    onCancel: { store.cancelSystemDialog() }
+                ).zIndex(100)
             }
         }
     }

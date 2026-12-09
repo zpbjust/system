@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsOverlayView: View {
     @EnvironmentObject var store: AwakeningStore
     @EnvironmentObject var purchaseManager: RCPurchaseManager
+    @ObservedObject private var healthKit = HealthKitManager.shared
 
     @State private var iconMessage: String?
     @State private var currentAlternateIconName: String? = UIApplication.shared.alternateIconName
@@ -34,15 +35,14 @@ struct SettingsOverlayView: View {
                             .foregroundColor(palette.quiet)
                     }
                     Spacer()
-                    Text(store.isCloudSyncActive ? "☁️ iCloud 同步已开启" : "💾 本地安全存储")
+                    Label(store.isCloudSyncActive ? "iCloud 连接已开启" : "本地存储", systemImage: store.isCloudSyncActive ? "icloud" : "internaldrive")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundColor(palette.aura)
                         .padding(.trailing, 8)
 
-                    Button("返回终端 ✕") {
-                        store.save()
-                        store.activeOverlay = .none
-                    }
+                    Button {
+                        if store.saveWithFeedback("设置已保存到本机。") { store.activeOverlay = .none }
+                    } label: { Label("保存并返回", systemImage: "checkmark") }
                     .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.text))
                 }
                 .padding(.bottom, 8)
@@ -53,6 +53,10 @@ struct SettingsOverlayView: View {
                 ScrollView {
                     VStack(spacing: 10) {
                         vipStatusCard
+                        HStack(alignment: .top, spacing: 14) {
+                            cloudSyncCard
+                            healthAccessCard
+                        }
 
                         HStack(alignment: .top, spacing: 14) {
                         // Left Column: Rules & Appearance
@@ -105,7 +109,7 @@ struct SettingsOverlayView: View {
                                             } else {
                                                 store.cancelThemePreview()
                                                 store.profile.themeID = theme
-                                                store.save()
+                                                store.saveWithFeedback("世界观皮肤已保存。")
                                             }
                                         } label: {
                                             VStack(spacing: 3) {
@@ -113,7 +117,7 @@ struct SettingsOverlayView: View {
                                                     .fill(theme.palette.aura)
                                                     .frame(width: 14, height: 14)
                                                     .shadow(color: theme.palette.aura.opacity(0.75), radius: 4)
-                                                Text(locked ? "\(theme.displayName) 🔒" : theme.displayName)
+                                                HStack(spacing: 3) { Text(theme.displayName); if locked { Image(systemName: "lock.fill") } }
                                                     .font(.system(size: 9, weight: active ? .bold : .regular))
                                                     .foregroundColor(active ? palette.aura : palette.text)
                                                 Text(theme.shortTag)
@@ -171,8 +175,10 @@ struct SettingsOverlayView: View {
                                                     if error == nil {
                                                         currentAlternateIconName = targetIcon
                                                         iconMessage = "桌面图标已切换为「\(theme.displayName)」。"
+                                                        store.showSuccess(iconMessage!, title: "图标已更新")
                                                     } else {
                                                         iconMessage = "图标切换失败，请稍后重试。"
+                                                        store.showInformation("切换失败", message: iconMessage!)
                                                     }
                                                 }
                                             }
@@ -187,7 +193,7 @@ struct SettingsOverlayView: View {
                                                         RoundedRectangle(cornerRadius: 7, style: .continuous)
                                                             .stroke(active ? palette.aura : palette.aura.opacity(0.3), lineWidth: active ? 1.5 : 0.8)
                                                     )
-                                                Text(locked ? "\(theme.displayName) 🔒" : theme.displayName)
+                                                HStack(spacing: 3) { Text(theme.displayName); if locked { Image(systemName: "lock.fill") } }
                                                     .font(.system(size: 9))
                                                     .foregroundColor(active ? palette.aura : palette.quiet)
                                             }
@@ -203,7 +209,7 @@ struct SettingsOverlayView: View {
                             }
                         }
 
-                        // Right Column: Sensory, Voice, Reminders & Backup
+                        // Right Column: Data access, sensory and reminders.
                         VStack(spacing: 10) {
                             sectionCard("SENSORY & VOICE // 感官与系统语音") {
                                 Toggle("系统语音播报", isOn: $store.profile.enableVoice)
@@ -289,14 +295,57 @@ struct SettingsOverlayView: View {
                             store.profile.eveningReminderHour = pickerHour
                             store.syncNotifications()
                         }
-                        store.save()
                         activeTimePicker = nil
+                        store.saveWithFeedback("时间设置已保存。")
                     },
                     onCancel: {
                         activeTimePicker = nil
                     }
                 )
             }
+        }
+    }
+
+    private var cloudSyncCard: some View {
+        sectionCard("ICLOUD // 档案同步") {
+            Toggle(isOn: Binding(get: { store.cloudSyncRequested }, set: { enabled in
+                if store.setCloudSyncRequested(enabled) {
+                    let message = !enabled
+                        ? "已关闭此设备的 iCloud 同步。本地档案和已有云端副本均会保留。"
+                        : (store.isCloudSyncActive
+                            ? "同步选项已保存，iCloud 连接已开启。首次合并与上传可能需要时间。"
+                            : "同步选项已保存，但当前尚未连通 iCloud。请检查 Apple 账号、网络及系统 iCloud 权限；档案继续保存在本机。")
+                    store.showSuccess(message)
+                } else if !enabled || store.hasProAccess {
+                    store.showInformation("保存失败", message: "同步设置未能保存，请重试。")
+                }
+            })) {
+                Label("iCloud 档案同步 · PRO", systemImage: "icloud")
+                    .font(.system(size: 12)).foregroundColor(palette.text)
+            }.tint(palette.aura).accessibilityIdentifier("settings.cloudSync")
+            Text("默认关闭，仅在你主动开启且 Pro 有效时尝试同步。关闭不会删除本机档案或云端副本。此选项只作用于当前设备。")
+                .font(.system(size: 10)).foregroundColor(palette.quiet)
+            if store.cloudSyncRequested && !store.hasProAccess {
+                Text("同步已暂停：需要有效 Pro 权益。").font(.system(size: 10)).foregroundColor(palette.pulse)
+            }
+        }
+    }
+
+    private var healthAccessCard: some View {
+        sectionCard("APPLE HEALTH // 健康数据") {
+            Text("读取步数、运动时长、活动能量与睡眠，以核验健康协议。不会写入健康数据。")
+                .font(.system(size: 11)).foregroundColor(palette.text)
+            Button(healthKit.isRequestingAuthorization ? "正在请求系统权限…" : "连接 / 检查健康权限") {
+                Task {
+                    await healthKit.requestAuthorizationAndRefresh()
+                    store.showInformation("健康数据访问", message: healthKit.authorizationMessage + "\n" + healthKit.lastSyncText)
+                }
+            }
+            .buttonStyle(CyberGhostButtonStyle(border: palette.aura, text: palette.aura))
+            .disabled(healthKit.isRequestingAuthorization || healthKit.isRefreshing)
+            .accessibilityIdentifier("settings.healthAuthorization")
+            Text(healthKit.authorizationMessage).font(.system(size: 10)).foregroundColor(palette.quiet)
+            Text(healthKit.lastSyncText).font(.system(size: 10)).foregroundColor(palette.pulse)
         }
     }
 
@@ -351,7 +400,7 @@ struct SettingsOverlayView: View {
                         Text("升级高阶觉醒 · AWAKENING PRO")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(palette.text)
-                        Text("解锁 4 大世界观皮肤、全屏白噪音专注、无限协议与 iCloud 同步")
+                        Text("解锁 20 项高阶天赋、Apple 健康自动核验、场景模式、4 大皮肤与 11 首专注音乐")
                             .font(.system(size: 10))
                             .foregroundColor(palette.quiet)
                     }

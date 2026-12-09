@@ -31,6 +31,10 @@ struct ParticleBurstEvent: Equatable {
 final class AwakeningStore: ObservableObject {
     static let shared = AwakeningStore()
 
+    @Published private(set) var systemDialog: SystemDialog?
+    private var systemDialogAction: (() -> Void)?
+    @Published private(set) var cloudSyncRequested = UserDefaults.standard.bool(forKey: "awakening.cloud.user.enabled")
+
     @Published var profile: HostProfile = HostProfile()
     @Published var templates: [MissionTemplate] = []
     @Published var todayInstances: [MissionInstance] = []
@@ -56,6 +60,9 @@ final class AwakeningStore: ObservableObject {
     @Published var previewThemeID: CyberThemeID?
     @Published var previewThemeSecondsLeft: Int = 0
     @Published var ambientSound: AmbientSoundType = .off
+    @Published private(set) var previewingFocusSound: AmbientSoundType?
+    private var focusSoundPreviewTask: Task<Void, Never>?
+    private var focusSoundPreviewID: UUID?
     @Published var transmissionMessage: String = "叮——新任务已下达。等待宿主接取。"
     @Published var transmissionID: UUID = UUID()
     @Published var particleBurst: ParticleBurstEvent?
@@ -70,6 +77,7 @@ final class AwakeningStore: ObservableObject {
     @Published var timerFinishedMissionID: UUID?
 
     private var timerEndDate: Date?
+    private var freeFocusSessionID: UUID?
     private var timerCancellable: AnyCancellable?
     private var themePreviewTask: Task<Void, Never>?
 
@@ -84,8 +92,13 @@ final class AwakeningStore: ObservableObject {
 
     func applyProAccess(_ enabled: Bool, now: Date = Date()) {
         hasProAccess = enabled
-        persistence.setCloudSyncEnabled(enabled)
-        guard enabled else { save(); return }
+        UserDefaults.standard.set(enabled, forKey: "awakening.pro.access.cached")
+        persistence.setCloudSyncEnabled(enabled && cloudSyncRequested)
+        guard enabled else {
+            if ambientSound != .off || previewingFocusSound != nil { setAmbientSound(.off) }
+            save()
+            return
+        }
         let components = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: now)
         let month = String(format: "%04d-%02d", components.year ?? 2026, components.month ?? 1)
         if profile.lastProGiftMonth != month {
@@ -196,7 +209,8 @@ final class AwakeningStore: ObservableObject {
         }
     }
 
-    func save() {
+    @discardableResult
+    func save() -> Bool {
         let name = profile.codename.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.codename = name.isEmpty ? "宿主 0001" : String(name.prefix(12))
         let snap = AwakeningSnapshot(
@@ -217,7 +231,65 @@ final class AwakeningStore: ObservableObject {
             focusSessions: focusSessions,
             neuralLogs: neuralLogs
         )
-        persistence.saveSnapshot(snap)
+        return persistence.saveSnapshot(snap)
+    }
+
+    func finishEditing() {
+        #if canImport(UIKit)
+        BackgroundKeyboardDismissalCoordinator.dismissInActiveWindows()
+        #endif
+    }
+
+    func showSuccess(_ message: String, title: String = "保存成功") {
+        finishEditing()
+        systemDialogAction = nil
+        systemDialog = SystemDialog(kind: .success, title: title, message: message)
+    }
+
+    func showInformation(_ title: String, message: String) {
+        finishEditing()
+        systemDialogAction = nil
+        systemDialog = SystemDialog(kind: .information, title: title, message: message)
+    }
+
+    func confirmDeletion(title: String, message: String, action: @escaping () -> Void) {
+        finishEditing()
+        systemDialogAction = action
+        systemDialog = SystemDialog(kind: .destructive, title: title, message: message)
+    }
+
+    func cancelSystemDialog() {
+        systemDialog = nil
+        systemDialogAction = nil
+    }
+
+    func confirmSystemDialog() {
+        let action = systemDialogAction
+        cancelSystemDialog()
+        action?()
+    }
+
+    @discardableResult
+    func saveWithFeedback(_ message: String = "修改已保存到本机。", title: String = "保存成功") -> Bool {
+        finishEditing()
+        guard save() else {
+            showInformation("保存失败", message: "本次修改未能保存，请重试。")
+            return false
+        }
+        showSuccess(message, title: title)
+        return true
+    }
+
+    @discardableResult
+    func setCloudSyncRequested(_ enabled: Bool) -> Bool {
+        guard !enabled || hasProAccess else {
+            openPaywall(from: .settings)
+            return false
+        }
+        cloudSyncRequested = enabled
+        UserDefaults.standard.set(enabled, forKey: "awakening.cloud.user.enabled")
+        persistence.setCloudSyncEnabled(enabled && hasProAccess)
+        return save()
     }
 
     // MARK: - Daily Rollover & Streak Engine
@@ -451,10 +523,26 @@ final class AwakeningStore: ObservableObject {
             totalExp = Int((Double(totalExp) * 1.25).rounded())
             bonusTags.append("心流 +25% EXP")
         }
+        if profile.hasSkill(.challengeDrive), mission.difficulty == .challenge {
+            totalExp = Int((Double(totalExp) * 1.20).rounded())
+            bonusTags.append("迎难 +20% EXP")
+        }
+        if profile.hasSkill(.gentleRecovery), profile.scenarioMode == .lowBattery {
+            totalExp = Int((Double(totalExp) * 1.15).rounded())
+            bonusTags.append("低耗 +15% EXP")
+        }
+        if profile.hasSkill(.lightStep), mission.difficulty == .light {
+            totalCoins += 5
+            bonusTags.append("轻盈 +5 积分")
+        }
+        if profile.hasSkill(.steadfastWill), mission.category == .daily, profile.streakDays >= 7 {
+            totalCoins = Int((Double(totalCoins) * 1.10).rounded())
+            bonusTags.append("恒心 +10% 积分")
+        }
         if profile.hasSkill(.critInstinct) && Double.random(in: 0...1) < 0.18 {
             totalExp *= 2
             totalCoins *= 2
-            bonusTags.append("⚡ 暴击双倍")
+            bonusTags.append("暴击双倍")
         }
 
         if timerFinished && mission.durationMinutes > 0 {
@@ -472,6 +560,11 @@ final class AwakeningStore: ObservableObject {
             allClearClaimedDateKey = todayKey
             totalExp += 20
             totalCoins += 10
+            if profile.hasSkill(.fullClearBounty) {
+                totalExp += 10
+                totalCoins += 5
+                bonusTags.append("闭环 +10 EXP / +5 积分")
+            }
             allClearBonus = true
         }
 
@@ -485,7 +578,8 @@ final class AwakeningStore: ObservableObject {
         }
 
         profile.totalCompletedCount += 1
-        let leveledUp = grantRewards(exp: totalExp, coins: totalCoins, attribute: mission.attribute, attrAmount: mission.attrReward)
+        let attrGain = mission.attrReward + (profile.hasSkill(.knowledgeLink) && mission.attribute == .knowledge ? 1 : 0)
+        let leveledUp = grantRewards(exp: totalExp, coins: totalCoins, attribute: mission.attribute, attrAmount: attrGain)
 
         // Deal damage to Weekly Boss
         let baseBossDmg: Int
@@ -520,7 +614,7 @@ final class AwakeningStore: ObservableObject {
         } else {
             SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
             SensoryEngine.shared.playSciFiDing(frequency: 880, enabled: profile.enableSFX)
-            postMessage("叮——任务完成。\(mission.attribute.rawValue) +\(mission.attrReward)\(bonusSuffix)")
+            postMessage("叮——任务完成。\(mission.attribute.rawValue) +\(attrGain)\(bonusSuffix)")
             SensoryEngine.shared.speak(clip: .complete, persona: effectiveVoicePersona, enabled: profile.enableVoice && hasProAccess)
         }
 
@@ -586,6 +680,7 @@ final class AwakeningStore: ObservableObject {
 
     func startOrResumeTimer(for mission: MissionInstance) {
         guard mission.durationMinutes > 0 else { return }
+        if isFreeFocusMode { stopAndClearTimer() }
         isFreeFocusMode = false
         if activeTimerMissionID != mission.id || timerRemainingSeconds <= 0 {
             activeTimerMissionID = mission.id
@@ -612,9 +707,10 @@ final class AwakeningStore: ObservableObject {
         startTimerTicker()
     }
 
-    func pauseTimer() {
+    func pauseTimer(now: Date = Date()) {
         guard timerIsRunning else { return }
-        syncTimerRemaining()
+        syncTimerRemaining(now: now)
+        guard timerIsRunning else { return }
         timerIsRunning = false
         timerEndDate = nil
         timerCancellable?.cancel()
@@ -635,16 +731,10 @@ final class AwakeningStore: ObservableObject {
     }
 
     func resetTimer(for mission: MissionInstance) {
-        timerCancellable?.cancel()
-        timerCancellable = nil
-        timerIsRunning = false
-        timerEndDate = nil
-        timerFinishedMissionID = nil
-        isFreeFocusMode = false
+        stopAndClearTimer()
         activeTimerMissionID = mission.id
         timerTotalSeconds = max(0, mission.durationMinutes * 60)
         timerRemainingSeconds = timerTotalSeconds
-        LiveActivityManager.shared.endAllFocusActivities()
         SensoryEngine.shared.tapLight(enabled: profile.enableHaptics)
     }
 
@@ -665,7 +755,7 @@ final class AwakeningStore: ObservableObject {
         guard let idx = todayInstances.firstIndex(where: { $0.id == missionID }) else { return }
         let clamped = min(180, max(0, minutes))
         todayInstances[idx].durationMinutes = clamped
-        if activeTimerMissionID == missionID {
+        if activeTimerMissionID == missionID || clamped > 0 {
             stopAndClearTimer()
         }
         if clamped > 0 {
@@ -677,9 +767,9 @@ final class AwakeningStore: ObservableObject {
         save()
     }
 
-    func syncTimerAfterForeground() {
+    func syncTimerAfterForeground(now: Date = Date()) {
         guard timerIsRunning else { return }
-        syncTimerRemaining()
+        syncTimerRemaining(now: now)
     }
 
     private func startTimerTicker() {
@@ -691,9 +781,9 @@ final class AwakeningStore: ObservableObject {
             }
     }
 
-    private func syncTimerRemaining() {
+    private func syncTimerRemaining(now: Date = Date()) {
         guard let endDate = timerEndDate else { return }
-        let remain = Int(ceil(endDate.timeIntervalSinceNow))
+        let remain = Int(ceil(endDate.timeIntervalSince(now)))
         if remain <= 0 {
             timerRemainingSeconds = 0
             timerIsRunning = false
@@ -702,6 +792,8 @@ final class AwakeningStore: ObservableObject {
             timerCancellable = nil
             LiveActivityManager.shared.endAllFocusActivities()
             if isFreeFocusMode {
+                guard freeFocusSessionID != nil else { return }
+                freeFocusSessionID = nil
                 completeFreeFocusSession(minutes: max(1, timerTotalSeconds / 60))
             } else {
                 timerFinishedMissionID = activeTimerMissionID
@@ -716,6 +808,7 @@ final class AwakeningStore: ObservableObject {
     }
 
     private func stopAndClearTimer() {
+        freeFocusSessionID = nil
         timerCancellable?.cancel()
         timerCancellable = nil
         timerIsRunning = false
@@ -772,7 +865,8 @@ final class AwakeningStore: ObservableObject {
               mainQuestProgress(mainQuests[idx]) >= mainQuests[idx].targetValue else { return }
         let quest = mainQuests[idx]
         mainQuests[idx].isClaimed = true
-        let leveledUp = grantRewards(exp: quest.expReward, coins: quest.coinReward, attribute: nil, attrAmount: 0)
+        let exp = profile.hasSkill(.questInsight) ? Int((Double(quest.expReward) * 1.20).rounded()) : quest.expReward
+        let leveledUp = grantRewards(exp: exp, coins: quest.coinReward, attribute: nil, attrAmount: 0)
         profile.activeTitle = quest.titleReward
         evaluateAchievements()
         SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
@@ -810,11 +904,15 @@ final class AwakeningStore: ObservableObject {
     // MARK: - Protocol Management (Add / Edit / Pause / Delete)
 
     func canAddMoreProtocols(isPro: Bool) -> Bool {
-        isPro || templates.filter(\.isActive).count < 3
+        isPro || templates.filter(\.isActive).count < 2
+    }
+
+    func canAddMoreDetoxProtocols(isPro: Bool) -> Bool {
+        isPro || detoxProtocols.count < 1
     }
 
     @discardableResult
-    func saveTemplate(_ template: MissionTemplate, isNew: Bool, isPro: Bool = false) -> Bool {
+    func saveTemplate(_ template: MissionTemplate, isNew: Bool, isPro: Bool = false, requestReminderPermission: Bool = true) -> Bool {
         var value = template
         value.title = String(value.title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(20))
         guard !value.title.isEmpty else { return false }
@@ -837,16 +935,17 @@ final class AwakeningStore: ObservableObject {
         syncTodayRecord()
         if value.reminderEnabled {
             profile.reminderEnabled = true
-            Task {
-                _ = await NotificationManager.shared.requestPermission()
-                syncNotifications()
-            }
+            if requestReminderPermission {
+                Task {
+                    _ = await NotificationManager.shared.requestPermission()
+                    syncNotifications()
+                }
+            } else { syncNotifications() }
         } else {
             syncNotifications()
         }
         postMessage("协议「\(value.title)」已\(isNew ? "录入" : "更新")。")
-        save()
-        return true
+        return save()
     }
 
     private func syncTemplateInstance(_ template: MissionTemplate) {
@@ -1019,7 +1118,12 @@ final class AwakeningStore: ObservableObject {
             mainQuests: mainQuests,
             achievements: achievements,
             rewards: rewards,
-            redemptions: redemptions
+            redemptions: redemptions,
+            weeklyBoss: weeklyBoss,
+            emergencyDirective: emergencyDirective,
+            detoxProtocols: detoxProtocols,
+            focusSessions: focusSessions,
+            neuralLogs: neuralLogs
         )
         return persistence.exportJSON(snap)
     }
@@ -1082,39 +1186,77 @@ final class AwakeningStore: ObservableObject {
     }
 
     func setAmbientSound(_ sound: AmbientSoundType) {
-        ambientSound = sound
-        SensoryEngine.shared.setAmbientSound(sound)
+        stopFocusSoundPreview(resumeSelected: false)
+        guard sound == .off || hasProAccess else {
+            openPaywall(from: .focusMode)
+            return
+        }
+        let started = SensoryEngine.shared.setAmbientSound(sound)
+        ambientSound = started ? sound : .off
+        if !started { postMessage("音乐暂时无法播放，请重新选择。") }
+    }
+
+    func previewFocusSound(_ sound: AmbientSoundType) {
+        if sound == .off || previewingFocusSound == sound {
+            stopFocusSoundPreview()
+            return
+        }
+        stopFocusSoundPreview(resumeSelected: false)
+        guard SensoryEngine.shared.setAmbientSound(sound) else {
+            SensoryEngine.shared.setAmbientSound(hasProAccess ? ambientSound : .off)
+            postMessage("试听暂时无法播放，请重新选择。")
+            return
+        }
+        previewingFocusSound = sound
+        let sessionID = UUID()
+        focusSoundPreviewID = sessionID
+        let deadline = Date().addingTimeInterval(15)
+        focusSoundPreviewTask = Task { @MainActor [weak self] in
+            let remaining = max(0, deadline.timeIntervalSinceNow)
+            do { try await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000)) }
+            catch { return }
+            guard !Task.isCancelled, self?.focusSoundPreviewID == sessionID else { return }
+            self?.stopFocusSoundPreview()
+        }
+    }
+
+    func stopFocusSoundPreview(resumeSelected: Bool = true) {
+        focusSoundPreviewTask?.cancel()
+        focusSoundPreviewTask = nil
+        focusSoundPreviewID = nil
+        guard previewingFocusSound != nil else { return }
+        previewingFocusSound = nil
+        SensoryEngine.shared.setAmbientSound(resumeSelected && hasProAccess ? ambientSound : .off)
     }
 
     // MARK: - Free Focus (Standalone Pomodoro / Flow) & Focus Analytics
 
     func openFreeFocus(minutes: Int? = nil) {
-        if let m = minutes { freeFocusDurationMinutes = m }
-        isFreeFocusMode = true
-        if !timerIsRunning || activeTimerMissionID != nil {
-            activeTimerMissionID = nil
-            timerTotalSeconds = freeFocusDurationMinutes * 60
-            timerRemainingSeconds = timerTotalSeconds
+        if !isFreeFocusMode || activeTimerMissionID != nil {
+            resetFreeFocus()
         }
+        if let minutes = minutes { setFreeFocusDuration(minutes) }
         activeOverlay = .focusMode
     }
 
     func setFreeFocusDuration(_ minutes: Int) {
-        freeFocusDurationMinutes = max(5, min(120, minutes))
-        if isFreeFocusMode && !timerIsRunning {
-            timerTotalSeconds = freeFocusDurationMinutes * 60
-            timerRemainingSeconds = timerTotalSeconds
-        }
+        guard !timerIsRunning else { return }
+        let clamped = max(5, min(120, minutes))
+        guard freeFocusDurationMinutes != clamped else { return }
+        freeFocusDurationMinutes = clamped
+        if isFreeFocusMode { resetFreeFocus() }
     }
 
-    func startOrResumeFreeFocus() {
-        isFreeFocusMode = true
-        activeTimerMissionID = nil
+    func startOrResumeFreeFocus(now: Date = Date()) {
+        if !isFreeFocusMode || activeTimerMissionID != nil { openFreeFocus() }
+        guard !timerIsRunning else { return }
+        freeFocusDurationMinutes = max(5, min(120, freeFocusDurationMinutes))
         if timerRemainingSeconds <= 0 || timerTotalSeconds <= 0 {
             timerTotalSeconds = freeFocusDurationMinutes * 60
             timerRemainingSeconds = timerTotalSeconds
         }
-        let end = Date().addingTimeInterval(TimeInterval(timerRemainingSeconds))
+        if freeFocusSessionID == nil { freeFocusSessionID = UUID() }
+        let end = now.addingTimeInterval(TimeInterval(timerRemainingSeconds))
         timerEndDate = end
         timerIsRunning = true
         SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
@@ -1134,28 +1276,43 @@ final class AwakeningStore: ObservableObject {
     }
 
     func resetFreeFocus() {
-        timerCancellable?.cancel()
-        timerCancellable = nil
-        timerIsRunning = false
-        timerEndDate = nil
+        stopAndClearTimer()
+        isFreeFocusMode = true
+        freeFocusDurationMinutes = max(5, min(120, freeFocusDurationMinutes))
         timerTotalSeconds = freeFocusDurationMinutes * 60
         timerRemainingSeconds = timerTotalSeconds
-        LiveActivityManager.shared.endAllFocusActivities()
     }
 
-    func completeFreeFocusEarly() {
-        let elapsedMin = max(1, (timerTotalSeconds - timerRemainingSeconds) / 60)
+    var canSettleFreeFocus: Bool {
+        isFreeFocusMode && freeFocusSessionID != nil && timerTotalSeconds - timerRemainingSeconds >= 60
+    }
+
+    func completeFreeFocusEarly(now: Date = Date()) {
+        guard isFreeFocusMode, freeFocusSessionID != nil else { return }
+        if timerIsRunning { syncTimerRemaining(now: now) }
+        // The foreground sync may already have settled a naturally finished session.
+        guard freeFocusSessionID != nil else { return }
+        let elapsedMin = (timerTotalSeconds - timerRemainingSeconds) / 60
+        guard elapsedMin >= 1 else {
+            postMessage("请至少专注 1 分钟后再结算。")
+            return
+        }
         stopAndClearTimer()
         isFreeFocusMode = true
         completeFreeFocusSession(minutes: elapsedMin)
     }
 
     private func completeFreeFocusSession(minutes: Int) {
+        guard (1...120).contains(minutes) else { return }
         var exp = max(10, Int(Double(minutes) * 1.4))
-        let coins = max(5, minutes / 3)
+        var coins = max(5, minutes / 3)
+        if profile.hasSkill(.focusEconomy), minutes >= 15 { coins += 3 }
         var focusAttr = max(1, minutes / 15)
         if profile.hasSkill(.flowAmplifier) {
             exp = Int((Double(exp) * 1.25).rounded())
+        }
+        if profile.hasSkill(.deepWork), minutes >= 25 {
+            exp = Int((Double(exp) * 1.15).rounded())
         }
         if profile.hasSkill(.focusMastery) {
             focusAttr += max(1, minutes / 15)
@@ -1205,6 +1362,10 @@ final class AwakeningStore: ObservableObject {
     // MARK: - Scenario Mode (Normal / Sprint / Low Battery)
 
     func setScenarioMode(_ mode: ProtocolScenarioMode) {
+        guard !mode.isProOnly || hasProAccess else {
+            openPaywall(from: .none)
+            return
+        }
         profile.scenarioMode = mode
         selectedIndex = min(max(0, selectedIndex), max(0, visibleMissions.count - 1))
         phase = .brief
@@ -1259,6 +1420,9 @@ final class AwakeningStore: ObservableObject {
         var dmg = Double(base)
         if profile.scenarioMode == .sprint { dmg *= 1.15 }
         if profile.hasSkill(.bossSlayer) { dmg *= 1.35 }
+        if profile.hasSkill(.executeFinisher), Double(weeklyBoss.currentHP) / Double(max(1, weeklyBoss.maxHP)) <= 0.30 {
+            dmg *= 1.25
+        }
         let finalDmg = max(10, Int(dmg.rounded()))
         weeklyBoss.currentHP = max(0, weeklyBoss.currentHP - finalDmg)
         weeklyBoss.totalHits += 1
@@ -1269,7 +1433,7 @@ final class AwakeningStore: ObservableObject {
         }
         if weeklyBoss.currentHP == 0 {
             weeklyBoss.isDefeated = true
-            postMessage("⚔️ 本周心魔「\(weeklyBoss.name)」已被击破！前往作战中心领取战利品。")
+            postMessage("本周心魔「\(weeklyBoss.name)」已被击破！前往作战中心领取战利品。")
         }
         return finalDmg
     }
@@ -1281,7 +1445,7 @@ final class AwakeningStore: ObservableObject {
         profile.activeTitle = weeklyBoss.rewardTitle
         SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
-        postMessage("⚔️ Boss 战利品已到账：+\(weeklyBoss.rewardExp) EXP · +\(weeklyBoss.rewardCoins) 积分 · 称号「\(weeklyBoss.rewardTitle)」。")
+        postMessage("Boss 战利品已到账：+\(weeklyBoss.rewardExp) EXP · +\(weeklyBoss.rewardCoins) 积分 · 称号「\(weeklyBoss.rewardTitle)」。")
         save()
     }
 
@@ -1289,11 +1453,15 @@ final class AwakeningStore: ObservableObject {
 
     @discardableResult
     func unlockSkill(_ id: SkillNodeID) -> Bool {
+        if id.isProOnly && !hasProAccess {
+            openPaywall(from: .commandCenter)
+            return false
+        }
         guard !profile.hasSkill(id), profile.availableSkillPoints > 0 else { return false }
         profile.unlockedSkills.append(id)
         SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 988, enabled: profile.enableSFX)
-        postMessage("🌳 已激活觉醒天赋「\(id.title)」：\(id.effectSummary)")
+        postMessage("已激活觉醒天赋「\(id.title)」：\(id.effectSummary)")
         save()
         return true
     }
@@ -1301,8 +1469,9 @@ final class AwakeningStore: ObservableObject {
     // MARK: - Emergency Directives & Supply Crate
 
     func clearExpiredEmergencyIfNeeded() {
-        if let dir = emergencyDirective, !dir.isCompleted, Date() > dir.expiresAt {
+        if let dir = emergencyDirective, !dir.isCompleted, Date() >= dir.expiresAt {
             emergencyDirective = nil
+            save()
         }
     }
 
@@ -1320,11 +1489,12 @@ final class AwakeningStore: ObservableObject {
             rewardCoins: pick.coins,
             rewardExp: pick.exp
         )
-        postMessage("🚨 紧急指令触发：「\(pick.title)」30 分钟内完成可开启系统补给箱！")
+        postMessage("紧急指令触发：「\(pick.title)」30 分钟内完成可开启系统补给箱！")
         save()
     }
 
     func completeEmergencyDirective() {
+        clearExpiredEmergencyIfNeeded()
         guard var dir = emergencyDirective, !dir.isCompleted else { return }
         dir.isCompleted = true
         emergencyDirective = dir
@@ -1343,17 +1513,17 @@ final class AwakeningStore: ObservableObject {
             profile.shieldCount += 1
             let exp = Int((Double(dir.rewardExp) * mult).rounded())
             _ = grantRewards(exp: exp, coins: 15, attribute: .order, attrAmount: 1)
-            summary = "🎁 稀有掉落：连接稳定器 +1 · +\(exp) EXP · +15 积分"
+            summary = "稀有掉落：连接稳定器 +1 · +\(exp) EXP · +15 积分"
         } else if roll <= 55 {
             let coins = Int((Double(dir.rewardCoins + 20) * mult).rounded())
             let exp = Int((Double(dir.rewardExp) * mult).rounded())
             _ = grantRewards(exp: exp, coins: coins, attribute: .vitality, attrAmount: 1)
-            summary = "🎁 暴击补给：+\(coins) 积分 · +\(exp) EXP · 活力 +1"
+            summary = "暴击补给：+\(coins) 积分 · +\(exp) EXP · 活力 +1"
         } else {
             let coins = Int((Double(dir.rewardCoins) * mult).rounded())
             let exp = Int((Double(dir.rewardExp + 15) * mult).rounded())
             _ = grantRewards(exp: exp, coins: coins, attribute: .focus, attrAmount: 1)
-            summary = "🎁 能量补给：+\(exp) EXP · +\(coins) 积分 · 专注 +1"
+            summary = "能量补给：+\(exp) EXP · +\(coins) 积分 · 专注 +1"
         }
         let dmg = dealBossDamage(base: 30, source: "紧急指令")
         dir.crateOpened = true
@@ -1373,30 +1543,38 @@ final class AwakeningStore: ObservableObject {
 
     // MARK: - Detox / Anti-Habit Protocols
 
-    func addDetoxProtocol(title: String) {
+    @discardableResult
+    func addDetoxProtocol(title: String) -> Bool {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else { return false }
+        guard canAddMoreDetoxProtocols(isPro: hasProAccess) else {
+            openPaywall(from: .commandCenter)
+            return false
+        }
         detoxProtocols.insert(DetoxProtocol(title: String(trimmed.prefix(24)), startedAt: Date()), at: 0)
         SensoryEngine.shared.tapMedium(enabled: profile.enableHaptics)
         postMessage("抗熵协议「\(trimmed)」已开始计时。")
         save()
+        return true
     }
 
     func claimDetoxMilestone(protocolID: UUID, hours: Int) {
+        guard DetoxProtocol.milestoneHours.contains(hours) else { return }
         guard let idx = detoxProtocols.firstIndex(where: { $0.id == protocolID }) else { return }
         guard detoxProtocols[idx].elapsedHours >= hours,
               !detoxProtocols[idx].claimedMilestoneHours.contains(hours) else { return }
         detoxProtocols[idx].claimedMilestoneHours.append(hours)
         detoxProtocols[idx].bestStreakHours = max(detoxProtocols[idx].bestStreakHours, detoxProtocols[idx].elapsedHours)
         var coins = hours >= 720 ? 180 : (hours >= 168 ? 90 : (hours >= 72 ? 45 : 25))
-        let exp = hours >= 720 ? 200 : (hours >= 168 ? 100 : (hours >= 72 ? 55 : 30))
+        var exp = hours >= 720 ? 200 : (hours >= 168 ? 100 : (hours >= 72 ? 55 : 30))
+        if profile.hasSkill(.detoxResonance) { exp = Int((Double(exp) * 1.20).rounded()) }
         if profile.hasSkill(.detoxWill) {
             coins = Int((Double(coins) * 1.30).rounded())
         }
         _ = grantRewards(exp: exp, coins: coins, attribute: .order, attrAmount: 2)
         SensoryEngine.shared.triggerLevelUpHaptic(enabled: profile.enableHaptics)
         SensoryEngine.shared.playSciFiDing(frequency: 1046, enabled: profile.enableSFX)
-        postMessage("🛡️ 戒断里程碑达成（\(hours)h）：+\(exp) EXP · +\(coins) 积分 · 秩序 +2。")
+        postMessage("戒断里程碑达成（\(hours)h）：+\(exp) EXP · +\(coins) 积分 · 秩序 +2。")
         save()
     }
 
@@ -1444,8 +1622,9 @@ final class AwakeningStore: ObservableObject {
             neuralLogs.insert(log, at: 0)
         }
         if isFirstToday {
-            _ = grantRewards(exp: 15, coins: 8, attribute: .knowledge, attrAmount: 1)
-            postMessage("今日神经日志已归档：+15 EXP · +8 积分 · 知识 +1。")
+            let exp = profile.hasSkill(.neuralScholar) ? 25 : 15
+            _ = grantRewards(exp: exp, coins: 8, attribute: .knowledge, attrAmount: 1)
+            postMessage("今日神经日志已归档：+\(exp) EXP · +8 积分 · 知识 +1。")
         } else {
             postMessage("今日神经日志已更新。")
         }

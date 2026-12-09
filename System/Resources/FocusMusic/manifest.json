@@ -1,0 +1,61 @@
+{
+  "source_project": "deskpet",
+  "source_path": "deskpet/deskpet/Audio/FocusMusic",
+  "tracks": [
+    {
+      "file": "focus-cursed-light.m4a",
+      "bytes": 992631,
+      "sha256": "e9437ded9dad83617d8318731ca03a278f0d35154be8f19b082a731effddb209"
+    },
+    {
+      "file": "focus-distant-thunder.m4a",
+      "bytes": 2470523,
+      "sha256": "f57eecb5a894e783ef3d6bba823c98e349eed3d2d03b297129f56de80ec8a882"
+    },
+    {
+      "file": "focus-fireplace.m4a",
+      "bytes": 971677,
+      "sha256": "ce11454323bbcfdb124b5bc8c3b24d3597e2b585e348628eac546f378e327c84"
+    },
+    {
+      "file": "focus-gentle-rain.m4a",
+      "bytes": 1239611,
+      "sha256": "0c292f0856cd0c3b36450a6331615b05f480732057a3d074e56c07035f60a9b1"
+    },
+    {
+      "file": "focus-gentle-wisdom.m4a",
+      "bytes": 1299962,
+      "sha256": "edc86d0e3cba05db8c3b89c77650c8e6661fcb48e169fa8109697c575c30c5c0"
+    },
+    {
+      "file": "focus-meditation-impromptu.m4a",
+      "bytes": 3052411,
+      "sha256": "99249c960e4b9df0287f1c6cefebfbda4d4832ded635e89645fd324aeb95031c"
+    },
+    {
+      "file": "focus-morning-calm.m4a",
+      "bytes": 9807182,
+      "sha256": "e49ed2cce3dce33e2a19747aac2174520d4c491846bb68ab74fda69a6a9eefed"
+    },
+    {
+      "file": "focus-page-turning.m4a",
+      "bytes": 290241,
+      "sha256": "fce5b8dde60f4057250dfd9af5c39be3ba6683d02b92db6306aaf526d5e6491e"
+    },
+    {
+      "file": "focus-small-fire.m4a",
+      "bytes": 1297557,
+      "sha256": "5925da6c30763cd100276e5f77e9caba68a06328d540d5ed3b5ab6a8495bb391"
+    },
+    {
+      "file": "focus-windswept.m4a",
+      "bytes": 2659145,
+      "sha256": "805792aba018f589a7f65c5534439c329c8566f01f157cbab5b9dd8f564efe69"
+    },
+    {
+      "file": "focus-winter-dust.m4a",
+      "bytes": 5077657,
+      "sha256": "e9324ba311d1694cb153c34f6e34294ede63627d6d05524621579f0c8aba7209"
+    }
+  ]
+}

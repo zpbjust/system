@@ -16,7 +16,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>觉醒系统读取您的步数、运动时长、活动千卡与睡眠数据，用于自动核验每日健康协议完成进度，绝不上传至第三方服务器。</string>
+	<string>读取步数、运动时长、活动能量和睡眠数据，用于在本机显示并核验健康协议进度。仅请求读取，不会写入健康数据。</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
