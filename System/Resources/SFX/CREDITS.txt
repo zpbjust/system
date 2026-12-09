@@ -6,7 +6,7 @@ License: CC0 1.0 Universal (Public Domain — free for personal and commercial u
 Source Mirror: https://github.com/Calinou/kenney-interface-sounds
 
 Included Files (transcoded to AAC-LC .m4a via Apple afconvert):
-- sfx-click.m4a     <- glass_001.wav (UI button tap)
+- sfx-click.m4a     <- click_005.wav (UI button tap)
 - sfx-accept.m4a    <- select_006.wav (mission accept / timer start)
 - sfx-complete.m4a  <- confirmation_002.wav (mission complete / reward settle)
 - sfx-sparkle.m4a   <- confirmation_004.wav (skill unlock / all-clear / milestone)
