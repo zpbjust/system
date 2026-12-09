@@ -130,6 +130,13 @@ enum VoiceClipKey: String, CaseIterable {
     }
 }
 
+enum SoundCue: Hashable {
+    case accept
+    case complete
+    case sparkle
+    case levelUp
+}
+
 @MainActor
 final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = SensoryEngine()
@@ -141,8 +148,11 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private var audioEngine = AVAudioEngine()
     private var playerNode = AVAudioPlayerNode()
     private var clickPlayerNode = AVAudioPlayerNode()
+    private var reverbNode = AVAudioUnitReverb()
     private var ambientMusicPlayer: AVAudioPlayer?
+    private var fadingOutPlayer: AVAudioPlayer?
     private var clickBuffer: AVAudioPCMBuffer?
+    private var cueBuffers: [SoundCue: AVAudioPCMBuffer] = [:]
     private(set) var currentAmbientSound: AmbientSoundType = .off
     private var isAudioEngineReady = false
     var isButtonSoundEnabled: Bool = true
@@ -167,10 +177,60 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     private func setupAudioEngine() {
         audioEngine.attach(playerNode)
         audioEngine.attach(clickPlayerNode)
-        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
-        audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: format)
-        audioEngine.connect(clickPlayerNode, to: audioEngine.mainMixerNode, format: format)
-        clickBuffer = makeButtonClickBuffer(format: format)
+        audioEngine.attach(reverbNode)
+
+        reverbNode.loadFactoryPreset(.mediumHall)
+        reverbNode.wetDryMix = 16
+
+        let stereoFormat = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)
+        // Chimes go through subtle spatial hall reverb for crystalline stereo depth
+        audioEngine.connect(playerNode, to: reverbNode, format: stereoFormat)
+        audioEngine.connect(reverbNode, to: audioEngine.mainMixerNode, format: stereoFormat)
+        // Tactile glass button click goes dry for crisp, zero-blur responsiveness
+        audioEngine.connect(clickPlayerNode, to: audioEngine.mainMixerNode, format: stereoFormat)
+
+        clickBuffer = makeButtonClickBuffer(format: stereoFormat)
+        cueBuffers[.accept] = makeChordCueBuffer(
+            format: stereoFormat,
+            notes: [
+                (freq: 587.33, start: 0.000, decay: 7.5, gain: 0.16, pan: -0.18), // D5
+                (freq: 880.00, start: 0.055, decay: 6.2, gain: 0.19, pan: 0.18)   // A5
+            ],
+            duration: 0.42
+        )
+        cueBuffers[.complete] = makeChordCueBuffer(
+            format: stereoFormat,
+            notes: [
+                (freq: 523.25, start: 0.000, decay: 6.5, gain: 0.15, pan: -0.25), // C5
+                (freq: 659.25, start: 0.048, decay: 6.0, gain: 0.16, pan: -0.08), // E5
+                (freq: 783.99, start: 0.096, decay: 5.5, gain: 0.17, pan: 0.10),  // G5
+                (freq: 1046.50, start: 0.145, decay: 4.5, gain: 0.18, pan: 0.25)  // C6
+            ],
+            duration: 0.68
+        )
+        cueBuffers[.sparkle] = makeChordCueBuffer(
+            format: stereoFormat,
+            notes: [
+                (freq: 698.46, start: 0.000, decay: 6.8, gain: 0.14, pan: -0.24), // F5
+                (freq: 880.00, start: 0.045, decay: 6.2, gain: 0.15, pan: -0.08), // A5
+                (freq: 1046.50, start: 0.090, decay: 5.4, gain: 0.16, pan: 0.10), // C6
+                (freq: 1318.51, start: 0.138, decay: 4.6, gain: 0.17, pan: 0.26)  // E6
+            ],
+            duration: 0.72
+        )
+        cueBuffers[.levelUp] = makeChordCueBuffer(
+            format: stereoFormat,
+            notes: [
+                (freq: 261.63, start: 0.000, decay: 3.4, gain: 0.16, pan: 0.00),  // C4 warm bass bloom
+                (freq: 523.25, start: 0.000, decay: 4.8, gain: 0.14, pan: -0.28), // C5
+                (freq: 783.99, start: 0.055, decay: 4.6, gain: 0.15, pan: -0.10), // G5
+                (freq: 987.77, start: 0.110, decay: 4.2, gain: 0.15, pan: 0.10),  // B5
+                (freq: 1174.66, start: 0.165, decay: 3.8, gain: 0.16, pan: 0.22), // D6
+                (freq: 1567.98, start: 0.220, decay: 3.2, gain: 0.16, pan: 0.30)  // G6
+            ],
+            duration: 1.05
+        )
+
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
             try audioEngine.start()
@@ -181,21 +241,79 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     }
 
     private func makeButtonClickBuffer(format: AVAudioFormat?) -> AVAudioPCMBuffer? {
-        guard let format else { return nil }
+        guard let format, format.channelCount == 2 else { return nil }
         let sampleRate = 44_100.0
-        let duration = 0.028
+        let duration = 0.024
         let frameCount = AVAudioFrameCount(sampleRate * duration)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
-              let channel = buffer.floatChannelData?[0] else { return nil }
+              let left = buffer.floatChannelData?[0],
+              let right = buffer.floatChannelData?[1] else { return nil }
+        buffer.frameLength = frameCount
+
+        var bodyPhase = 0.0
+        var glassPhase = 0.0
+        var shimmerPhase = 0.0
+        for i in 0..<Int(frameCount) {
+            let t = Double(i) / sampleRate
+            // Phase-integrated warm mechanical body (250Hz -> 105Hz) + delicate crystal glass overtone
+            let bodyFreq = 105.0 + 145.0 * exp(-t * 280.0)
+            bodyPhase += (2.0 * .pi * bodyFreq) / sampleRate
+            glassPhase += (2.0 * .pi * 1960.0) / sampleRate
+            shimmerPhase += (2.0 * .pi * 3920.0) / sampleRate
+
+            let attack = min(1.0, t / 0.0014)
+            let body = sin(bodyPhase) * exp(-t * 210.0) * 0.55
+            let glass = sin(glassPhase) * exp(-t * 260.0) * 0.30
+            let shimmer = sin(shimmerPhase) * exp(-t * 420.0) * 0.12
+            let sample = Float((body + glass + shimmer) * attack * 0.17)
+            left[i] = sample
+            right[i] = sample
+        }
+        return buffer
+    }
+
+    private func makeChordCueBuffer(
+        format: AVAudioFormat?,
+        notes: [(freq: Double, start: Double, decay: Double, gain: Double, pan: Double)],
+        duration: Double
+    ) -> AVAudioPCMBuffer? {
+        guard let format, format.channelCount == 2 else { return nil }
+        let sampleRate = 44_100.0
+        let frameCount = AVAudioFrameCount(sampleRate * duration)
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
+              let left = buffer.floatChannelData?[0],
+              let right = buffer.floatChannelData?[1] else { return nil }
         buffer.frameLength = frameCount
 
         for i in 0..<Int(frameCount) {
-            let t = Double(i) / sampleRate
-            // Crisp holographic micro-click: rapid downward pitch chirp + soft transient
-            let freq = 1480.0 - 560.0 * min(1.0, t / 0.022)
-            let env = exp(-t * 145.0) * min(1.0, t / 0.0012)
-            let tone = sin(2.0 * .pi * freq * t) * 0.72 + sin(2.0 * .pi * freq * 1.98 * t) * 0.28
-            channel[i] = Float(tone * env * 0.16)
+            left[i] = 0
+            right[i] = 0
+        }
+
+        for note in notes {
+            let startIdx = Int(note.start * sampleRate)
+            guard startIdx < Int(frameCount) else { continue }
+            let leftGain = Float(cos((note.pan + 1.0) * .pi * 0.25))
+            let rightGain = Float(sin((note.pan + 1.0) * .pi * 0.25))
+            let omega = 2.0 * .pi * note.freq
+            for i in startIdx..<Int(frameCount) {
+                let dt = Double(i - startIdx) / sampleRate
+                // Smooth 10ms sine-like attack + exponential bell decay + subtle 2nd/3rd glassy harmonics
+                let attack = 0.5 - 0.5 * cos(.pi * min(1.0, dt / 0.010))
+                let env = attack * exp(-dt * note.decay)
+                let fundamental = sin(omega * dt) * 0.72
+                let harmonic2 = sin(omega * 2.0 * dt) * 0.20 * exp(-dt * (note.decay * 1.4))
+                let harmonic3 = sin(omega * 3.0 * dt) * 0.08 * exp(-dt * (note.decay * 2.2))
+                let sample = Float((fundamental + harmonic2 + harmonic3) * env * note.gain)
+                left[i] += sample * leftGain
+                right[i] += sample * rightGain
+            }
+        }
+
+        // Soft limiter to guarantee zero clipping
+        for i in 0..<Int(frameCount) {
+            left[i] = tanh(left[i])
+            right[i] = tanh(right[i])
         }
         return buffer
     }
@@ -228,37 +346,34 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    // MARK: - Sci-Fi Ding Synthesizer
+    // MARK: - Spatial Crystalline Sound Cues
 
-    func playSciFiDing(frequency: Double = 880, enabled: Bool) {
+    func playCue(_ cue: SoundCue, enabled: Bool) {
         guard enabled else { return }
         if !audioEngine.isRunning {
             try? audioEngine.start()
         }
-        guard isAudioEngineReady,
-              let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1) else { return }
-
-        let sampleRate = 44_100.0
-        let duration = 0.45
-        let frameCount = AVAudioFrameCount(sampleRate * duration)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount),
-              let channel = buffer.floatChannelData?[0] else { return }
-        buffer.frameLength = frameCount
-
-        for i in 0..<Int(frameCount) {
-            let t = Double(i) / sampleRate
-            let sweepFreq = frequency * (1.0 + 0.42 * min(1.0, t / 0.14))
-            let env = exp(-t * 8.5) * min(1.0, t / 0.015)
-            let wave = sin(2.0 * .pi * sweepFreq * t) * 0.65 + sin(2.0 * .pi * sweepFreq * 2.0 * t) * 0.25
-            channel[i] = Float(wave * env * 0.24)
-        }
-
+        guard isAudioEngineReady, let buffer = cueBuffers[cue] else { return }
         playerNode.stop()
         playerNode.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
         playerNode.play()
     }
 
-    // MARK: - Bundled Focus Music
+    func playSciFiDing(frequency: Double = 880, enabled: Bool) {
+        let cue: SoundCue
+        if frequency >= 1020 {
+            cue = .levelUp
+        } else if frequency >= 960 {
+            cue = .sparkle
+        } else if frequency <= 760 {
+            cue = .accept
+        } else {
+            cue = .complete
+        }
+        playCue(cue, enabled: enabled)
+    }
+
+    // MARK: - Bundled Focus Music (Smooth Crossfade + Voice Ducking)
 
     var isAmbientSoundPlaying: Bool { ambientMusicPlayer?.isPlaying == true }
 
@@ -272,10 +387,11 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         do {
             let player = try AVAudioPlayer(contentsOf: url)
             player.numberOfLoops = -1
-            player.volume = type.playbackVolume
+            player.volume = 0.01
             player.prepareToPlay()
             try AVAudioSession.sharedInstance().setActive(true)
             guard player.play() else { return false }
+            player.setVolume(type.playbackVolume, fadeDuration: 0.45)
             ambientMusicPlayer = player
             currentAmbientSound = type
             return true
@@ -285,9 +401,25 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     }
 
     func stopAmbientSound() {
-        ambientMusicPlayer?.stop()
+        if let player = ambientMusicPlayer {
+            fadingOutPlayer?.stop()
+            fadingOutPlayer = player
+            player.setVolume(0, fadeDuration: 0.25)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { [weak self, weak player] in
+                player?.stop()
+                if self?.fadingOutPlayer === player {
+                    self?.fadingOutPlayer = nil
+                }
+            }
+        }
         ambientMusicPlayer = nil
         currentAmbientSound = .off
+    }
+
+    private func duckAmbientForSpeech(_ duck: Bool) {
+        guard let player = ambientMusicPlayer, currentAmbientSound != .off else { return }
+        let target = duck ? currentAmbientSound.playbackVolume * 0.32 : currentAmbientSound.playbackVolume
+        player.setVolume(target, fadeDuration: 0.25)
     }
 
     // MARK: - System Voice Narration (Bundled AI Voice Pack -> AVSpeechSynthesizer Fallback)
@@ -331,6 +463,7 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
             utterance.rate = persona.rate
             utterance.pitchMultiplier = persona.pitch
             utterance.volume = 0.92
+            duckAmbientForSpeech(true)
             synthesizer.speak(utterance)
         }
     }
@@ -342,23 +475,29 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         // 1. Prefer bundled pre-generated AI voice clip: e.g. `royal_levelup.m4a`
         if let key = clipKey, let player = loadVoicePackPlayer(persona: persona, key: key) {
             voicePlayer = player
+            player.delegate = self
             player.volume = 0.95
+            duckAmbientForSpeech(true)
             player.play()
             return
         }
 
-        // 2. Fallback to iOS offline AVSpeechSynthesizer with distinct speaker per persona
+        // 2. Fallback to iOS offline AVSpeechSynthesizer with highest-quality available zh-CN voice
         guard !text.isEmpty else { return }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = bestSystemVoice(for: persona)
         utterance.rate = persona.rate
         utterance.pitchMultiplier = persona.pitch
         utterance.volume = 0.92
+        duckAmbientForSpeech(true)
         synthesizer.speak(utterance)
     }
 
     private func bestSystemVoice(for persona: VoicePersona) -> AVSpeechSynthesisVoice? {
-        AVSpeechSynthesisVoice(language: "zh-CN")
+        let zhVoices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.lowercased().hasPrefix("zh-cn") }
+        if let premium = zhVoices.first(where: { $0.quality == .premium }) { return premium }
+        if let enhanced = zhVoices.first(where: { $0.quality == .enhanced }) { return enhanced }
+        return AVSpeechSynthesisVoice(language: "zh-CN")
     }
 
     func stopSpeaking() {
@@ -384,6 +523,7 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
     }
 
     private func resumeSpeechContinuation() {
+        duckAmbientForSpeech(false)
         if let cont = speechContinuation {
             speechContinuation = nil
             cont.resume()
