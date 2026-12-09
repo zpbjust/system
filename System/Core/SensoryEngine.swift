@@ -189,47 +189,54 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         // Tactile glass button click goes dry for crisp, zero-blur responsiveness
         audioEngine.connect(clickPlayerNode, to: audioEngine.mainMixerNode, format: stereoFormat)
 
-        clickBuffer = makeButtonClickBuffer(format: stereoFormat)
-        cueBuffers[.accept] = makeChordCueBuffer(
-            format: stereoFormat,
-            notes: [
-                (freq: 587.33, start: 0.000, decay: 7.5, gain: 0.16, pan: -0.18), // D5
-                (freq: 880.00, start: 0.055, decay: 6.2, gain: 0.19, pan: 0.18)   // A5
-            ],
-            duration: 0.42
-        )
-        cueBuffers[.complete] = makeChordCueBuffer(
-            format: stereoFormat,
-            notes: [
-                (freq: 523.25, start: 0.000, decay: 6.5, gain: 0.15, pan: -0.25), // C5
-                (freq: 659.25, start: 0.048, decay: 6.0, gain: 0.16, pan: -0.08), // E5
-                (freq: 783.99, start: 0.096, decay: 5.5, gain: 0.17, pan: 0.10),  // G5
-                (freq: 1046.50, start: 0.145, decay: 4.5, gain: 0.18, pan: 0.25)  // C6
-            ],
-            duration: 0.68
-        )
-        cueBuffers[.sparkle] = makeChordCueBuffer(
-            format: stereoFormat,
-            notes: [
-                (freq: 698.46, start: 0.000, decay: 6.8, gain: 0.14, pan: -0.24), // F5
-                (freq: 880.00, start: 0.045, decay: 6.2, gain: 0.15, pan: -0.08), // A5
-                (freq: 1046.50, start: 0.090, decay: 5.4, gain: 0.16, pan: 0.10), // C6
-                (freq: 1318.51, start: 0.138, decay: 4.6, gain: 0.17, pan: 0.26)  // E6
-            ],
-            duration: 0.72
-        )
-        cueBuffers[.levelUp] = makeChordCueBuffer(
-            format: stereoFormat,
-            notes: [
-                (freq: 261.63, start: 0.000, decay: 3.4, gain: 0.16, pan: 0.00),  // C4 warm bass bloom
-                (freq: 523.25, start: 0.000, decay: 4.8, gain: 0.14, pan: -0.28), // C5
-                (freq: 783.99, start: 0.055, decay: 4.6, gain: 0.15, pan: -0.10), // G5
-                (freq: 987.77, start: 0.110, decay: 4.2, gain: 0.15, pan: 0.10),  // B5
-                (freq: 1174.66, start: 0.165, decay: 3.8, gain: 0.16, pan: 0.22), // D6
-                (freq: 1567.98, start: 0.220, decay: 3.2, gain: 0.16, pan: 0.30)  // G6
-            ],
-            duration: 1.05
-        )
+        // Prefer studio-mastered CC0 Kenney Interface Sounds bundled in Resources/SFX,
+        // with automatic fallback to synthesized stereo buffers if unavailable.
+        clickBuffer = loadBundledSFXBuffer(named: "sfx-click", targetFormat: stereoFormat, gain: 0.42)
+            ?? makeButtonClickBuffer(format: stereoFormat)
+        cueBuffers[.accept] = loadBundledSFXBuffer(named: "sfx-accept", targetFormat: stereoFormat, gain: 0.52)
+            ?? makeChordCueBuffer(
+                format: stereoFormat,
+                notes: [
+                    (freq: 587.33, start: 0.000, decay: 7.5, gain: 0.16, pan: -0.18),
+                    (freq: 880.00, start: 0.055, decay: 6.2, gain: 0.19, pan: 0.18)
+                ],
+                duration: 0.42
+            )
+        cueBuffers[.complete] = loadBundledSFXBuffer(named: "sfx-complete", targetFormat: stereoFormat, gain: 0.56)
+            ?? makeChordCueBuffer(
+                format: stereoFormat,
+                notes: [
+                    (freq: 523.25, start: 0.000, decay: 6.5, gain: 0.15, pan: -0.25),
+                    (freq: 659.25, start: 0.048, decay: 6.0, gain: 0.16, pan: -0.08),
+                    (freq: 783.99, start: 0.096, decay: 5.5, gain: 0.17, pan: 0.10),
+                    (freq: 1046.50, start: 0.145, decay: 4.5, gain: 0.18, pan: 0.25)
+                ],
+                duration: 0.68
+            )
+        cueBuffers[.sparkle] = loadBundledSFXBuffer(named: "sfx-sparkle", targetFormat: stereoFormat, gain: 0.58)
+            ?? makeChordCueBuffer(
+                format: stereoFormat,
+                notes: [
+                    (freq: 698.46, start: 0.000, decay: 6.8, gain: 0.14, pan: -0.24),
+                    (freq: 880.00, start: 0.045, decay: 6.2, gain: 0.15, pan: -0.08),
+                    (freq: 1046.50, start: 0.090, decay: 5.4, gain: 0.16, pan: 0.10),
+                    (freq: 1318.51, start: 0.138, decay: 4.6, gain: 0.17, pan: 0.26)
+                ],
+                duration: 0.72
+            )
+        cueBuffers[.levelUp] = loadBundledSFXBuffer(named: "sfx-levelup", targetFormat: stereoFormat, gain: 0.62)
+            ?? makeChordCueBuffer(
+                format: stereoFormat,
+                notes: [
+                    (freq: 261.63, start: 0.000, decay: 3.4, gain: 0.16, pan: 0.00),
+                    (freq: 523.25, start: 0.000, decay: 4.8, gain: 0.14, pan: -0.28),
+                    (freq: 783.99, start: 0.055, decay: 4.6, gain: 0.15, pan: -0.10),
+                    (freq: 987.77, start: 0.110, decay: 4.2, gain: 0.15, pan: 0.10),
+                    (freq: 1174.66, start: 0.165, decay: 3.8, gain: 0.16, pan: 0.22),
+                    (freq: 1567.98, start: 0.220, decay: 3.2, gain: 0.16, pan: 0.30)
+                ],
+                duration: 1.05
+            )
 
         do {
             try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
@@ -238,6 +245,46 @@ final class SensoryEngine: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerD
         } catch {
             isAudioEngineReady = false
         }
+    }
+
+    private func loadBundledSFXBuffer(named name: String, targetFormat: AVAudioFormat?, gain: Float) -> AVAudioPCMBuffer? {
+        guard let targetFormat,
+              let url = Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "SFX"),
+              let file = try? AVAudioFile(forReading: url) else { return nil }
+        let srcFormat = file.processingFormat
+        let srcFrames = AVAudioFrameCount(file.length)
+        guard srcFrames > 0,
+              let srcBuffer = AVAudioPCMBuffer(pcmFormat: srcFormat, frameCapacity: srcFrames) else { return nil }
+        do {
+            try file.read(into: srcBuffer)
+        } catch {
+            return nil
+        }
+
+        let ratio = targetFormat.sampleRate / srcFormat.sampleRate
+        let dstCapacity = AVAudioFrameCount(ceil(Double(srcBuffer.frameLength) * ratio)) + 64
+        guard let converter = AVAudioConverter(from: srcFormat, to: targetFormat),
+              let dstBuffer = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: dstCapacity) else { return nil }
+
+        var consumed = false
+        var convError: NSError?
+        converter.convert(to: dstBuffer, error: &convError) { _, outStatus in
+            if consumed {
+                outStatus.pointee = .endOfStream
+                return nil
+            }
+            consumed = true
+            outStatus.pointee = .haveData
+            return srcBuffer
+        }
+        guard convError == nil, dstBuffer.frameLength > 0, let channels = dstBuffer.floatChannelData else { return nil }
+        for ch in 0..<Int(targetFormat.channelCount) {
+            let data = channels[ch]
+            for i in 0..<Int(dstBuffer.frameLength) {
+                data[i] *= gain
+            }
+        }
+        return dstBuffer
     }
 
     private func makeButtonClickBuffer(format: AVAudioFormat?) -> AVAudioPCMBuffer? {

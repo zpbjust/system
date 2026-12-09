@@ -1,0 +1,13 @@
+UI & Sci-Fi Sound Effects Credits
+=================================
+
+Pack: Interface Sounds by Kenney (https://kenney.nl/assets/interface-sounds)
+License: CC0 1.0 Universal (Public Domain — free for personal and commercial use, no attribution required)
+Source Mirror: https://github.com/Calinou/kenney-interface-sounds
+
+Included Files (transcoded to AAC-LC .m4a via Apple afconvert):
+- sfx-click.m4a     <- glass_001.wav (UI button tap)
+- sfx-accept.m4a    <- select_006.wav (mission accept / timer start)
+- sfx-complete.m4a  <- confirmation_002.wav (mission complete / reward settle)
+- sfx-sparkle.m4a   <- confirmation_004.wav (skill unlock / all-clear / milestone)
+- sfx-levelup.m4a   <- maximize_006.wav (level up / boss defeat / supply crate / PRO unlock)
